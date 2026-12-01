@@ -22,6 +22,7 @@ export const ENDPOINTS = {
     users: {
         root: USERS_ROOT,
         byId: (id: string) => `${USERS_ROOT}/${enc(id)}`,
+        editProfileLink: (id: string) => `${USERS_ROOT}/${enc(id)}/edit-profile-link`,
         byMobile: (mobile: string) => `${USERS_ROOT}/${enc(mobile)}`,
         byToken: (scope: string, urlId: string, token: string) => `${USERS_ROOT}/${enc(scope)}/${enc(urlId)}/${enc(token)}`,
         provinces: () => `${USERS_ROOT}/provinces`,

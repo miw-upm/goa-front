@@ -1,19 +1,16 @@
 import {Injectable} from '@angular/core';
-import {Observable, throwError} from 'rxjs';
-import {switchMap} from "rxjs/operators";
+import {map, Observable} from 'rxjs';
 
-import {Role} from "@core/auth/models/role.model";
 import {ENDPOINTS} from "@core/api/endpoints";
 import {HttpService} from "@shared/ui/api/http.service";
 import {SharedAccessLinkService} from "@features/shared/services/shared-access-link.service";
+import {AccessLink} from "@features/shared/models/access-link.model";
 import {User} from "@features/shared/models/user.model";
 
 import {UserFindCriteria} from './user-find-criteria.model';
 
 @Injectable({providedIn: 'root'})
 export class UserService {
-    private readonly EDIT_PROFILE_SCOPE = 'edit-profile';
-
     constructor(private readonly httpService: HttpService,
                 private readonly sharedAccessLinkService: SharedAccessLinkService) {
     }
@@ -46,19 +43,9 @@ export class UserService {
     }
 
     createAccessLink(user: User): Observable<string> {
-        return this.read(user.id)
-            .pipe(
-                switchMap(retrievedUser => {
-                    if (retrievedUser.role !== Role.CUSTOMER) {
-                        return throwError(() => new Error('Sólo se puede crear links a los clientes'));
-                    }
-                    return this.sharedAccessLinkService.createAccessLink({
-                        scope: this.EDIT_PROFILE_SCOPE,
-                        mobile: retrievedUser.mobile,
-                        documentId: null
-                    });
-                })
-            );
+        return this.httpService.request()
+            .post<AccessLink>(ENDPOINTS.users.editProfileLink(user.id))
+            .pipe(map(link => this.sharedAccessLinkService.buildAccessUrl(link)));
     }
 
     searchAllJson() {
