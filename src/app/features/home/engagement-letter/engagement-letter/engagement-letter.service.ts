@@ -1,23 +1,20 @@
 import {Injectable} from '@angular/core';
-import {filter, Observable} from 'rxjs';
+import {filter, map, Observable, switchMap} from 'rxjs';
 
 
 import {EngagementLetter} from './models/engagement-letter.model';
 import {EngagementLetterFindCriteria} from './models/engagement-letter-find-criteria.model';
 
-import {switchMap} from "rxjs/operators";
 import {SelectLetterLinkDialogComponent} from "./dialogs/select-letter-link-dialog.component";
 import {MatDialog} from "@angular/material/dialog";
 import {HttpService} from "@shared/ui/api/http.service";
 import {SharedAccessLinkService} from "@features/shared/services/shared-access-link.service";
 import {ENDPOINTS} from "@core/api/endpoints";
 import {User} from "@features/shared/models/user.model";
+import {AccessLink} from "@features/shared/models/access-link.model";
 
 @Injectable()
 export class EngagementLetterService {
-    private readonly SIGN_ENGAGEMENT_LETTER_SCOPE = 'sign-engagement-letter';
-    private readonly ENGAGEMENT_LETTER_BUDGET_SCOPE = 'read-engagement-letter';
-
     constructor(private readonly httpService: HttpService,
                 private readonly sharedAccessLinkService: SharedAccessLinkService,
                 private readonly dialog: MatDialog) {
@@ -59,21 +56,13 @@ export class EngagementLetterService {
 
     createAccessLink(engagement: EngagementLetter): Observable<string> {
         if (engagement.budgetOnly) {
-            return this.createBudgetAccessLink(engagement);
+            return this.requestAccessLink(engagement.id);
         }
         return this.pendingSigners(engagement).pipe(
             switchMap(users => this.askSignerSelection(users)),
             filter((user): user is User => !!user),
-            switchMap(user => this.createLetterAccessLink(engagement, user))
+            switchMap(user => this.requestAccessLink(engagement.id, user.id))
         );
-    }
-
-    createLetterAccessLink(engagement: EngagementLetter, user: User): Observable<string> {
-        return this.sharedAccessLinkService.createAccessLink({
-            scope: this.SIGN_ENGAGEMENT_LETTER_SCOPE,
-            mobile: user.mobile,
-            documentId: engagement.id
-        });
     }
 
     pendingSigners(engagement: EngagementLetter): Observable<User[]> {
@@ -82,12 +71,11 @@ export class EngagementLetterService {
             .get<User[]>(ENDPOINTS.engagementLetters.pendingSigners(engagement.id));
     }
 
-    createBudgetAccessLink(engagement: EngagementLetter) {
-        return this.sharedAccessLinkService.createAccessLink({
-            scope: this.ENGAGEMENT_LETTER_BUDGET_SCOPE,
-            mobile: engagement.owner.mobile,
-            documentId: engagement.id
-        });
+    private requestAccessLink(id: string, signerId?: string): Observable<string> {
+        return this.httpService.request()
+            .warning()
+            .post<AccessLink>(ENDPOINTS.engagementLetters.accessLinks(id), {signerId})
+            .pipe(map(link => this.sharedAccessLinkService.buildAccessUrl(link)));
     }
 
     private askSignerSelection(users: User[]): Observable<User | undefined> {
