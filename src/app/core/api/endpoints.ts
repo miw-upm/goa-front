@@ -105,6 +105,7 @@ export const ENDPOINTS = {
         root: ADMINISTRATIVE_AUTHORIZATION_ROOT,
         byId: (id: string) => `${ADMINISTRATIVE_AUTHORIZATION_ROOT}/${enc(id)}`,
         pendingSigners: (id: string) => `${ADMINISTRATIVE_AUTHORIZATION_ROOT}/${enc(id)}/pending-signers`,
+        accessLinks: (id: string) => `${ADMINISTRATIVE_AUTHORIZATION_ROOT}/${enc(id)}/access-links`,
         view: (id: string) => `${ADMINISTRATIVE_AUTHORIZATION_ROOT}/${enc(id)}/view`,
         signerDocument: (scope: string, urlId: string, token: string) => `${ADMINISTRATIVE_AUTHORIZATION_ROOT}/${enc(scope)}/${enc(urlId)}/${enc(token)}`,
     },
