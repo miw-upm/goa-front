@@ -53,7 +53,7 @@ export class SignDocumentComponent implements OnInit {
                 complete: () => this.acceptance.markCompleted(),
                 error: error => {
                     this.signing = false;
-                    this.acceptance.markFailed('Error. Enlace inválido o ya esta Firmado.');
+                    this.acceptance.markFailed(error?.message || 'No se pudo completar la firma.');
                 },
             });
     }

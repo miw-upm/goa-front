@@ -1,11 +1,11 @@
 import {Injectable} from '@angular/core';
-import {filter, Observable} from 'rxjs';
-import {switchMap} from 'rxjs/operators';
+import {filter, map, Observable, switchMap} from 'rxjs';
 import {MatDialog} from '@angular/material/dialog';
 
 import {HttpService} from '@shared/ui/api/http.service';
 import {ENDPOINTS} from '@core/api/endpoints';
 import {SharedAccessLinkService} from '@features/shared/services/shared-access-link.service';
+import {AccessLink} from '@features/shared/models/access-link.model';
 import {User} from '@features/shared/models/user.model';
 import {AdministrativeAuthorization} from './models/administrative-authorization.model';
 import {AdministrativeAuthorizationFindCriteria} from './models/administrative-authorization-find-criteria.model';
@@ -13,8 +13,6 @@ import {SelectSignerDialogComponent} from './dialogs/select-signer-dialog.compon
 
 @Injectable({providedIn: 'root'})
 export class AdministrativeAuthorizationService {
-    private readonly SIGN_SCOPE = 'sign-administrative-authorization';
-
     constructor(private readonly httpService: HttpService,
                 private readonly sharedAccessLinkService: SharedAccessLinkService,
                 private readonly dialog: MatDialog) {
@@ -57,11 +55,10 @@ export class AdministrativeAuthorizationService {
         return this.pendingSigners(authorization).pipe(
             switchMap(users => this.askSignerSelection(users)),
             filter((user): user is User => !!user),
-            switchMap(user => this.sharedAccessLinkService.createAccessLink({
-                scope: this.SIGN_SCOPE,
-                mobile: user.mobile,
-                documentId: authorization.id
-            }))
+            switchMap(user => this.httpService.request()
+                .warning()
+                .post<AccessLink>(ENDPOINTS.administrativeAuthorizations.accessLinks(authorization.id), {signerId: user.id})),
+            map(link => this.sharedAccessLinkService.buildAccessUrl(link))
         );
     }
 
