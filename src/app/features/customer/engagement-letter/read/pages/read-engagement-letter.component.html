@@ -1,5 +1,41 @@
-<app-document-acceptance
-        (downloadRequested)="onDownload($event)"
-        [downloadEnabled]="true"
-        [title]="'Descarga del presupuesto de la Hoja de Encargo'">
-</app-document-acceptance>
+<mat-card>
+    <mat-card-header>
+        <img mat-card-avatar alt="Ocaña Abogados" height="48" ngSrc="assets/oa-s.png" width="48"/>
+        <h1 mat-card-title>{{ budget()?.title ?? 'Presupuesto de honorarios' }}</h1>
+    </mat-card-header>
+
+    <mat-card-content>
+        @if (budget(); as document) {
+            <p>{{ document.dateText }}</p>
+            <p>{{ document.introduction }}</p>
+
+            <h2>{{ document.servicesTitle }}</h2>
+            @for (procedure of document.procedures; track $index) {
+                <h3>{{ procedure.title }}</h3>
+                <p><strong>{{ procedure.feeText }}</strong></p>
+                <ul>
+                    @for (task of procedure.legalTasks; track $index) {
+                        <li>{{ task }}</li>
+                    }
+                </ul>
+            }
+
+            @if (document.legalClause) {
+                <p>{{ document.legalClause }}</p>
+            }
+            <p>{{ document.validityNotice }}</p>
+            <p>{{ document.preparedBy }}</p>
+
+            <app-form-submit
+                #downloadButton
+                (submitted)="onDownload(downloadButton)"
+                icon="download"
+                label="Descargar PDF"
+            />
+        } @else if (loadError()) {
+            <p role="alert">No se pudo abrir el presupuesto. Compruebe el enlace o contacte con el despacho.</p>
+        } @else {
+            <mat-spinner aria-label="Cargando presupuesto" diameter="32"/>
+        }
+    </mat-card-content>
+</mat-card>
