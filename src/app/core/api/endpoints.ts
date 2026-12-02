@@ -33,6 +33,7 @@ export const ENDPOINTS = {
     },
     consents: {
         root: CONSENTS_ROOT,
+        policy: `${CONSENTS_ROOT}/policy`,
         byId: (id: string) => `${CONSENTS_ROOT}/${enc(id)}`,
     },
 

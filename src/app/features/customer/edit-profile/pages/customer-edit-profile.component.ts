@@ -15,7 +15,7 @@ import {FormFieldComponent} from "@shared/ui/inputs/forms/form-field.component";
 import {FormSelectComponent} from "@shared/ui/inputs/forms/form-select.component";
 import {User} from "@features/shared/models/user.model";
 import {SharedUserService} from "@features/shared/services/shared-user.service";
-import {CustomerService} from "../customer.service";
+import {CustomerService, LegalPolicy} from "../customer.service";
 import {DataProcessingConsentCreation} from "../processing-consent-creation.model";
 
 @Component({
@@ -42,6 +42,8 @@ import {DataProcessingConsentCreation} from "../processing-consent-creation.mode
 })
 export class CustomerEditProfileComponent {
     readonly companyLogoUrl = ENDPOINTS.companyProfile.logo;
+    legalPolicy: LegalPolicy | null = null;
+    legalPolicyLoadFailed = false;
     user: User;
     dataProcessingConsentCreation: DataProcessingConsentCreation;
     oldMobile: string;
@@ -62,6 +64,10 @@ export class CustomerEditProfileComponent {
                 this.oldMobile = this.user.mobile;
             });
         this.provinces = this.sharedUserService.findProvinces();
+        this.customerService.readLegalPolicy().subscribe({
+            next: policy => this.legalPolicy = policy,
+            error: () => this.legalPolicyLoadFailed = true
+        });
     }
 
     update(submitBtn: FormSubmitComponent): void {
