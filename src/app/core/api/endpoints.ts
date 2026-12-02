@@ -19,6 +19,9 @@ const CHATBOT_ROOT = `${environment.REST_CHATBOT}/chatbot`;
 const enc = encodeURIComponent;
 
 export const ENDPOINTS = {
+    companyProfile: {
+        logo: `${environment.REST_SUPPORT}/company-profile/logo`,
+    },
     users: {
         root: USERS_ROOT,
         byId: (id: string) => `${USERS_ROOT}/${enc(id)}`,

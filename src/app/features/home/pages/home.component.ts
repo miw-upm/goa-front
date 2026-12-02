@@ -9,6 +9,7 @@ import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
 import {MatTooltip} from '@angular/material/tooltip';
 import {filter, Observable, switchMap} from 'rxjs';
 
+import {ENDPOINTS} from "@core/api/endpoints";
 import {AuthService} from "@core/auth/auth.service";
 import {FooterComponent} from '@core/layout/footer/footer.component';
 import {UserService} from "../users/users/user.service";
@@ -47,6 +48,7 @@ import {Model303} from '../tax-agency/models/model-303.model';
     encapsulation: ViewEncapsulation.None,
 })
 export class HomeComponent {
+    readonly companyLogoUrl = ENDPOINTS.companyProfile.logo;
     title = 'GOA';
 
     constructor(private readonly dialog: MatDialog, private readonly userService: UserService,

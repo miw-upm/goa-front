@@ -7,6 +7,7 @@ import {ActivatedRoute} from '@angular/router';
 import {MatCheckbox} from '@angular/material/checkbox';
 import {Observable} from 'rxjs';
 
+import {ENDPOINTS} from "@core/api/endpoints";
 import {BackendError} from "@core/http/backend-error";
 import {FormSubmitComponent} from "@shared/ui/inputs/forms/form-submit.component";
 import {FormNifComponent} from "@shared/ui/inputs/forms/form-nif.component";
@@ -40,6 +41,7 @@ import {DataProcessingConsentCreation} from "../processing-consent-creation.mode
     ]
 })
 export class CustomerEditProfileComponent {
+    readonly companyLogoUrl = ENDPOINTS.companyProfile.logo;
     user: User;
     dataProcessingConsentCreation: DataProcessingConsentCreation;
     oldMobile: string;

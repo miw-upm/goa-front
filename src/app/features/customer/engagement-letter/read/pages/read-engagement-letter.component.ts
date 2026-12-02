@@ -5,6 +5,7 @@ import {MatCard, MatCardAvatar, MatCardContent, MatCardHeader, MatCardTitle} fro
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import {ActivatedRoute} from '@angular/router';
 
+import {ENDPOINTS} from '@core/api/endpoints';
 import {FormSubmitComponent} from '@shared/ui/inputs/forms/form-submit.component';
 import {EngagementBudgetView} from '../engagement-budget-view.model';
 import {ReadEngagementLetterService} from '../read-engagement-letter.service';
@@ -25,6 +26,7 @@ import {ReadEngagementLetterService} from '../read-engagement-letter.service';
     ]
 })
 export class ReadEngagementLetterComponent implements OnInit {
+    readonly companyLogoUrl = ENDPOINTS.companyProfile.logo;
     readonly budget = signal<EngagementBudgetView | null>(null);
     readonly loadError = signal(false);
 
