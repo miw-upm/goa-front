@@ -1,8 +1,10 @@
 <mat-toolbar>
     <div class="toolbar-brand">
-        <img alt="miw" height="40" [ngSrc]="companyLogoUrl" width="40"/>
+        <img alt="" height="40" [ngSrc]="companyLogoUrl" width="40"/>
         <div class="toolbar-brand-text" routerLink="/home">
-            <span class="toolbar-brand-name">Ocaña Abogados</span>
+            @if (companyName$ | async; as companyName) {
+                <span class="toolbar-brand-name">{{ companyName }}</span>
+            }
             <span class="toolbar-brand-role">Administración</span>
         </div>
     </div>
