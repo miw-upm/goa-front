@@ -1,5 +1,6 @@
-import {Component, ViewEncapsulation} from '@angular/core';
-import {NgOptimizedImage} from '@angular/common';
+import {Component, inject, ViewEncapsulation} from '@angular/core';
+import {AsyncPipe, NgOptimizedImage} from '@angular/common';
+import {HttpClient} from '@angular/common/http';
 import {RouterLink, RouterOutlet} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {MatToolbar} from '@angular/material/toolbar';
@@ -7,9 +8,11 @@ import {MatIcon} from '@angular/material/icon';
 import {MatButton} from '@angular/material/button';
 import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
 import {MatTooltip} from '@angular/material/tooltip';
-import {filter, Observable, switchMap} from 'rxjs';
+import {catchError, filter, map, Observable, of, switchMap} from 'rxjs';
 
+import {ENDPOINTS} from "@core/api/endpoints";
 import {AuthService} from "@core/auth/auth.service";
+import {HttpRequestBuilder} from '@core/http/http-request-builder';
 import {FooterComponent} from '@core/layout/footer/footer.component';
 import {UserService} from "../users/users/user.service";
 import {UserCreationUpdatingDialogComponent} from "../users/users/dialogs/user-creation-updating-dialog.component";
@@ -29,6 +32,7 @@ import {Model303} from '../tax-agency/models/model-303.model';
     standalone: true,
     providers: [],
     imports: [
+        AsyncPipe,
         RouterLink,
         RouterOutlet,
         NgOptimizedImage,
@@ -47,6 +51,10 @@ import {Model303} from '../tax-agency/models/model-303.model';
     encapsulation: ViewEncapsulation.None,
 })
 export class HomeComponent {
+    readonly companyLogoUrl = ENDPOINTS.companyProfile.logo;
+    readonly companyName$ = new HttpRequestBuilder(inject(HttpClient))
+        .get<{tradeName: string}>(ENDPOINTS.companyProfile.root)
+        .pipe(map(company => company.tradeName), catchError(() => of(null)));
     title = 'GOA';
 
     constructor(private readonly dialog: MatDialog, private readonly userService: UserService,

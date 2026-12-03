@@ -1,6 +1,6 @@
 <mat-card>
     <mat-card-header>
-        <img mat-card-avatar alt="Ocaña Abogados" height="48" ngSrc="assets/oa-s.png" width="48"/>
+        <img mat-card-avatar alt="Ocaña Abogados" height="48" [ngSrc]="companyLogoUrl" width="48"/>
         <h1 mat-card-title>{{ budget()?.title ?? 'Presupuesto de honorarios' }}</h1>
     </mat-card-header>
 
