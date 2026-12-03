@@ -78,14 +78,15 @@
         />
     </mat-dialog-actions>
 
-    <!-- INFO DE LA EMPRESA (siempre visible) -->
-    <mat-divider></mat-divider>
-    <mat-card-footer class="company-info">
-        <mat-card-content class="company-info">
-            <p style="text-align: center;"><strong>Ocaña Abogados</strong><br>
-                Paseo de la Castellana, 93-2ª · 28046 Madrid<br>
-                Tel.: +34 644 993 593 <br><a href="mailto:nuria@ocanabogados.es">nuria&#64;ocanabogados.es</a>
-            </p>
-        </mat-card-content>
-    </mat-card-footer>
+    @if (companyProfile$ | async; as company) {
+        <mat-divider></mat-divider>
+        <mat-card-footer class="company-info">
+            <mat-card-content class="company-info">
+                <p style="text-align: center;"><strong>{{ company.tradeName }}</strong><br>
+                    {{ company.streetAddress }} · {{ company.postalCode }} {{ company.city }}<br>
+                    Tel.: {{ company.phone }} <br><a [href]="'mailto:' + company.contactEmail">{{ company.contactEmail }}</a>
+                </p>
+            </mat-card-content>
+        </mat-card-footer>
+    }
 </mat-card>

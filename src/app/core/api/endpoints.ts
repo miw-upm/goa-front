@@ -15,12 +15,14 @@ const TAX_AGENCY_ROOT = `${environment.REST_BILLING}/tax-agency`;
 const ADMINISTRATIVE_AUTHORIZATION_ROOT = `${environment.REST_ENGAGEMENT}/administrative-authorizations`;
 const CUSTOMER_FILE_DOWNLOAD_ROOT = `${environment.REST_ENGAGEMENT}/customer-file-downloads`;
 const CHATBOT_ROOT = `${environment.REST_CHATBOT}/chatbot`;
+const COMPANY_PROFILE_ROOT = `${environment.REST_SUPPORT}/company-profile`;
 
 const enc = encodeURIComponent;
 
 export const ENDPOINTS = {
     companyProfile: {
-        logo: `${environment.REST_SUPPORT}/company-profile/logo`,
+        root: COMPANY_PROFILE_ROOT,
+        logo: `${COMPANY_PROFILE_ROOT}/logo`,
     },
     users: {
         root: USERS_ROOT,

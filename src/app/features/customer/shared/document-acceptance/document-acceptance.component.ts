@@ -4,6 +4,7 @@ import {
     ElementRef,
     EventEmitter,
     HostListener,
+    inject,
     Input,
     OnDestroy,
     OnInit,
@@ -11,7 +12,8 @@ import {
     ViewChild,
     ViewEncapsulation
 } from '@angular/core';
-import {NgIf, NgOptimizedImage} from '@angular/common';
+import {AsyncPipe, NgIf, NgOptimizedImage} from '@angular/common';
+import {HttpClient} from '@angular/common/http';
 import {FormsModule} from '@angular/forms';
 import {MatCard, MatCardContent, MatCardFooter, MatCardTitle} from '@angular/material/card';
 import {MatButton} from '@angular/material/button';
@@ -20,11 +22,22 @@ import {MatDialogActions} from '@angular/material/dialog';
 import {MatIcon} from '@angular/material/icon';
 import {MatDivider} from "@angular/material/divider";
 import {ActivatedRoute} from "@angular/router";
+import {catchError, of} from 'rxjs';
 
 import {ENDPOINTS} from "@core/api/endpoints";
+import {HttpRequestBuilder} from '@core/http/http-request-builder';
 import {FormSubmitComponent} from "@shared/ui/inputs/forms/form-submit.component";
 import {SharedCustomerService} from "@features/shared/services/shared-customer.service";
 import {DocumentAcceptanceResult} from './document-acceptance-result.model';
+
+interface CompanyProfile {
+    tradeName: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
+    phone: string;
+    contactEmail: string;
+}
 
 export interface DocumentAcceptanceContext {
     scope: string;
@@ -39,6 +52,7 @@ export interface DocumentAcceptanceContext {
     styleUrls: ['./document-acceptance.component.scss'],
     encapsulation: ViewEncapsulation.None,
     imports: [
+        AsyncPipe,
         NgIf,
         NgOptimizedImage,
         FormsModule,
@@ -56,6 +70,9 @@ export interface DocumentAcceptanceContext {
 })
 export class DocumentAcceptanceComponent implements OnInit, AfterViewInit, OnDestroy {
     readonly companyLogoUrl = ENDPOINTS.companyProfile.logo;
+    readonly companyProfile$ = new HttpRequestBuilder(inject(HttpClient))
+        .get<CompanyProfile>(ENDPOINTS.companyProfile.root)
+        .pipe(catchError(() => of(null)));
 
     @Input() downloadEnabled = false;
     @Input() acceptanceEnabled = false;
