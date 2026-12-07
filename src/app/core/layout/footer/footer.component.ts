@@ -21,5 +21,6 @@ export class FooterComponent {
     readonly backEndUser = environment.REST_USER;
     readonly backEndEngagement = environment.REST_ENGAGEMENT;
     readonly backEndBilling = environment.REST_BILLING;
+    readonly backEndCrm = environment.REST_CRM;
     readonly backEndSupport = environment.REST_SUPPORT;
 }

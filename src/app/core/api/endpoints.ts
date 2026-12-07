@@ -1,6 +1,7 @@
 import {environment} from "@env";
 
 const USERS_ROOT = `${environment.REST_USER}/users`;
+const PHONE_CALL_ROOT = `${environment.REST_CRM}/phone-calls`;
 const ACCESS_LINK_ROOT = `${environment.REST_USER}/access-links`;
 const CONSENTS_ROOT = `${environment.REST_USER}/consents`;
 const ENGAGEMENT_LETTER_ROOT = `${environment.REST_ENGAGEMENT}/engagement-letters`;
@@ -20,6 +21,11 @@ const COMPANY_PROFILE_ROOT = `${environment.REST_SUPPORT}/company-profile`;
 const enc = encodeURIComponent;
 
 export const ENDPOINTS = {
+    phoneCalls: {
+        root: PHONE_CALL_ROOT,
+        customers: `${PHONE_CALL_ROOT}/customers`,
+        engagements: (id: string) => `${PHONE_CALL_ROOT}/customers/${enc(id)}/engagements`,
+    },
     companyProfile: {
         root: COMPANY_PROFILE_ROOT,
         logo: `${COMPANY_PROFILE_ROOT}/logo`,

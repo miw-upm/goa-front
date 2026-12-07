@@ -12,11 +12,13 @@ import {catchError, filter, map, Observable, of, switchMap} from 'rxjs';
 
 import {ENDPOINTS} from "@core/api/endpoints";
 import {AuthService} from "@core/auth/auth.service";
+import {Role} from '@core/auth/models/role.model';
 import {HttpRequestBuilder} from '@core/http/http-request-builder';
 import {FooterComponent} from '@core/layout/footer/footer.component';
 import {UserService} from "../users/users/user.service";
 import {UserCreationUpdatingDialogComponent} from "../users/users/dialogs/user-creation-updating-dialog.component";
 import {ChatbotComponent} from "../chatbot/pages/chatbot.component";
+import {PhoneCallCreationDialogComponent} from '../phone-calls/dialogs/phone-call-creation-dialog.component';
 import {
     InvoiceIssuedBookDialogComponent,
     InvoiceIssuedBookDialogData,
@@ -75,6 +77,10 @@ export class HomeComponent {
         this.authService.logout();
     }
 
+    takeCall(): void {
+        PhoneCallCreationDialogComponent.open(this.dialog);
+    }
+
     openChatbot(): void {
         this.dialog.open(ChatbotComponent, {
             disableClose: true,
@@ -125,6 +131,10 @@ export class HomeComponent {
 
     isAuthorized(): boolean {
         return this.authService.untilOperator();
+    }
+
+    canRegisterCalls(): boolean {
+        return this.authService.hasRoles([Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]);
     }
 
     name() {

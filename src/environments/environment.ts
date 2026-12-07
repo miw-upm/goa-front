@@ -11,6 +11,7 @@ export const environment = {
     VERSION: pkg.version,
     FRONT_END: HOST,
     REST_USER: `${API}/goa-user`,
+    REST_CRM: `${API}/goa-crm`,
     REST_ENGAGEMENT: `${API}/goa-engagement`,
     REST_BILLING: `${API}/goa-billing`,
     REST_SUPPORT: `${API}/goa-support`,

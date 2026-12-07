@@ -1,0 +1,79 @@
+<h4 mat-dialog-title>Registrar llamada</h4>
+<mat-dialog-content>
+    <div class="dialog-with-context">
+        <div class="dialog-lookup">
+            <mat-form-field class="full-width">
+                <mat-label>Buscar por móvil (Enter)</mat-label>
+                <input matInput type="tel" autocomplete="off" [value]="mobile" #phone
+                       (input)="changeMobile(phone.value)" (keydown.enter)="search()" [matAutocomplete]="customers" [disabled]="saving">
+                <mat-autocomplete #customers="matAutocomplete" (optionSelected)="selectCustomer($event.option.value)"
+                                  [displayWith]="displayMobile">
+                    @for (user of matches; track user.id) {
+                        <mat-option [value]="user">{{ user.firstName }} {{ user.familyName }} · {{ user.mobile }}</mat-option>
+                    }
+                </mat-autocomplete>
+            </mat-form-field>
+            @if (lookup === 'error') {
+                <p>Pulse Enter en el móvil para reintentar la consulta.</p>
+            } @else if (lookup === 'loading') {
+                <p>Consultando…</p>
+            } @else if (lookup === 'choose') {
+                <p>Seleccione el cliente o complete el móvil.</p>
+            } @else if (lookup === 'new') {
+                <app-form-field label="Nombre del contacto nuevo" [(value)]="name" [required]="true"/>
+            }
+            @if (engagements.length > 1) {
+                <app-form-select label="Hoja de encargo" [values]="engagementIds" [labels]="engagementLabels"
+                                 [(selected)]="engagementId" [required]="true"/>
+            }
+        </div>
+
+        <aside class="dialog-context zone-card zone-card--column" aria-label="Ficha del cliente">
+            <h3 class="zone-title">Ficha del cliente</h3>
+            @if (customer) {
+                <div class="person-info">
+                    <strong class="person-name">{{ customer.firstName }} {{ customer.familyName }}</strong>
+                    <span class="person-detail">{{ customer.mobile }}</span>
+                    @if (customer.city) {
+                        <span class="person-detail">Ciudad: {{ customer.city }}</span>
+                    }
+                </div>
+                @if (lookup === 'selected') {
+                    @if (engagementId) {
+                        <strong>Procedimientos del encargo</strong>
+                        @for (letter of engagements; track letter.id) {
+                            @if (letter.id === engagementId) {
+                                <ul>
+                                    @for (title of letter.procedureTitles; track $index) {
+                                        <li>{{ title }}</li>
+                                    }
+                                </ul>
+                            }
+                        }
+                    } @else if (engagements.length === 0) {
+                        <p>Sin hoja de encargo abierta.</p>
+                    }
+                }
+            } @else if (lookup === 'new') {
+                <strong class="person-name">{{ name || 'Contacto nuevo' }}</strong>
+                <span class="person-detail">{{ mobile }}</span>
+            } @else {
+                <p>Busque un móvil para consultar los datos del cliente.</p>
+            }
+        </aside>
+
+        <div class="dialog-form">
+            <app-form-date label="Fecha de la llamada" [(value)]="callDate"/>
+            <app-form-field label="Hora (HH:mm)" [(value)]="callTime" [required]="true" [pattern]="timePattern.source"
+                            errorMessage="Introduzca una hora entre 00:00 y 23:59"/>
+            <app-form-select label="Dirección" [values]="directionKeys" [labels]="directions" [(selected)]="direction"/>
+            <app-form-select label="Motivo" [values]="reasonKeys" [labels]="reasons" [(selected)]="reason" [required]="true"/>
+            <app-form-textarea label="Resumen de la llamada" [(value)]="summary" [required]="true"/>
+            <app-form-textarea label="Resultado (opcional)" [(value)]="outcome"/>
+        </div>
+    </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close [disabled]="saving">Cancelar</button>
+    <button mat-raised-button color="primary" [disabled]="!valid" (click)="save()">Registrar llamada</button>
+</mat-dialog-actions>

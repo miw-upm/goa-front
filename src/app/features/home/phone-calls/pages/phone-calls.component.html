@@ -1,0 +1,4 @@
+<app-title title="Llamadas" subtitle="CRM" [createAction]="true" (create)="create()"/>
+<app-crud title="Últimas llamadas" [columns]="columns" [data]="calls" [item]="detail"
+          [createAction]="true" [updateAction]="false" (create)="create()" (read)="read($event)"
+          (searchAll)="refresh()"/>
