@@ -50,3 +50,5 @@ export interface PhoneCall {
     customer?: CallUser;
     engagement?: CallEngagement;
 }
+
+export type FollowUpStatus = 'ALL' | 'PENDING' | 'COMPLETED';

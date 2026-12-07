@@ -46,8 +46,6 @@ export class CrudComponent {
     @Input() printAction = false;
     @Input() linkAction = false;
     @Input() runAction = false;
-    @Input() runLabel = 'Ejecutar';
-    @Input() runIcon = 'settings';
     @Input() jsonAction = false;
 
     @Input() cancelAction = false;

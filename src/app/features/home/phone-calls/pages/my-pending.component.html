@@ -1,5 +1,12 @@
 <app-title title="Mis pendientes" subtitle="CRM"/>
+<div class="filters-card">
+    <mat-button-toggle-group aria-label="Estado del seguimiento" [(ngModel)]="status" (change)="refresh()">
+        <mat-button-toggle value="ALL">Todos</mat-button-toggle>
+        <mat-button-toggle value="PENDING">Pendientes</mat-button-toggle>
+        <mat-button-toggle value="COMPLETED">Completados</mat-button-toggle>
+    </mat-button-toggle-group>
+</div>
 <app-crud title="Mis pendientes" [columns]="columns" [data]="calls"
-          [createAction]="false" [readAction]="false" [updateAction]="false"
-          [runAction]="true" runLabel="Marcar como resuelto" runIcon="done"
+          [createAction]="false" [updateAction]="false" [item]="detail" (read)="read($event)"
+          [runAction]="status === 'PENDING'"
           (run)="resolve($event.id)" (searchAll)="refresh()"/>

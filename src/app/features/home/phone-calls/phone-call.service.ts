@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {ENDPOINTS} from '@core/api/endpoints';
 import {HttpService} from '@shared/ui/api/http.service';
-import {CallEngagement, CallUser, PhoneCall, PhoneCallCreation} from './phone-call.model';
+import {CallEngagement, CallUser, FollowUpStatus, PhoneCall, PhoneCallCreation} from './phone-call.model';
 
 @Injectable({providedIn: 'root'})
 export class PhoneCallService {
@@ -28,8 +28,8 @@ export class PhoneCallService {
         return this.http.request().paramsFrom({client: client || undefined, fromDate}).get(ENDPOINTS.phoneCalls.root);
     }
 
-    pending(): Observable<PhoneCall[]> {
-        return this.http.request().get(ENDPOINTS.phoneCalls.pending);
+    followUps(status: FollowUpStatus): Observable<PhoneCall[]> {
+        return this.http.request().param('status', status).get(ENDPOINTS.phoneCalls.pending);
     }
 
     resolve(id: string): Observable<void> {
