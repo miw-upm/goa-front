@@ -36,6 +36,7 @@ export interface PhoneCallCreation {
 export interface PhoneCall {
     id: string;
     occurredAt: string;
+    endedAt?: string;
     direction: keyof typeof CALL_DIRECTIONS;
     reason: keyof typeof CALL_REASONS;
     phoneNumber: string;

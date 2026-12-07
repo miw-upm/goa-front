@@ -1,7 +1,9 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {Component} from '@angular/core';
 import {formatDate} from '@angular/common';
 import {MatDialog} from '@angular/material/dialog';
-import {Observable, of, Subscription} from 'rxjs';
+import {Observable, of} from 'rxjs';
+import {FilterDateComponent} from '@shared/ui/inputs/filters/filter-date.component';
+import {FilterInputComponent} from '@shared/ui/inputs/filters/filter-input.component';
 import {CrudComponent} from '@shared/ui/crud/crud.component';
 import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
 import {TitleComponent} from '@shared/ui/title/title.component';
@@ -11,12 +13,13 @@ import {PhoneCallCreationDialogComponent} from '../dialogs/phone-call-creation-d
 
 @Component({
     standalone: true,
-    imports: [TitleComponent, CrudComponent],
+    imports: [TitleComponent, CrudComponent, FilterInputComponent, FilterDateComponent],
     templateUrl: './phone-calls.component.html'
 })
-export class PhoneCallsComponent implements OnInit, OnDestroy {
-    private registration?: Subscription;
-    calls: Observable<PhoneCall[]>;
+export class PhoneCallsComponent {
+    client = '';
+    fromDate: Date | string | undefined;
+    calls: Observable<PhoneCall[]> = of([]);
     detail: Observable<object>;
     readonly columns: CrudColumnConfig[] = [
         {key: 'occurredAt', label: 'Fecha', fields: ['occurredAt'], format: 'date', dateFormat: 'dd/MM/yyyy HH:mm'},
@@ -26,19 +29,14 @@ export class PhoneCallsComponent implements OnInit, OnDestroy {
     ];
 
     constructor(private readonly service: PhoneCallService, private readonly dialog: MatDialog) {
-        this.refresh();
+        const from = new Date();
+        from.setDate(from.getDate() - 6);
+        this.fromDate = from;
     }
 
-    refresh(): void {
-        this.calls = this.service.recent();
-    }
-
-    ngOnInit(): void {
-        this.registration = this.service.callRegistered$.subscribe(() => this.refresh());
-    }
-
-    ngOnDestroy(): void {
-        this.registration?.unsubscribe();
+    search(): void {
+        this.calls = this.service.search(this.client?.trim(), this.fromDate
+            ? formatDate(this.fromDate, 'yyyy-MM-dd', 'en-US') : undefined);
     }
 
     create(): void {
@@ -49,7 +47,8 @@ export class PhoneCallsComponent implements OnInit, OnDestroy {
         this.detail = of({
             Contacto: call.contactName,
             Móvil: call.phoneNumber,
-            Fecha: formatDate(call.occurredAt, 'dd/MM/yyyy HH:mm', 'en-US'),
+            Inicio: formatDate(call.occurredAt, 'dd/MM/yyyy HH:mm', 'en-US'),
+            Fin: call.endedAt ? formatDate(call.endedAt, 'dd/MM/yyyy HH:mm', 'en-US') : 'Sin registrar',
             Dirección: CALL_DIRECTIONS[call.direction],
             Motivo: CALL_REASONS[call.reason],
             Resumen: call.summary,

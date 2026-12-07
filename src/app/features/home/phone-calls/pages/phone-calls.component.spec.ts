@@ -7,11 +7,31 @@ import {of} from 'rxjs';
 import {PhoneCallService} from '../phone-call.service';
 import {PhoneCallsComponent} from './phone-calls.component';
 
-describe('Cierre del registro de llamadas', () => {
+describe('Gestión de llamadas', () => {
+    it('solo busca al pulsar la lupa', fakeAsync(() => {
+        const search = jasmine.createSpy('search').and.returnValue(of([]));
+        TestBed.configureTestingModule({
+            imports: [PhoneCallsComponent, NoopAnimationsModule],
+            providers: [{provide: PhoneCallService, useValue: {search}}]
+        });
+        const fixture = TestBed.createComponent(PhoneCallsComponent);
+        fixture.detectChanges();
+        tick();
+        const client = fixture.nativeElement.querySelector('app-filter-input input');
+        client.value = 'Ana';
+        client.dispatchEvent(new Event('input'));
+        tick();
+        expect(search).not.toHaveBeenCalled();
+        fixture.nativeElement.querySelector('button[aria-label="Buscar"]').click();
+        const from = new Date();
+        from.setDate(from.getDate() - 6);
+        expect(search).toHaveBeenCalledOnceWith('Ana', from.toLocaleDateString('sv-SE'));
+    }));
+
     it('conserva el resumen al pulsar fuera y permite cancelar explícitamente', fakeAsync(() => {
         TestBed.configureTestingModule({
             imports: [MatDialogModule, MatNativeDateModule, NoopAnimationsModule],
-            providers: [{provide: PhoneCallService, useValue: {recent: () => of([])}}]
+            providers: [{provide: PhoneCallService, useValue: {}}]
         });
         const dialog = TestBed.inject(MatDialog);
         const overlay = TestBed.inject(OverlayContainer).getContainerElement();
