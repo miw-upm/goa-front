@@ -35,7 +35,7 @@ export interface PhoneCallCreation {
 }
 
 export interface PhoneCall {
-    followUp?: {task: string; assignee: CallUser; followUpDate?: string; dueDate?: string};
+    followUp?: {task: string; assignee: CallUser; followUpDate?: string; dueDate?: string; resolvedAt?: string};
     id: string;
     occurredAt: string;
     endedAt?: string;

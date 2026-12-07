@@ -41,12 +41,19 @@ import {CustomerFileDownloadComponent} from "./customer-file-download/pages/cust
 import {CustomerFileDownloadService} from "./customer-file-download/customer-file-download.service";
 import {ChatbotComponent} from "./chatbot/pages/chatbot.component";
 import {PhoneCallsComponent} from './phone-calls/pages/phone-calls.component';
+import {MyPendingComponent} from './phone-calls/pages/my-pending.component';
 
 export const routes: Routes = [
     {
         path: 'home',
         component: HomeComponent,
         children: [
+            {
+                path: 'my-pending',
+                component: MyPendingComponent,
+                canActivate: [RoleGuard],
+                data: {roles: [Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]},
+            },
             {
                 path: 'phone-calls',
                 component: PhoneCallsComponent,

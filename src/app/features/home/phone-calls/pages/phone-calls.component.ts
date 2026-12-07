@@ -55,7 +55,9 @@ export class PhoneCallsComponent {
             Resumen: call.summary,
             Resultado: call.outcome,
             ...(call.followUp && {
-                'Tarea pendiente': call.followUp.task,
+                Tarea: call.followUp.task,
+                'Estado del seguimiento': call.followUp.resolvedAt ? 'Resuelto' : 'Pendiente',
+                'Fecha de resolución': call.followUp.resolvedAt && formatDate(call.followUp.resolvedAt, 'dd/MM/yyyy HH:mm', 'en-US'),
                 Responsable: [call.followUp.assignee.firstName, call.followUp.assignee.familyName].filter(Boolean).join(' '),
                 'Fecha de seguimiento': call.followUp.followUpDate && formatDate(call.followUp.followUpDate, 'dd/MM/yyyy', 'en-US'),
                 'Fecha límite': call.followUp.dueDate && formatDate(call.followUp.dueDate, 'dd/MM/yyyy', 'en-US')

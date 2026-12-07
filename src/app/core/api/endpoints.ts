@@ -23,6 +23,8 @@ const enc = encodeURIComponent;
 export const ENDPOINTS = {
     phoneCalls: {
         root: PHONE_CALL_ROOT,
+        pending: `${PHONE_CALL_ROOT}/pending`,
+        resolveFollowUp: (id: string) => `${PHONE_CALL_ROOT}/${enc(id)}/follow-up/resolve`,
         customers: `${PHONE_CALL_ROOT}/customers`,
         engagements: (id: string) => `${PHONE_CALL_ROOT}/customers/${enc(id)}/engagements`,
     },

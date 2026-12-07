@@ -27,4 +27,12 @@ export class PhoneCallService {
     search(client?: string, fromDate?: string): Observable<PhoneCall[]> {
         return this.http.request().paramsFrom({client: client || undefined, fromDate}).get(ENDPOINTS.phoneCalls.root);
     }
+
+    pending(): Observable<PhoneCall[]> {
+        return this.http.request().get(ENDPOINTS.phoneCalls.pending);
+    }
+
+    resolve(id: string): Observable<void> {
+        return this.http.request().success('Seguimiento resuelto').put(ENDPOINTS.phoneCalls.resolveFollowUp(id));
+    }
 }

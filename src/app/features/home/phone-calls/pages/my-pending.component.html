@@ -1,0 +1,5 @@
+<app-title title="Mis pendientes" subtitle="CRM"/>
+<app-crud title="Mis pendientes" [columns]="columns" [data]="calls"
+          [createAction]="false" [readAction]="false" [updateAction]="false"
+          [runAction]="true" runLabel="Marcar como resuelto" runIcon="done"
+          (run)="resolve($event.id)" (searchAll)="refresh()"/>
