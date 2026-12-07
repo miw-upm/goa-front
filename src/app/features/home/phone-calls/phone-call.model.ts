@@ -22,6 +22,7 @@ export const CALL_REASONS = {
 export const CALL_DIRECTIONS = {INCOMING: 'Entrante', OUTGOING: 'Saliente'};
 
 export interface PhoneCallCreation {
+    followUp?: {task: string; assigneeMobile?: string; followUpDate: string; dueDate?: string};
     phoneNumber: string;
     contactName?: string;
     customerId?: string;
@@ -34,9 +35,11 @@ export interface PhoneCallCreation {
 }
 
 export interface PhoneCall {
+    followUp?: {task: string; assignee: CallUser; followUpDate?: string; dueDate?: string};
     id: string;
     occurredAt: string;
     endedAt?: string;
+    durationMinutes?: number | null;
     direction: keyof typeof CALL_DIRECTIONS;
     reason: keyof typeof CALL_REASONS;
     phoneNumber: string;

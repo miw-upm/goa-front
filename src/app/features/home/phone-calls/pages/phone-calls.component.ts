@@ -23,6 +23,7 @@ export class PhoneCallsComponent {
     detail: Observable<object>;
     readonly columns: CrudColumnConfig[] = [
         {key: 'occurredAt', label: 'Fecha', fields: ['occurredAt'], format: 'date', dateFormat: 'dd/MM/yyyy HH:mm'},
+        {key: 'durationMinutes', label: 'Duración (min)'},
         {key: 'contactName', label: 'Contacto'},
         {key: 'phoneNumber', label: 'Móvil'},
         {key: 'summary', label: 'Resumen'}
@@ -53,6 +54,12 @@ export class PhoneCallsComponent {
             Motivo: CALL_REASONS[call.reason],
             Resumen: call.summary,
             Resultado: call.outcome,
+            ...(call.followUp && {
+                'Tarea pendiente': call.followUp.task,
+                Responsable: [call.followUp.assignee.firstName, call.followUp.assignee.familyName].filter(Boolean).join(' '),
+                'Fecha de seguimiento': call.followUp.followUpDate && formatDate(call.followUp.followUpDate, 'dd/MM/yyyy', 'en-US'),
+                'Fecha límite': call.followUp.dueDate && formatDate(call.followUp.dueDate, 'dd/MM/yyyy', 'en-US')
+            }),
             'Atendida por': [call.handledBy.firstName, call.handledBy.familyName].filter(Boolean).join(' '),
             'Hoja de encargo': call.engagement?.id,
             Procedimientos: call.engagement?.procedureTitles.join(', ')

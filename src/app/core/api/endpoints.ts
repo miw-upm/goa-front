@@ -32,6 +32,7 @@ export const ENDPOINTS = {
     },
     users: {
         root: USERS_ROOT,
+        employees: `${USERS_ROOT}/employees`,
         byId: (id: string) => `${USERS_ROOT}/${enc(id)}`,
         editProfileLink: (id: string) => `${USERS_ROOT}/${enc(id)}/edit-profile-link`,
         byMobile: (mobile: string) => `${USERS_ROOT}/${enc(mobile)}`,

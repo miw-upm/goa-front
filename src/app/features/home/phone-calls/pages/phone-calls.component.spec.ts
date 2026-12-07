@@ -5,6 +5,7 @@ import {MatDialog, MatDialogModule} from '@angular/material/dialog';
 import {NoopAnimationsModule} from '@angular/platform-browser/animations';
 import {of} from 'rxjs';
 import {PhoneCallService} from '../phone-call.service';
+import {AuthService} from '@core/auth/auth.service';
 import {PhoneCallsComponent} from './phone-calls.component';
 
 describe('Gestión de llamadas', () => {
@@ -31,7 +32,7 @@ describe('Gestión de llamadas', () => {
     it('conserva el resumen al pulsar fuera y permite cancelar explícitamente', fakeAsync(() => {
         TestBed.configureTestingModule({
             imports: [MatDialogModule, MatNativeDateModule, NoopAnimationsModule],
-            providers: [{provide: PhoneCallService, useValue: {}}]
+            providers: [{provide: PhoneCallService, useValue: {}}, {provide: AuthService, useValue: {mobile: '6', name: 'Ana'}}]
         });
         const dialog = TestBed.inject(MatDialog);
         const overlay = TestBed.inject(OverlayContainer).getContainerElement();

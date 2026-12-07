@@ -5,6 +5,7 @@ import {MatNativeDateModule} from '@angular/material/core';
 import {of, Subject} from 'rxjs';
 import {PhoneCallService} from '../phone-call.service';
 import {CallUser} from '../phone-call.model';
+import {AuthService} from '@core/auth/auth.service';
 import {PhoneCallCreationDialogComponent} from './phone-call-creation-dialog.component';
 
 describe('Registro de llamadas', () => {
@@ -13,12 +14,14 @@ describe('Registro de llamadas', () => {
     const customer: CallUser = {id: 'cliente', firstName: 'Ana', familyName: 'López', mobile: '666123666', city: 'Alcalá de Henares'};
 
     beforeEach(async () => {
-        service = jasmine.createSpyObj('PhoneCallService', ['customers', 'engagements', 'create']);
+        service = jasmine.createSpyObj('PhoneCallService', ['customers', 'engagements', 'employees', 'create']);
+        service.employees.and.returnValue(of([{firstName: 'Ana', familyName: 'López', mobile: '6'}, {firstName: 'Luis', mobile: '7'}]));
         service.create.and.returnValue(of(null));
         await TestBed.configureTestingModule({
             imports: [PhoneCallCreationDialogComponent, NoopAnimationsModule, MatNativeDateModule],
             providers: [
                 {provide: PhoneCallService, useValue: service},
+                {provide: AuthService, useValue: {mobile: '6', name: 'Ana'}},
                 {provide: MatDialogRef, useValue: {close: jasmine.createSpy('close')}}
             ]
         }).compileComponents();
@@ -64,6 +67,30 @@ describe('Registro de llamadas', () => {
         expect(service.create).toHaveBeenCalledOnceWith(jasmine.objectContaining({
             occurredAt: '2026-03-05T09:15', outcome: 'Cita acordada'
         }));
+    }));
+
+    it('exige tarea y fecha al activar el seguimiento y envía el responsable elegido', fakeAsync(() => {
+        service.customers.and.returnValue(of([]));
+        typeMobile('612345678');
+        pressEnter();
+        const form = fixture.componentInstance;
+        form.name = 'Ana';
+        form.reason = 'OTHER';
+        form.summary = 'Consulta';
+        fixture.nativeElement.querySelector('mat-checkbox input').click();
+        fixture.detectChanges();
+        expect(form.valid).toBeFalse();
+        form.task = 'Confirmar cita';
+        tick();
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('mat-select[aria-label="Responsable"]').textContent).toContain('Ana López');
+        form.followUpDate = new Date(2027, 0, 15);
+        form.assigneeMobile = '7';
+        form.save();
+        expect(service.create).toHaveBeenCalledOnceWith(jasmine.objectContaining({
+            followUp: {task: 'Confirmar cita', followUpDate: '2027-01-15', dueDate: undefined, assigneeMobile: '7'}
+        }));
+        tick();
     }));
 
     it('conserva el nombre y exige el teléfono completo para el contacto nuevo', fakeAsync(() => {

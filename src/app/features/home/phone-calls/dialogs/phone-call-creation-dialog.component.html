@@ -70,6 +70,20 @@
             <app-form-select label="Motivo" [values]="reasonKeys" [labels]="reasons" [(selected)]="reason" [required]="true"/>
             <app-form-textarea label="Resumen de la llamada" [(value)]="summary" [required]="true"/>
             <app-form-textarea label="Resultado (opcional)" [(value)]="outcome"/>
+            <mat-checkbox [(ngModel)]="needsFollowUp">Requiere seguimiento</mat-checkbox>
+            @if (needsFollowUp) {
+                <mat-form-field class="full-width">
+                    <mat-label>Responsable</mat-label>
+                    <mat-select aria-label="Responsable" [(ngModel)]="assigneeMobile">
+                        @for (employee of employees | async; track employee.mobile) {
+                            <mat-option [value]="employee.mobile">{{ employee.firstName }} {{ employee.familyName }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                <app-form-date label="Fecha de seguimiento" [(value)]="followUpDate"/>
+                <app-form-date label="Fecha límite (opcional)" [(value)]="dueDate"/>
+                <app-form-textarea label="Tarea pendiente" [(value)]="task" [required]="true"/>
+            }
         </div>
     </div>
 </mat-dialog-content>

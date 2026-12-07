@@ -8,6 +8,10 @@ import {CallEngagement, CallUser, PhoneCall, PhoneCallCreation} from './phone-ca
 export class PhoneCallService {
     constructor(private readonly http: HttpService) {}
 
+    employees(): Observable<Pick<CallUser, 'mobile' | 'firstName' | 'familyName'>[]> {
+        return this.http.request().get(ENDPOINTS.users.employees);
+    }
+
     customers(mobile: string): Observable<CallUser[]> {
         return this.http.request().param('mobile', mobile).get(ENDPOINTS.phoneCalls.customers);
     }
