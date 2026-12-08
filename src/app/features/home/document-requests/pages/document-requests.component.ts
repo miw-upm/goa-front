@@ -6,6 +6,7 @@ import {map, Observable, of} from 'rxjs';
 import {CrudComponent} from '@shared/ui/crud/crud.component';
 import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
 import {TitleComponent} from '@shared/ui/title/title.component';
+import {FilterInputComponent} from '@shared/ui/inputs/filters/filter-input.component';
 import {TaskService} from '../../tasks/task.service';
 import {FollowUpStatus} from '../../tasks/task.model';
 import {DocumentRequest} from '../document-request.model';
@@ -17,7 +18,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
     standalone: true,
-    imports: [TitleComponent, CrudComponent, FormsModule, MatButtonToggleModule],
+    imports: [TitleComponent, CrudComponent, FilterInputComponent, FormsModule, MatButtonToggleModule],
     templateUrl: './document-requests.component.html'
 })
 export class DocumentRequestsComponent {
@@ -27,6 +28,7 @@ export class DocumentRequestsComponent {
     private readonly snack = inject(MatSnackBar);
     private readonly dialog = inject(MatDialog);
     status: FollowUpStatus = 'PENDING';
+    client = '';
     requests: Observable<DocumentRequest[]>;
     detail: Observable<object>;
     readonly columns: CrudColumnConfig[] = [
@@ -42,7 +44,7 @@ export class DocumentRequestsComponent {
     }
 
     refresh(): void {
-        this.requests = this.service.find(this.status).pipe(map(rows => rows.map(row => ({...row, received: !!row.receivedAt}))));
+        this.requests = this.service.find(this.status, this.client?.trim()).pipe(map(rows => rows.map(row => ({...row, received: !!row.receivedAt}))));
     }
 
     create(): void {

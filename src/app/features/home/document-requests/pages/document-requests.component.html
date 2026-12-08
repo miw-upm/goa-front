@@ -1,5 +1,6 @@
 <app-title title="Solicitudes de documentos" subtitle="CRM" [createAction]="true" (create)="create()"/>
 <div class="filters-card">
+    <app-filter-input title="Cliente" [(value)]="client" (enter)="refresh()"/>
     <mat-button-toggle-group aria-label="Estado de la solicitud" [(ngModel)]="status" (change)="refresh()">
         <mat-button-toggle value="ALL">Todos</mat-button-toggle>
         <mat-button-toggle value="PENDING">Pendientes</mat-button-toggle>

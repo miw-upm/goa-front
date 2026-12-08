@@ -13,8 +13,8 @@ export class DocumentRequestService {
         return this.http.request().success('Solicitud registrada').post(ENDPOINTS.documentRequests.root, input);
     }
 
-    find(status: FollowUpStatus): Observable<DocumentRequest[]> {
-        return this.http.request().param('status', status).get(ENDPOINTS.documentRequests.root);
+    find(status: FollowUpStatus, client?: string): Observable<DocumentRequest[]> {
+        return this.http.request().paramsFrom({status, client: client || undefined}).get(ENDPOINTS.documentRequests.root);
     }
 
     read(id: string): Observable<DocumentRequest> {
