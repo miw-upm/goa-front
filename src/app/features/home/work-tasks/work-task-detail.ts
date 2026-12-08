@@ -1,24 +1,21 @@
 import {formatDate} from '@angular/common';
-import {priorityLabels} from '../tasks/task.model';
-import {WorkTask} from './work-task.model';
+import {priorityLabels, Task} from '../tasks/task.model';
 
-export function workTaskDetail(request: WorkTask): object {
-    const {customer, engagement, followUp} = request;
+export function workTaskDetail(request: Task): object {
+    const {customer, engagement} = request;
     return {
         Tipo: request.type,
-        Prioridad: priorityLabels[followUp.priority],
-        Documento: request.documentName,
-        'Solicitado a': request.requestedFrom,
+        Prioridad: priorityLabels[request.priority],
         Cliente: [customer?.firstName, customer?.familyName].filter(Boolean).join(' '),
         Móvil: customer?.mobile,
         'Hoja de encargo': engagement?.id,
         Procedimientos: engagement?.procedureTitles?.join(', '),
         'Fecha de creación': formatDate(request.createdAt, 'dd/MM/yyyy HH:mm', 'en-US'),
-        Estado: followUp.resolvedAt ? 'Completada' : 'Pendiente',
-        'Fecha de cierre': followUp.resolvedAt && formatDate(followUp.resolvedAt, 'dd/MM/yyyy HH:mm', 'en-US'),
-        Tarea: followUp.task,
-        Responsable: [followUp.assignee.firstName, followUp.assignee.familyName].filter(Boolean).join(' '),
-        'Fecha de revisión': formatDate(followUp.followUpDate, 'dd/MM/yyyy', 'en-US'),
-        'Fecha límite': followUp.dueDate && formatDate(followUp.dueDate, 'dd/MM/yyyy', 'en-US')
+        Estado: request.resolvedAt ? 'Completada' : 'Pendiente',
+        'Fecha de cierre': request.resolvedAt && formatDate(request.resolvedAt, 'dd/MM/yyyy HH:mm', 'en-US'),
+        Tarea: request.description,
+        Responsable: [request.assignee.firstName, request.assignee.familyName].filter(Boolean).join(' '),
+        'Fecha de revisión': formatDate(request.reviewDate, 'dd/MM/yyyy', 'en-US'),
+        'Fecha límite': request.dueDate && formatDate(request.dueDate, 'dd/MM/yyyy', 'en-US')
     };
 }

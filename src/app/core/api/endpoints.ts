@@ -28,6 +28,7 @@ export const ENDPOINTS = {
         complete: (type: string, id: string) => `${environment.REST_CRM}/tasks/${enc(type)}/${enc(id)}/complete`,
     },
     workTasks: {
+        types: `${environment.REST_CRM}/work-tasks/types`,
         root: `${environment.REST_CRM}/work-tasks`,
         byId: (id: string) => `${environment.REST_CRM}/work-tasks/${enc(id)}`,
     },

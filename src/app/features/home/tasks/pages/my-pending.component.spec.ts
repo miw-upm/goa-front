@@ -11,14 +11,14 @@ describe('Mis pendientes', () => {
     it('muestra la tarea asignada y la retira al resolverla desde el menú', fakeAsync(() => {
         registerLocaleData(localeEs);
         const call = {origin: {id: 'llamada', type: 'PHONE_CALL', title: 'Llamada entrante'}, contactName: 'Ana', phoneNumber: '612345678',
-            followUp: {task: 'Confirmar cita', followUpDate: '2027-01-15'}};
-        const completed = {...call, followUp: {...call.followUp, resolvedAt: '2027-01-15T12:00:00Z'}};
-        const followUps = jasmine.createSpy('followUps').and.returnValues(of([call]), of([]), of([completed]), of([completed]));
+            task: {description: 'Confirmar cita', reviewDate: '2027-01-15'}};
+        const completed = {...call, task: {...call.task, resolvedAt: '2027-01-15T12:00:00Z'}};
+        const myTasks = jasmine.createSpy('myTasks').and.returnValues(of([call]), of([]), of([completed]), of([completed]));
         const resolve = jasmine.createSpy('resolve').and.returnValue(of(undefined));
         const readOrigin = jasmine.createSpy().and.returnValue(of({'Fecha de cierre': '15/01/2027 13:00'}));
         TestBed.configureTestingModule({
             imports: [MyPendingComponent, NoopAnimationsModule],
-            providers: [{provide: TaskService, useValue: {followUps, resolve, readOrigin}}]
+            providers: [{provide: TaskService, useValue: {myTasks, resolve, readOrigin}}]
         });
         const fixture = TestBed.createComponent(MyPendingComponent);
         fixture.detectChanges();
@@ -44,7 +44,7 @@ describe('Mis pendientes', () => {
             filters[index].click();
             fixture.detectChanges();
             tick();
-            expect(followUps.calls.mostRecent().args).toEqual([status]);
+            expect(myTasks.calls.mostRecent().args).toEqual([status]);
             expect(fixture.nativeElement.querySelector('mat-row .bool-chip--success').textContent).toContain('Completado');
         }
         fixture.nativeElement.querySelector('button[aria-label="Acciones"]').click();

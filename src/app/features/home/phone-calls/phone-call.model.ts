@@ -1,5 +1,4 @@
-import type {WorkTask} from '../work-tasks/work-task.model';
-import {FollowUpCreation} from '../tasks/task.model';
+import type {Task, TaskCreation} from '../tasks/task.model';
 
 export interface CallUser {
     id: string;
@@ -25,7 +24,7 @@ export const CALL_REASONS = {
 export const CALL_DIRECTIONS = {INCOMING: 'Entrante', OUTGOING: 'Saliente'};
 
 export interface PhoneCallCreation {
-    followUp?: FollowUpCreation;
+    task?: Omit<TaskCreation, 'type' | 'customerId' | 'engagementId'>;
     phoneNumber: string;
     contactName?: string;
     engagementId?: string;
@@ -37,7 +36,7 @@ export interface PhoneCallCreation {
 }
 
 export interface PhoneCall {
-    task?: WorkTask;
+    task?: Task;
     id: string;
     occurredAt: string;
     endedAt?: string;

@@ -11,7 +11,7 @@ import {CrudComponent} from '@shared/ui/crud/crud.component';
 import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
 import {TitleComponent} from '@shared/ui/title/title.component';
 import {TaskService} from '../task.service';
-import {FollowUpStatus, priorityLabels, TaskOrigin, TaskRow} from '../task.model';
+import {TaskStatus, priorityLabels, TaskOrigin, TaskRow} from '../task.model';
 import {CallUser} from '../../phone-calls/phone-call.model';
 
 @Component({
@@ -26,38 +26,38 @@ export class MyPendingComponent {
     readonly title = this.team ? 'Pendientes' : 'Mis pendientes';
     employees: CallUser[] = [];
     employeeId = '';
-    status: FollowUpStatus = 'PENDING';
+    status: TaskStatus = 'PENDING';
     tasks: Observable<TaskRow[]>;
     detail: Observable<object>;
     readonly columns: CrudColumnConfig[] = [
         {key: 'priorityLabel', label: 'Prioridad'},
-        {key: 'daysUntilReview', label: 'Días para revisión', fields: ['followUp.daysUntilReview']},
-        {key: 'followUpDate', label: 'Fecha de revisión', fields: ['followUp.followUpDate'], format: 'date', dateFormat: 'dd/MM/yyyy'},
+        {key: 'daysUntilReview', label: 'Días para revisión', fields: ['task.daysUntilReview']},
+        {key: 'reviewDate', label: 'Fecha de revisión', fields: ['task.reviewDate'], format: 'date', dateFormat: 'dd/MM/yyyy'},
         {key: 'contactName', label: 'Contacto', fieldsTitle: ['contactName'], fields: ['phoneNumber']},
         {key: 'origin', label: 'Origen', fields: ['origin.title']},
-        {key: 'task', label: 'Tarea', fields: ['followUp.task']},
+        {key: 'task', label: 'Tarea', fields: ['task.description']},
         {key: 'completed', label: 'Estado', booleanConfig: {trueLabel: 'Completado', falseLabel: 'Pendiente'}},
-        {key: 'dueDate', label: 'Fecha límite', fields: ['followUp.dueDate'], format: 'date', dateFormat: 'dd/MM/yyyy'}
+        {key: 'dueDate', label: 'Fecha límite', fields: ['task.dueDate'], format: 'date', dateFormat: 'dd/MM/yyyy'}
     ];
 
     constructor() {
         if (this.team) {
-            this.columns.unshift({key: 'assignee', label: 'Empleado', fields: ['followUp.assignee.firstName', 'followUp.assignee.familyName']});
+            this.columns.unshift({key: 'assignee', label: 'Empleado', fields: ['task.assignee.firstName', 'task.assignee.familyName']});
         }
         this.refresh();
     }
 
     refresh(): void {
-        const rows = this.team ? this.teamTasks() : this.service.followUps(this.status);
+        const rows = this.team ? this.teamTasks() : this.service.myTasks(this.status);
         this.tasks = rows.pipe(map(calls => calls.map(call => ({
-            ...call, priorityLabel: priorityLabels[call.followUp.priority], completed: !!call.followUp.resolvedAt
+            ...call, priorityLabel: priorityLabels[call.task.priority], completed: !!call.task.resolvedAt
         }))));
     }
 
     private teamTasks(): Observable<TaskRow[]> {
         return this.service.team(this.status, this.employeeId || undefined).pipe(tap(rows => {
             if (!this.employeeId) {
-                const assignees = rows.map(row => row.followUp.assignee);
+                const assignees = rows.map(row => row.task.assignee);
                 this.employees = [...new Map(assignees.map(employee => [employee.id, employee])).values()]
                     .sort((a, b) => a.firstName.localeCompare(b.firstName, 'es'));
             }

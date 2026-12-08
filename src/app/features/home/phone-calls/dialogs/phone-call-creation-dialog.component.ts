@@ -39,14 +39,14 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
     name = '';
     summary = '';
     outcome = '';
-    needsFollowUp = false;
+    needsTask = false;
     task = '';
     readonly priorities = priorities;
     readonly priorityLabels = priorityLabels;
     priority: Priority = 'NORMAL';
     readonly assignees = followUpAssignees();
     assigneeMobile = this.assignees.current.mobile;
-    followUpDate: Date | null = null;
+    reviewDate: Date | null = null;
     dueDate: Date | null = null;
     reason = '';
     direction = 'INCOMING';
@@ -122,10 +122,10 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
     }
 
     associateTask(enabled: boolean): void {
-        this.needsFollowUp = enabled;
+        this.needsTask = enabled;
         if (enabled) {
             if (!this.task.trim()) this.task = this.outcome.trim() || this.summary.trim();
-            this.followUpDate ??= new Date();
+            this.reviewDate ??= new Date();
         }
     }
 
@@ -134,8 +134,8 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
         const newContact = this.lookup === 'new' && !!this.name.trim();
         return !this.saving && (identified || newContact) && /^(?:\d{9}|\+\d{8,15})$/.test(this.mobile)
             && !!this.reason && !!this.direction && !!this.summary.trim()
-            && (!this.needsFollowUp || (!!this.task.trim() && !!this.followUpDate && Number.isFinite(this.followUpDate.getTime())
-                && (!this.dueDate || this.dueDate >= this.followUpDate)))
+            && (!this.needsTask || (!!this.task.trim() && !!this.reviewDate && Number.isFinite(this.reviewDate.getTime())
+                && (!this.dueDate || this.dueDate >= this.reviewDate)))
             && !!this.callDate && Number.isFinite(this.callDate.getTime()) && this.timePattern.test(this.callTime);
     }
 
@@ -148,9 +148,9 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
             occurredAt: new Date(formatDate(this.callDate, 'yyyy-MM-dd', 'en-US') + 'T' + this.callTime).toISOString(),
             direction: this.direction, reason: this.reason, summary: this.summary.trim(),
             outcome: this.outcome.trim() || undefined,
-            followUp: this.needsFollowUp ? {
-                task: this.task.trim(), priority: this.priority, assigneeMobile: this.assigneeMobile || undefined,
-                followUpDate: formatDate(this.followUpDate, 'yyyy-MM-dd', 'en-US'),
+            task: this.needsTask ? {
+                description: this.task.trim(), priority: this.priority, assigneeMobile: this.assigneeMobile || undefined,
+                reviewDate: formatDate(this.reviewDate, 'yyyy-MM-dd', 'en-US'),
                 dueDate: this.dueDate ? formatDate(this.dueDate, 'yyyy-MM-dd', 'en-US') : undefined
             } : undefined
         }).subscribe({

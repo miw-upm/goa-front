@@ -12,7 +12,7 @@ import {AppDateFieldComponent} from '@shared/ui/inputs/forms/data.component';
 import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
 import {priorities, Priority, priorityLabels} from '../../tasks/task.model';
 import {followUpAssignees} from '../../tasks/follow-up-assignees';
-import {WorkTaskService} from '../work-task.service';
+import {TaskService} from '../../tasks/task.service';
 
 @Component({
     standalone: true,
@@ -21,8 +21,9 @@ import {WorkTaskService} from '../work-task.service';
     templateUrl: './work-task-creation-dialog.component.html'
 })
 export class WorkTaskCreationDialogComponent {
-    private readonly service = inject(WorkTaskService);
+    private readonly service = inject(TaskService);
     private readonly dialog = inject(MatDialogRef<WorkTaskCreationDialogComponent>);
+    readonly types = this.service.findTypes();
     readonly priorities = priorities;
     readonly priorityLabels = priorityLabels;
     priority: Priority = 'NORMAL';
@@ -31,15 +32,15 @@ export class WorkTaskCreationDialogComponent {
     letter?: EngagementLetter;
     type = '';
     task = '';
-    followUpDate: Date | null = null;
+    reviewDate: Date | null = null;
     dueDate: Date | null = null;
     saving = false;
 
     get valid(): boolean {
         return !this.saving && (!this.letter || (!!this.letter.id && !!this.letter.owner?.id && !this.letter.budgetOnly))
             && !!this.type.trim() && !!this.task.trim()
-            && !!this.followUpDate && Number.isFinite(this.followUpDate.getTime())
-            && (!this.dueDate || this.dueDate >= this.followUpDate);
+            && !!this.reviewDate && Number.isFinite(this.reviewDate.getTime())
+            && (!this.dueDate || this.dueDate >= this.reviewDate);
     }
 
     save(): void {
@@ -47,11 +48,9 @@ export class WorkTaskCreationDialogComponent {
         this.saving = true;
         this.service.create({
             customerId: this.letter?.owner?.id, engagementId: this.letter?.id, type: this.type.trim(),
-            followUp: {
-                task: this.task.trim(), priority: this.priority, assigneeMobile: this.assigneeMobile,
-                followUpDate: formatDate(this.followUpDate, 'yyyy-MM-dd', 'en-US'),
-                dueDate: this.dueDate ? formatDate(this.dueDate, 'yyyy-MM-dd', 'en-US') : undefined
-            }
+                        description: this.task.trim(), priority: this.priority, assigneeMobile: this.assigneeMobile,
+            reviewDate: formatDate(this.reviewDate, 'yyyy-MM-dd', 'en-US'),
+            dueDate: this.dueDate ? formatDate(this.dueDate, 'yyyy-MM-dd', 'en-US') : undefined
         }).subscribe({next: () => this.dialog.close(true), error: () => this.saving = false});
     }
 }

@@ -1,25 +1,33 @@
-import type {CallUser} from '../phone-calls/phone-call.model';
+import type {CallEngagement, CallUser} from '../phone-calls/phone-call.model';
 
-export type FollowUpStatus = 'ALL' | 'PENDING' | 'COMPLETED';
+export type TaskStatus = 'ALL' | 'PENDING' | 'COMPLETED';
 
-export const priorityLabels = {HIGH: '🔴 Alta', NORMAL: '🟠 Normal', LOW: '🟢 Baja'} as const;
+export const priorityLabels = {HIGH: '🔴 Alta', NORMAL: '🟡 Normal', LOW: '🟢 Baja'} as const;
 export type Priority = keyof typeof priorityLabels;
 export const priorities = Object.keys(priorityLabels) as Priority[];
 
-export interface FollowUpCreation {
+export interface TaskCreation {
+    type: string;
+    customerId?: string;
+    engagementId?: string;
     priority?: Priority;
-    task: string;
+    description: string;
     assigneeMobile?: string;
-    followUpDate: string;
+    reviewDate: string;
     dueDate?: string;
 }
 
-export interface FollowUp {
+export interface Task {
+    id: string;
+    type: string;
+    createdAt: string;
+    customer?: CallUser;
+    engagement?: CallEngagement;
     priority: Priority;
     daysUntilReview?: number;
-    task: string;
+    description: string;
     assignee: CallUser;
-    followUpDate: string;
+    reviewDate: string;
     dueDate?: string;
     resolvedAt?: string;
 }
@@ -34,5 +42,5 @@ export interface TaskRow {
     origin: TaskOrigin;
     contactName: string;
     phoneNumber: string;
-    followUp: FollowUp;
+    task: Task;
 }

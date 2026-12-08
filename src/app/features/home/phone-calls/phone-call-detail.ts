@@ -2,7 +2,7 @@ import {formatDate} from '@angular/common';
 import {CALL_DIRECTIONS, CALL_REASONS, PhoneCall} from './phone-call.model';
 
 export function phoneCallDetail(call: PhoneCall): object {
-    const followUp = call.task?.followUp;
+    const task = call.task;
     return {
         Contacto: call.contactName,
         Móvil: call.phoneNumber,
@@ -12,14 +12,14 @@ export function phoneCallDetail(call: PhoneCall): object {
         Motivo: CALL_REASONS[call.reason],
         Resumen: call.summary,
         Resultado: call.outcome,
-        ...(followUp && {
+        ...(task && {
             Tipo: call.task.type,
-            Tarea: followUp.task,
-            'Estado del seguimiento': followUp.resolvedAt ? 'Resuelto' : 'Pendiente',
-            'Fecha de cierre': followUp.resolvedAt && formatDate(followUp.resolvedAt, 'dd/MM/yyyy HH:mm', 'en-US'),
-            Responsable: [followUp.assignee.firstName, followUp.assignee.familyName].filter(Boolean).join(' '),
-            'Fecha de seguimiento': followUp.followUpDate && formatDate(followUp.followUpDate, 'dd/MM/yyyy', 'en-US'),
-            'Fecha límite': followUp.dueDate && formatDate(followUp.dueDate, 'dd/MM/yyyy', 'en-US')
+            Tarea: task.description,
+            'Estado del seguimiento': task.resolvedAt ? 'Resuelto' : 'Pendiente',
+            'Fecha de cierre': task.resolvedAt && formatDate(task.resolvedAt, 'dd/MM/yyyy HH:mm', 'en-US'),
+            Responsable: [task.assignee.firstName, task.assignee.familyName].filter(Boolean).join(' '),
+            'Fecha de seguimiento': task.reviewDate && formatDate(task.reviewDate, 'dd/MM/yyyy', 'en-US'),
+            'Fecha límite': task.dueDate && formatDate(task.dueDate, 'dd/MM/yyyy', 'en-US')
         }),
         'Atendida por': [call.handledBy.firstName, call.handledBy.familyName].filter(Boolean).join(' '),
         'Hoja de encargo': call.engagement?.id,

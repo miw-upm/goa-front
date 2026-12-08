@@ -11,9 +11,9 @@
             <mat-label>Tipo</mat-label>
             <input matInput required [(ngModel)]="type" list="work-task-types"/>
             <datalist id="work-task-types">
-                <option value="Documento"></option>
-                <option value="Demanda"></option>
-                <option value="Contestación de demanda"></option>
+                @for (suggestion of types | async; track suggestion) {
+                    <option [value]="suggestion"></option>
+                }
             </datalist>
         </mat-form-field>
         <mat-form-field class="full-width">
@@ -32,7 +32,7 @@
                 }
             </mat-select>
         </mat-form-field>
-        <app-form-date label="Fecha de revisión" [(value)]="followUpDate"/>
+        <app-form-date label="Fecha de revisión" [(value)]="reviewDate"/>
         <app-form-date label="Fecha límite (opcional)" [(value)]="dueDate"/>
         <app-form-textarea label="Tarea pendiente" [(value)]="task" [required]="true"/>
     </div>

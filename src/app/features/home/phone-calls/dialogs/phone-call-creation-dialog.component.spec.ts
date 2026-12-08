@@ -81,17 +81,17 @@ describe('Registro de llamadas', () => {
         fixture.nativeElement.querySelector('mat-checkbox input').click();
         fixture.detectChanges();
         expect(form.task).toBe('Consulta');
-        expect(form.followUpDate).toEqual(jasmine.any(Date));
+        expect(form.reviewDate).toEqual(jasmine.any(Date));
         expect(form.valid).toBeTrue();
         form.task = 'Confirmar cita';
         tick();
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('mat-select[aria-label="Responsable"]').textContent).toContain('Ana López');
-        form.followUpDate = new Date(2027, 0, 15);
+        form.reviewDate = new Date(2027, 0, 15);
         form.assigneeMobile = '7';
         form.save();
         expect(service.create).toHaveBeenCalledOnceWith(jasmine.objectContaining({
-            followUp: {task: 'Confirmar cita', priority: 'NORMAL', followUpDate: '2027-01-15', dueDate: undefined, assigneeMobile: '7'}
+            task: {description: 'Confirmar cita', priority: 'NORMAL', reviewDate: '2027-01-15', dueDate: undefined, assigneeMobile: '7'}
         }));
         tick();
     }));

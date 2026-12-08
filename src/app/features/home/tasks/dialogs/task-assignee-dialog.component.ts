@@ -24,7 +24,7 @@ export class TaskAssigneeDialogComponent {
     saving = false;
 
     save(): void {
-        if (this.saving || !this.mobile || this.mobile === this.row.followUp.assignee.mobile) return;
+        if (this.saving || !this.mobile || this.mobile === this.row.task.assignee.mobile) return;
         this.saving = true;
         this.service.reassign(this.row.origin, this.mobile).pipe(finalize(() => this.saving = false))
             .subscribe({next: () => this.dialog.close(true), error: () => {}});
