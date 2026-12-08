@@ -40,12 +40,33 @@ import {ConsentService} from "./users/consents/consent.service";
 import {CustomerFileDownloadComponent} from "./customer-file-download/pages/customer-file-download.component";
 import {CustomerFileDownloadService} from "./customer-file-download/customer-file-download.service";
 import {ChatbotComponent} from "./chatbot/pages/chatbot.component";
+import {PhoneCallsComponent} from './phone-calls/pages/phone-calls.component';
+import {TasksComponent} from './tasks/pages/tasks.component';
+
 
 export const routes: Routes = [
     {
         path: 'home',
         component: HomeComponent,
         children: [
+            {
+                path: 'my-tasks',
+                component: TasksComponent,
+                canActivate: [RoleGuard],
+                data: {roles: [Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]},
+            },
+            {
+                path: 'work-tasks',
+                component: TasksComponent,
+                canActivate: [RoleGuard],
+                data: {roles: [Role.ADMIN, Role.MANAGER], team: true},
+            },
+            {
+                path: 'phone-calls',
+                component: PhoneCallsComponent,
+                canActivate: [RoleGuard],
+                data: {roles: [Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]},
+            },
             {
                 path: 'users',
                 component: UsersComponent,

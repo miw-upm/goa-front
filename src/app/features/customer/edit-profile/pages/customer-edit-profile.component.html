@@ -1,7 +1,7 @@
 <mat-card>
     <mat-card-title class="title-container">
         <div class="profile-header">
-            <img alt="logo" height="48" [ngSrc]="companyLogoUrl" width="48"/>
+            <img [ngSrc]="companyLogoUrl" alt="logo" height="48" width="48"/>
             <h4 class="mat-headline-5">Editar Perfil</h4>
         </div>
     </mat-card-title>
@@ -49,7 +49,8 @@
                     <span [innerHTML]="policy.promotions"></span>
                 </mat-checkbox>
             } @else if (legalPolicyLoadFailed) {
-                <p role="alert">No se pudo cargar el texto de protección de datos. Recargue la página para volver a intentarlo.</p>
+                <p role="alert">No se pudo cargar el texto de protección de datos. Recargue la página para volver a
+                    intentarlo.</p>
             } @else {
                 <p role="status">Cargando el texto de protección de datos…</p>
             }

@@ -1,0 +1,82 @@
+<h4 mat-dialog-title>{{ original ? 'Editar tarea' : 'Crear tarea' }}</h4>
+<mat-dialog-content>
+    <div class="zone-card zone-card--column">
+        <div class="zone-row">
+            <span class="zone-title">Hoja de encargo (opcional)</span>
+            <app-search-by-engagement-letter [(engagementLetter)]="letter" [budgetOnly]="false"
+                                             title="Buscar por cliente"/>
+        </div>
+        @if (letter?.owner || retainedCustomer; as owner) {
+            <div class="item-card">
+                <span class="avatar avatar--secondary">{{ letter ? 'HE' : owner.firstName.charAt(0) }}</span>
+                <div class="person-info">
+                    <span class="person-name">
+                        {{ owner.firstName }} {{ owner.familyName }}
+                        @if (owner.mobile) {
+                            - {{ owner.mobile }}
+                        }
+                    </span>
+                    @if (letter?.legalProcedures?.[0]?.title; as title) {
+                        <span class="person-detail">{{ title }}</span>
+                    }
+                </div>
+                <button (click)="clearAssociation()" [attr.aria-label]="letter ? 'Quitar hoja de encargo' : 'Quitar cliente'" mat-icon-button
+                        type="button">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </div>
+        }
+    </div>
+
+    <div class="dialog-form">
+        <mat-form-field class="full-width">
+            <mat-label>Tipo</mat-label>
+            <input [(ngModel)]="type" list="work-task-types" matInput required/>
+            <datalist id="work-task-types">
+                @for (suggestion of types | async; track suggestion) {
+                    <option [value]="suggestion"></option>
+                }
+            </datalist>
+        </mat-form-field>
+        <mat-form-field class="full-width">
+            <mat-label>Responsable</mat-label>
+            <mat-select [(ngModel)]="assigneeMobile">
+                @let employees = assignees.employees | async;
+                @if (original && !hasOriginalAssignee(employees)) {
+                    <mat-option
+                            [value]="original.assignee.mobile">{{ original.assignee.firstName }} {{ original.assignee.familyName }}
+                    </mat-option>
+                }
+                @for (employee of employees; track employee.mobile) {
+                    <mat-option [value]="employee.mobile">{{ employee.firstName }} {{ employee.familyName }}
+                    </mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field class="full-width">
+            <mat-label>Prioridad</mat-label>
+            <mat-select [(ngModel)]="priority">
+                @for (option of priorities; track option) {
+                    <mat-option [value]="option">{{ priorityLabels[option] }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+        <app-form-date [(value)]="reviewDate" label="Fecha de revisión"/>
+        <app-form-date [(value)]="dueDate" label="Fecha límite (opcional)"/>
+        @if (original) {
+            <p>Fecha de creación: {{ creationDate }}</p>
+            <mat-form-field class="full-width">
+                <mat-label>Fecha de cierre</mat-label>
+                <input [(ngModel)]="resolvedAt" matInput maxlength="16" placeholder="dd/mm/aaaa hh:mm" type="text"/>
+                <mat-hint>dd/mm/aaaa hh:mm · Vacía para dejar la tarea pendiente.</mat-hint>
+            </mat-form-field>
+        }
+        <app-form-textarea [(value)]="task" [required]="true" label="Tarea pendiente"/>
+    </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button [disabled]="saving" mat-button mat-dialog-close>Cancelar</button>
+    <button (click)="save()" [disabled]="!valid" color="primary"
+            mat-raised-button>{{ original ? 'Guardar' : 'Crear tarea' }}
+    </button>
+</mat-dialog-actions>

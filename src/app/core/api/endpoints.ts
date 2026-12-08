@@ -1,6 +1,7 @@
 import {environment} from "@env";
 
 const USERS_ROOT = `${environment.REST_USER}/users`;
+const PHONE_CALL_ROOT = `${environment.REST_CRM}/phone-calls`;
 const ACCESS_LINK_ROOT = `${environment.REST_USER}/access-links`;
 const CONSENTS_ROOT = `${environment.REST_USER}/consents`;
 const ENGAGEMENT_LETTER_ROOT = `${environment.REST_ENGAGEMENT}/engagement-letters`;
@@ -20,12 +21,30 @@ const COMPANY_PROFILE_ROOT = `${environment.REST_SUPPORT}/company-profile`;
 const enc = encodeURIComponent;
 
 export const ENDPOINTS = {
+    tasks: {
+        root: `${environment.REST_CRM}/tasks`,
+        team: `${environment.REST_CRM}/tasks/team`,
+        update: (id: string) => `${environment.REST_CRM}/tasks/team/${enc(id)}`,
+        assignee: (id: string) => `${environment.REST_CRM}/tasks/team/${enc(id)}/assignee`,
+        complete: (id: string) => `${environment.REST_CRM}/tasks/${enc(id)}/complete`,
+        types: `${environment.REST_CRM}/work-tasks/types`,
+        create: `${environment.REST_CRM}/work-tasks`,
+        byId: (id: string) => `${environment.REST_CRM}/work-tasks/${enc(id)}`,
+    },
+    phoneCalls: {
+        root: PHONE_CALL_ROOT,
+        byId: (id: string) => `${PHONE_CALL_ROOT}/${enc(id)}`,
+        customers: `${PHONE_CALL_ROOT}/customers`,
+        engagements: (id: string) => `${PHONE_CALL_ROOT}/customers/${enc(id)}/engagements`,
+        recentCalls: (id: string) => `${PHONE_CALL_ROOT}/customers/${enc(id)}/recent-calls`,
+    },
     companyProfile: {
         root: COMPANY_PROFILE_ROOT,
         logo: `${COMPANY_PROFILE_ROOT}/logo`,
     },
     users: {
         root: USERS_ROOT,
+        employees: `${USERS_ROOT}/employees`,
         byId: (id: string) => `${USERS_ROOT}/${enc(id)}`,
         editProfileLink: (id: string) => `${USERS_ROOT}/${enc(id)}/edit-profile-link`,
         byMobile: (mobile: string) => `${USERS_ROOT}/${enc(mobile)}`,

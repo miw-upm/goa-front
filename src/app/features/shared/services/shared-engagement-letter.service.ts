@@ -16,9 +16,9 @@ export class SharedEngagementLetterService {
             .get<EngagementLetter>(ENDPOINTS.engagementLetters.byId(id));
     }
 
-    searchByClient(client: string): Observable<EngagementLetter[]> {
+    searchByClient(client: string, budgetOnly?: boolean): Observable<EngagementLetter[]> {
         return this.httpService.request()
-            .param('client', client ?? '')
+            .paramsFrom({client: client ?? '', budgetOnly})
             .param('opened', 'true')
             .get<EngagementLetter[]>(ENDPOINTS.engagementLetters.root)
             .pipe(map(letters => letters.map(letter => ({

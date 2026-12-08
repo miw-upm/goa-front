@@ -1,6 +1,6 @@
 <mat-toolbar>
     <div class="toolbar-brand">
-        <img alt="" height="40" [ngSrc]="companyLogoUrl" width="40"/>
+        <img [ngSrc]="companyLogoUrl" alt="" height="40" width="40"/>
         <div class="toolbar-brand-text" routerLink="/home">
             @if (companyName$ | async; as companyName) {
                 <span class="toolbar-brand-name">{{ companyName }}</span>
@@ -11,6 +11,17 @@
 
     @if (isAuthenticated()) {
         <nav class="toolbar-nav">
+            @if (canRegisterCalls()) {
+                <button (click)="takeCall()" class="nav-btn" mat-button>
+                    <mat-icon>phone_callback</mat-icon>
+                    <span>Coger llamada</span>
+                </button>
+                <button [matMenuTriggerFor]="crmMenu" class="nav-btn" mat-button>
+                    <mat-icon>contact_phone</mat-icon>
+                    <span>CRM</span>
+                </button>
+            }
+
             <button [matMenuTriggerFor]="usersMenu" class="nav-btn" mat-button>
                 <mat-icon>groups</mat-icon>
                 <span>Clientes</span>
@@ -69,6 +80,24 @@
         <mat-icon>language</mat-icon>
         <span>Enlaces de Clientes</span>
     </button>
+</mat-menu>
+
+<!-- CRM -->
+<mat-menu #crmMenu="matMenu">
+    <button mat-menu-item routerLink="/home/phone-calls">
+        <mat-icon>settings_phone</mat-icon>
+        <span>Llamadas</span>
+    </button>
+    <button mat-menu-item routerLink="/home/my-tasks">
+        <mat-icon>pending_actions</mat-icon>
+        <span>Mis tareas</span>
+    </button>
+    @if (canViewTeamTasks()) {
+        <button mat-menu-item routerLink="/home/work-tasks">
+            <mat-icon>assignment_ind</mat-icon>
+            <span>Tareas</span>
+        </button>
+    }
 </mat-menu>
 
 <!-- Hojas de Encargo -->

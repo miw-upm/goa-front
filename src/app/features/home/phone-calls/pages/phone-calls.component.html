@@ -1,0 +1,9 @@
+<app-title (create)="create()" [createAction]="true" subtitle="CRM" title="Llamadas"/>
+<div class="filters-card">
+    <app-filter-input [(value)]="client" title="Cliente"/>
+    <app-filter-input [(value)]="taskId" title="ID de tarea"/>
+    <app-filter-date [(date)]="fromDate" title="Desde"/>
+</div>
+<app-crud (create)="create()" (read)="read($event)" (searchAll)="search()" [columns]="columns"
+          [createAction]="true" [data]="calls" [item]="detail" [updateAction]="false"
+          title="Últimas llamadas"/>

@@ -1,7 +1,7 @@
 <mat-card>
     <mat-card-title class="title-container">
         <div class="profile-header">
-            <img alt="logo" height="48" [ngSrc]="companyLogoUrl" width="48"/>
+            <img [ngSrc]="companyLogoUrl" alt="logo" height="48" width="48"/>
             <h4 class="mat-headline-5">{{ title }}</h4>
         </div>
     </mat-card-title>
@@ -84,7 +84,8 @@
             <mat-card-content class="company-info">
                 <p style="text-align: center;"><strong>{{ company.tradeName }}</strong><br>
                     {{ company.streetAddress }} · {{ company.postalCode }} {{ company.city }}<br>
-                    Tel.: {{ company.phone }} <br><a [href]="'mailto:' + company.contactEmail">{{ company.contactEmail }}</a>
+                    Tel.: {{ company.phone }} <br><a
+                            [href]="'mailto:' + company.contactEmail">{{ company.contactEmail }}</a>
                 </p>
             </mat-card-content>
         </mat-card-footer>

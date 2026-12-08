@@ -49,6 +49,35 @@ body {
   width: 100%;
 }
 
+.dialog-with-context {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-areas: "lookup context" "form context";
+  column-gap: 24px;
+  align-items: start;
+
+  > .dialog-lookup {
+    grid-area: lookup;
+  }
+
+  > .dialog-form {
+    grid-area: form;
+  }
+
+  > .dialog-context {
+    grid-area: context;
+  }
+
+  .procedure-list {
+    margin-block-start: 0;
+  }
+
+  @media (max-width: 700px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "lookup" "context" "form";
+  }
+}
+
 // =============================================================================
 // 3. CLASES REUTILIZABLES DE EMPRESA
 // =============================================================================
