@@ -39,7 +39,6 @@ export class TaskCreationDialogComponent {
     task = this.original?.description ?? '';
     reviewDate = this.original?.reviewDate ? new Date(this.original.reviewDate + 'T00:00:00') : null;
     dueDate = this.original?.dueDate ? new Date(this.original.dueDate + 'T00:00:00') : null;
-    resolvedAt = this.originalClosure;
     saving = false;
     private readonly service = inject(TaskService);
     readonly types = this.service.findTypes();
@@ -47,6 +46,7 @@ export class TaskCreationDialogComponent {
     private readonly dateTimeFormat = 'dd/MM/yyyy HH:mm';
     readonly originalClosure = this.original?.resolvedAt
         ? formatDate(this.original.resolvedAt, this.dateTimeFormat, 'en-US') : '';
+    resolvedAt = this.originalClosure;
     readonly creationDate = this.original && formatDate(this.original.createdAt, this.dateTimeFormat, 'en-US');
 
     get valid(): boolean {
