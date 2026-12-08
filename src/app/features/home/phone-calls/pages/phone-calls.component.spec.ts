@@ -26,7 +26,7 @@ describe('Gestión de llamadas', () => {
         fixture.nativeElement.querySelector('button[aria-label="Buscar"]').click();
         const from = new Date();
         from.setDate(from.getDate() - 6);
-        expect(search).toHaveBeenCalledOnceWith('Ana', from.toLocaleDateString('sv-SE'));
+        expect(search).toHaveBeenCalledOnceWith('Ana', from.toLocaleDateString('sv-SE'), undefined);
     }));
 
     it('conserva el resumen al pulsar fuera y permite cancelar explícitamente', fakeAsync(() => {

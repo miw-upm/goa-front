@@ -6,22 +6,22 @@ import {NoopAnimationsModule} from '@angular/platform-browser/animations';
 import {of} from 'rxjs';
 import {AuthService} from '@core/auth/auth.service';
 import {TaskService} from '../task.service';
-import {MyPendingComponent} from './my-pending.component';
+import {TasksComponent} from './tasks.component';
 
-describe('Mis pendientes', () => {
+describe('Mis tareas', () => {
     it('muestra la tarea asignada y la retira al resolverla desde el menú', fakeAsync(() => {
         registerLocaleData(localeEs);
-        const call = {origin: {id: 'llamada', type: 'PHONE_CALL', title: 'Llamada entrante'}, contactName: 'Ana', phoneNumber: '612345678',
-            task: {description: 'Confirmar cita', reviewDate: '2027-01-15'}};
-        const completed = {...call, task: {...call.task, resolvedAt: '2027-01-15T12:00:00Z'}};
+        const call = {id: 'tarea', type: 'Llamada telefónica', priority: 'NORMAL',
+            description: 'Confirmar cita', reviewDate: '2027-01-15'};
+        const completed = {...call, resolvedAt: '2027-01-15T12:00:00Z'};
         const myTasks = jasmine.createSpy('myTasks').and.returnValues(of([call]), of([]), of([completed]), of([completed]));
         const resolve = jasmine.createSpy('resolve').and.returnValue(of(undefined));
-        const readOrigin = jasmine.createSpy().and.returnValue(of({'Fecha de cierre': '15/01/2027 13:00'}));
+        const detail = jasmine.createSpy().and.returnValue(of({'Fecha de cierre': '15/01/2027 13:00'}));
         TestBed.configureTestingModule({
-            imports: [MyPendingComponent, NoopAnimationsModule],
-            providers: [{provide: AuthService, useValue: {untilManager: () => false}}, {provide: TaskService, useValue: {myTasks, resolve, readOrigin}}]
+            imports: [TasksComponent, NoopAnimationsModule],
+            providers: [{provide: AuthService, useValue: {untilManager: () => false}}, {provide: TaskService, useValue: {myTasks, resolve, detail}}]
         });
-        const fixture = TestBed.createComponent(MyPendingComponent);
+        const fixture = TestBed.createComponent(TasksComponent);
         fixture.detectChanges();
         expect(fixture.nativeElement.textContent).toContain('Confirmar cita');
         expect(fixture.nativeElement.querySelector('mat-row .bool-chip--primary').textContent).toContain('Pendiente');
@@ -38,7 +38,7 @@ describe('Mis pendientes', () => {
         action.click();
         fixture.detectChanges();
         tick();
-        expect(resolve).toHaveBeenCalledOnceWith(call.origin);
+        expect(resolve).toHaveBeenCalledOnceWith(call.id);
         expect(fixture.nativeElement.querySelector('mat-row')).toBeNull();
         const filters = fixture.nativeElement.querySelectorAll('mat-button-toggle button');
         for (const [index, status] of [[2, 'COMPLETED'], [0, 'ALL']] as const) {
@@ -54,7 +54,7 @@ describe('Mis pendientes', () => {
         menu.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click();
         fixture.detectChanges();
         tick();
-        expect(readOrigin).toHaveBeenCalledOnceWith(call.origin);
+        expect(detail).toHaveBeenCalledOnceWith(jasmine.objectContaining(completed));
         expect(menu.textContent).toMatch(/Fecha de cierre/i);
         expect(menu.textContent).toContain('15/01/2027');
     }));

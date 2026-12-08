@@ -1,4 +1,4 @@
-<app-title [title]="title" subtitle="CRM"/>
+<app-title [title]="title" subtitle="CRM" [createAction]="true" (create)="openForm()"/>
 <div class="filters-card">
     <mat-button-toggle-group aria-label="Estado del seguimiento" [(ngModel)]="status" (change)="refresh()">
         <mat-button-toggle value="ALL">Todos</mat-button-toggle>
@@ -6,6 +6,7 @@
         <mat-button-toggle value="COMPLETED">Completados</mat-button-toggle>
     </mat-button-toggle-group>
     @if (team) {
+        <app-filter-input title="Cliente" [(value)]="client" (enter)="refresh()"/>
         <mat-form-field>
             <mat-label>Empleado</mat-label>
             <mat-select [(ngModel)]="employeeId" (selectionChange)="refresh()">
@@ -18,6 +19,6 @@
     }
 </div>
 <app-crud [title]="title" [columns]="columns" [data]="tasks"
-          [createAction]="false" [updateAction]="canEdit" (update)="edit($event)" [item]="detail" (read)="read($event)"
+          [createAction]="true" (create)="openForm()" [updateAction]="canEdit" (update)="openForm($event)" [item]="detail" (read)="read($event)"
           [runAction]="!team && status === 'PENDING'"
-          (run)="resolve($event.origin)" (searchAll)="refresh()"/>
+          (run)="resolve($event.id)" (searchAll)="refresh()"/>

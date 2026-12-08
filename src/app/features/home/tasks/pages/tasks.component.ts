@@ -10,41 +10,43 @@ import {MatButtonToggleGroup, MatButtonToggle} from '@angular/material/button-to
 import {map, Observable, tap} from 'rxjs';
 import {CrudComponent} from '@shared/ui/crud/crud.component';
 import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
+import {FilterInputComponent} from '@shared/ui/inputs/filters/filter-input.component';
 import {TitleComponent} from '@shared/ui/title/title.component';
 import {TaskService} from '../task.service';
-import {TaskStatus, priorityLabels, TaskOrigin, TaskRow} from '../task.model';
+import {TaskStatus, priorityLabels, Task} from '../task.model';
 import {CallUser} from '../../phone-calls/phone-call.model';
 
 @Component({
     standalone: true,
-    imports: [TitleComponent, CrudComponent, FormsModule, MatButtonToggleGroup, MatButtonToggle, MatFormFieldModule, MatSelectModule],
-    templateUrl: './my-pending.component.html'
+    imports: [FilterInputComponent, TitleComponent, CrudComponent, FormsModule, MatButtonToggleGroup, MatButtonToggle, MatFormFieldModule, MatSelectModule],
+    templateUrl: './tasks.component.html'
 })
-export class MyPendingComponent {
+export class TasksComponent {
     private readonly service = inject(TaskService);
     private readonly dialog = inject(MatDialog);
     readonly team = inject(ActivatedRoute, {optional: true})?.snapshot.data['team'] === true;
     readonly canEdit = inject(AuthService).untilManager();
-    readonly title = this.team ? 'Pendientes' : 'Mis pendientes';
+    readonly title = this.team ? 'Tareas' : 'Mis tareas';
     employees: CallUser[] = [];
     employeeId = '';
+    client = '';
     status: TaskStatus = 'PENDING';
-    tasks: Observable<TaskRow[]>;
+    tasks: Observable<Task[]>;
     detail: Observable<object>;
     readonly columns: CrudColumnConfig[] = [
         {key: 'priorityLabel', label: 'Prioridad'},
-        {key: 'daysUntilReview', label: 'Días para revisión', fields: ['task.daysUntilReview']},
-        {key: 'reviewDate', label: 'Fecha de revisión', fields: ['task.reviewDate'], format: 'date', dateFormat: 'dd/MM/yyyy'},
-        {key: 'contactName', label: 'Contacto', fieldsTitle: ['contactName'], fields: ['phoneNumber']},
-        {key: 'origin', label: 'Origen', fields: ['origin.title']},
-        {key: 'task', label: 'Tarea', fields: ['task.description']},
+        {key: 'daysUntilReview', label: 'Días para revisión', fields: ['daysUntilReview']},
+        {key: 'reviewDate', label: 'Fecha de revisión', fields: ['reviewDate'], format: 'date', dateFormat: 'dd/MM/yyyy'},
+        {key: 'contactName', label: 'Contacto', fieldsTitle: ['customer.firstName', 'customer.familyName'], fields: ['customer.mobile']},
+        {key: 'type', label: 'Tipo'},
+        {key: 'task', label: 'Tarea', fields: ['description']},
         {key: 'completed', label: 'Estado', booleanConfig: {trueLabel: 'Completado', falseLabel: 'Pendiente'}},
-        {key: 'dueDate', label: 'Fecha límite', fields: ['task.dueDate'], format: 'date', dateFormat: 'dd/MM/yyyy'}
+        {key: 'dueDate', label: 'Fecha límite', fields: ['dueDate'], format: 'date', dateFormat: 'dd/MM/yyyy'}
     ];
 
     constructor() {
         if (this.team) {
-            this.columns.unshift({key: 'assignee', label: 'Empleado', fields: ['task.assignee.firstName', 'task.assignee.familyName']});
+            this.columns.unshift({key: 'assignee', label: 'Empleado', fields: ['assignee.firstName', 'assignee.familyName']});
         }
         this.refresh();
     }
@@ -52,30 +54,30 @@ export class MyPendingComponent {
     refresh(): void {
         const rows = this.team ? this.teamTasks() : this.service.myTasks(this.status);
         this.tasks = rows.pipe(map(calls => calls.map(call => ({
-            ...call, priorityLabel: priorityLabels[call.task.priority], completed: !!call.task.resolvedAt
+            ...call, priorityLabel: priorityLabels[call.priority], completed: !!call.resolvedAt
         }))));
     }
 
-    private teamTasks(): Observable<TaskRow[]> {
-        return this.service.team(this.status, this.employeeId || undefined).pipe(tap(rows => {
+    private teamTasks(): Observable<Task[]> {
+        return this.service.team(this.status, this.employeeId || undefined, this.client?.trim() || undefined).pipe(tap(rows => {
             if (!this.employeeId) {
-                const assignees = rows.map(row => row.task.assignee);
+                const assignees = rows.map(row => row.assignee);
                 this.employees = [...new Map(assignees.map(employee => [employee.id, employee])).values()]
                     .sort((a, b) => a.firstName.localeCompare(b.firstName, 'es'));
             }
         }));
     }
 
-    resolve(origin: TaskOrigin): void {
-        this.service.resolve(origin).subscribe(() => this.refresh());
+    resolve(id: string): void {
+        this.service.resolve(id).subscribe(() => this.refresh());
     }
 
-    edit(row: TaskRow): void {
+    openForm(row?: Task): void {
         this.dialog.open(WorkTaskCreationDialogComponent, {data: row, width: '680px', maxWidth: '96vw', disableClose: true})
             .afterClosed().subscribe(saved => { if (saved) this.refresh(); });
     }
 
-    read(row: TaskRow): void {
-        this.detail = this.service.readOrigin(row.origin);
+    read(row: Task): void {
+        this.detail = this.service.detail(row);
     }
 }

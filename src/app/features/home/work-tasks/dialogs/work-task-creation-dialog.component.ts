@@ -12,7 +12,7 @@ import {MatInputModule} from '@angular/material/input';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
 import {AppDateFieldComponent} from '@shared/ui/inputs/forms/data.component';
 import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
-import {priorities, Priority, priorityLabels, TaskRow} from '../../tasks/task.model';
+import {priorities, Priority, priorityLabels, Task} from '../../tasks/task.model';
 import {followUpAssignees} from '../../tasks/follow-up-assignees';
 import {TaskService} from '../../tasks/task.service';
 
@@ -25,8 +25,7 @@ import {TaskService} from '../../tasks/task.service';
 export class WorkTaskCreationDialogComponent {
     private readonly service = inject(TaskService);
     private readonly dialog = inject(MatDialogRef<WorkTaskCreationDialogComponent>);
-    readonly row = inject<TaskRow>(MAT_DIALOG_DATA, {optional: true});
-    readonly original = this.row?.task;
+    readonly original = inject<Task>(MAT_DIALOG_DATA, {optional: true});
     readonly types = this.service.findTypes();
     readonly priorities = priorities;
     readonly priorityLabels = priorityLabels;
@@ -85,8 +84,8 @@ export class WorkTaskCreationDialogComponent {
             reviewDate: formatDate(this.reviewDate, 'yyyy-MM-dd', 'en-US'),
             dueDate: this.dueDate ? formatDate(this.dueDate, 'yyyy-MM-dd', 'en-US') : undefined
         };
-        const request: Observable<unknown> = this.row
-            ? this.service.update(this.row.origin, fields, this.closureInstant)
+        const request: Observable<unknown> = this.original
+            ? this.service.update(this.original.id, fields, this.closureInstant)
             : this.service.create(fields);
         request.subscribe({next: () => this.dialog.close(true), error: () => this.saving = false});
     }

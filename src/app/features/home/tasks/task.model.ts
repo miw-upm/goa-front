@@ -31,16 +31,3 @@ export interface Task {
     dueDate?: string;
     resolvedAt?: string;
 }
-
-export interface TaskOrigin {
-    type: 'PHONE_CALL' | 'WORK_TASK';
-    id: string;
-    title: string;
-}
-
-export interface TaskRow {
-    origin: TaskOrigin;
-    contactName: string;
-    phoneNumber: string;
-    task: Task;
-}

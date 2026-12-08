@@ -41,9 +41,8 @@ import {CustomerFileDownloadComponent} from "./customer-file-download/pages/cust
 import {CustomerFileDownloadService} from "./customer-file-download/customer-file-download.service";
 import {ChatbotComponent} from "./chatbot/pages/chatbot.component";
 import {PhoneCallsComponent} from './phone-calls/pages/phone-calls.component';
-import {MyPendingComponent} from './tasks/pages/my-pending.component';
+import {TasksComponent} from './tasks/pages/tasks.component';
 
-import {WorkTasksComponent} from './work-tasks/pages/work-tasks.component';
 
 export const routes: Routes = [
     {
@@ -51,20 +50,14 @@ export const routes: Routes = [
         component: HomeComponent,
         children: [
             {
+                path: 'my-tasks',
+                component: TasksComponent,
+                canActivate: [RoleGuard],
+                data: {roles: [Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]},
+            },
+            {
                 path: 'work-tasks',
-                component: WorkTasksComponent,
-                canActivate: [RoleGuard],
-                data: {roles: [Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]},
-            },
-            {
-                path: 'my-pending',
-                component: MyPendingComponent,
-                canActivate: [RoleGuard],
-                data: {roles: [Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]},
-            },
-            {
-                path: 'team-pending',
-                component: MyPendingComponent,
+                component: TasksComponent,
                 canActivate: [RoleGuard],
                 data: {roles: [Role.ADMIN, Role.MANAGER], team: true},
             },

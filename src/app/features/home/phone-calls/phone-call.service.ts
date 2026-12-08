@@ -28,8 +28,8 @@ export class PhoneCallService {
         return this.http.request().success('Llamada registrada').post<PhoneCall>(ENDPOINTS.phoneCalls.root, call);
     }
 
-    search(client?: string, fromDate?: string): Observable<PhoneCall[]> {
-        return this.http.request().paramsFrom({client: client || undefined, fromDate}).get(ENDPOINTS.phoneCalls.root);
+    search(client?: string, fromDate?: string, taskId?: string): Observable<PhoneCall[]> {
+        return this.http.request().paramsFrom({client: client || undefined, fromDate, taskId}).get(ENDPOINTS.phoneCalls.root);
     }
 
     read(id: string): Observable<PhoneCall> {

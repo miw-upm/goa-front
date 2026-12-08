@@ -15,11 +15,11 @@ import {WorkTaskCreationDialogComponent} from './work-task-creation-dialog.compo
 describe('Creación de tareas', () => {
     it('precarga una tarea cerrada y permite reabrirla conservando la creación', () => {
         const update = jasmine.createSpy().and.returnValue(of(undefined));
-        const row = {origin: {id: 'origen', type: 'PHONE_CALL'}, task: {
+        const row = {id: 'tarea',
             type: 'Llamada telefónica', description: 'Revisar', priority: 'HIGH',
             assignee: {mobile: '7', firstName: 'Ana'}, createdAt: '2026-03-20T09:30:00Z',
             resolvedAt: '2026-03-21T11:15:42.123Z', reviewDate: '2026-03-21', dueDate: '2026-03-25'
-        }};
+        };
         TestBed.configureTestingModule({
             imports: [WorkTaskCreationDialogComponent, MatNativeDateModule, NoopAnimationsModule],
             providers: [
@@ -35,9 +35,9 @@ describe('Creación de tareas', () => {
         fixture.detectChanges();
         const form = fixture.componentInstance;
         expect(fixture.nativeElement.textContent).toContain('Fecha de creación');
-        expect(form.resolvedAt).toBe(formatDate(row.task.resolvedAt, 'dd/MM/yyyy HH:mm', 'en-US'));
+        expect(form.resolvedAt).toBe(formatDate(row.resolvedAt, 'dd/MM/yyyy HH:mm', 'en-US'));
         form.save();
-        expect(update.calls.mostRecent().args[2]).toBe(row.task.resolvedAt);
+        expect(update.calls.mostRecent().args[2]).toBe(row.resolvedAt);
         form.saving = false;
         form.resolvedAt = '31/04/2026 16:30';
         expect(form.valid).toBeFalse();
@@ -49,7 +49,7 @@ describe('Creación de tareas', () => {
         form.resolvedAt = '';
         form.type = 'Recurso';
         form.save();
-        expect(update).toHaveBeenCalledOnceWith(row.origin, {
+        expect(update).toHaveBeenCalledOnceWith(row.id, {
             customerId: undefined, engagementId: undefined, type: 'Recurso', description: 'Revisar',
             priority: 'HIGH', assigneeMobile: '7', reviewDate: '2026-03-21', dueDate: '2026-03-25'
         }, undefined);

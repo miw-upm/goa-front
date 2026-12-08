@@ -19,6 +19,7 @@ import {PhoneCallCreationDialogComponent} from '../dialogs/phone-call-creation-d
 })
 export class PhoneCallsComponent {
     client = '';
+    taskId = '';
     fromDate: Date | string | undefined;
     calls: Observable<PhoneCall[]> = of([]);
     detail: Observable<object>;
@@ -38,7 +39,7 @@ export class PhoneCallsComponent {
 
     search(): void {
         this.calls = this.service.search(this.client?.trim(), this.fromDate
-            ? formatDate(this.fromDate, 'yyyy-MM-dd', 'en-US') : undefined);
+            ? formatDate(this.fromDate, 'yyyy-MM-dd', 'en-US') : undefined, this.taskId.trim() || undefined);
     }
 
     create(): void {

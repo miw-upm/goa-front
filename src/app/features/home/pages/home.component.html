@@ -88,18 +88,14 @@
         <mat-icon>settings_phone</mat-icon>
         <span>Llamadas</span>
     </button>
-    <button mat-menu-item routerLink="/home/work-tasks">
-        <mat-icon>assignment</mat-icon>
-        <span>Tareas</span>
-    </button>
-    <button mat-menu-item routerLink="/home/my-pending">
+    <button mat-menu-item routerLink="/home/my-tasks">
         <mat-icon>pending_actions</mat-icon>
-        <span>Mis pendientes</span>
+        <span>Mis tareas</span>
     </button>
     @if (canViewTeamTasks()) {
-        <button mat-menu-item routerLink="/home/team-pending">
+        <button mat-menu-item routerLink="/home/work-tasks">
             <mat-icon>assignment_ind</mat-icon>
-            <span>Pendientes</span>
+            <span>Tareas</span>
         </button>
     }
 </mat-menu>

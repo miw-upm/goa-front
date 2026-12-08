@@ -1,4 +1,4 @@
-<h4 mat-dialog-title>{{ row ? 'Editar tarea' : 'Crear tarea' }}</h4>
+<h4 mat-dialog-title>{{ original ? 'Editar tarea' : 'Crear tarea' }}</h4>
 <mat-dialog-content>
     <div class="zone-card zone-card--column">
         <div class="zone-row">
@@ -57,7 +57,7 @@
         </mat-form-field>
         <app-form-date label="Fecha de revisión" [(value)]="reviewDate"/>
         <app-form-date label="Fecha límite (opcional)" [(value)]="dueDate"/>
-        @if (row) {
+        @if (original) {
             <p>Fecha de creación: {{ creationDate }}</p>
             <mat-form-field class="full-width">
                 <mat-label>Fecha de cierre</mat-label>
@@ -70,5 +70,5 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end">
     <button mat-button mat-dialog-close [disabled]="saving">Cancelar</button>
-    <button mat-raised-button color="primary" [disabled]="!valid" (click)="save()">{{ row ? 'Guardar' : 'Crear tarea' }}</button>
+    <button mat-raised-button color="primary" [disabled]="!valid" (click)="save()">{{ original ? 'Guardar' : 'Crear tarea' }}</button>
 </mat-dialog-actions>
