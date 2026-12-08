@@ -1,7 +1,8 @@
 import {Component, inject} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
-import {TaskAssigneeDialogComponent} from '../dialogs/task-assignee-dialog.component';
+import {WorkTaskCreationDialogComponent} from '../../work-tasks/dialogs/work-task-creation-dialog.component';
+import {AuthService} from '@core/auth/auth.service';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatSelectModule} from '@angular/material/select';
 import {FormsModule} from '@angular/forms';
@@ -23,6 +24,7 @@ export class MyPendingComponent {
     private readonly service = inject(TaskService);
     private readonly dialog = inject(MatDialog);
     readonly team = inject(ActivatedRoute, {optional: true})?.snapshot.data['team'] === true;
+    readonly canEdit = inject(AuthService).untilManager();
     readonly title = this.team ? 'Pendientes' : 'Mis pendientes';
     employees: CallUser[] = [];
     employeeId = '';
@@ -68,8 +70,8 @@ export class MyPendingComponent {
         this.service.resolve(origin).subscribe(() => this.refresh());
     }
 
-    reassign(row: TaskRow): void {
-        this.dialog.open(TaskAssigneeDialogComponent, {data: row, disableClose: true})
+    edit(row: TaskRow): void {
+        this.dialog.open(WorkTaskCreationDialogComponent, {data: row, width: '680px', maxWidth: '96vw', disableClose: true})
             .afterClosed().subscribe(saved => { if (saved) this.refresh(); });
     }
 

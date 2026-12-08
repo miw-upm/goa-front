@@ -4,6 +4,7 @@ import {OverlayContainer} from '@angular/cdk/overlay';
 import {fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {NoopAnimationsModule} from '@angular/platform-browser/animations';
 import {of} from 'rxjs';
+import {AuthService} from '@core/auth/auth.service';
 import {TaskService} from '../task.service';
 import {MyPendingComponent} from './my-pending.component';
 
@@ -18,7 +19,7 @@ describe('Mis pendientes', () => {
         const readOrigin = jasmine.createSpy().and.returnValue(of({'Fecha de cierre': '15/01/2027 13:00'}));
         TestBed.configureTestingModule({
             imports: [MyPendingComponent, NoopAnimationsModule],
-            providers: [{provide: TaskService, useValue: {myTasks, resolve, readOrigin}}]
+            providers: [{provide: AuthService, useValue: {untilManager: () => false}}, {provide: TaskService, useValue: {myTasks, resolve, readOrigin}}]
         });
         const fixture = TestBed.createComponent(MyPendingComponent);
         fixture.detectChanges();

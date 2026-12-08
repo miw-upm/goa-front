@@ -18,6 +18,6 @@
     }
 </div>
 <app-crud [title]="title" [columns]="columns" [data]="tasks"
-          [createAction]="false" [updateAction]="team && status === 'PENDING'" (update)="reassign($event)" [item]="detail" (read)="read($event)"
+          [createAction]="false" [updateAction]="canEdit" (update)="edit($event)" [item]="detail" (read)="read($event)"
           [runAction]="!team && status === 'PENDING'"
           (run)="resolve($event.origin)" (searchAll)="refresh()"/>

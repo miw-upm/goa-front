@@ -47,6 +47,11 @@ export class TaskService {
         return this.http.request().success('Seguimiento completado').put(ENDPOINTS.tasks.complete(origin.type, origin.id));
     }
 
+    update(origin: TaskOrigin, fields: TaskCreation, resolvedAt?: string): Observable<void> {
+        return this.http.request().success('Tarea actualizada')
+            .put(ENDPOINTS.tasks.update(origin.type, origin.id), {fields, resolvedAt});
+    }
+
     reassign(origin: TaskOrigin, mobile: string): Observable<void> {
         return this.http.request().param('assigneeMobile', mobile).success('Responsable actualizado')
             .put(ENDPOINTS.tasks.assignee(origin.type, origin.id));

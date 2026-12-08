@@ -24,6 +24,7 @@ export class WorkTasksComponent {
     private readonly auth = inject(AuthService);
     private readonly snack = inject(MatSnackBar);
     private readonly dialog = inject(MatDialog);
+    readonly canEdit = this.auth.untilManager();
     status: TaskStatus = 'PENDING';
     client = '';
     requests: Observable<TaskRow[]>;
@@ -46,8 +47,8 @@ export class WorkTasksComponent {
         this.requests = this.tasks.find(this.status, this.client?.trim()).pipe(map(rows => rows.map(row => ({...row, completed: !!row.task.resolvedAt, priorityLabel: priorityLabels[row.task.priority]}))));
     }
 
-    create(): void {
-        this.dialog.open(WorkTaskCreationDialogComponent, {width: '680px', maxWidth: '96vw', disableClose: true})
+    openForm(row?: TaskRow): void {
+        this.dialog.open(WorkTaskCreationDialogComponent, {data: row, width: '680px', maxWidth: '96vw', disableClose: true})
             .afterClosed().subscribe(saved => { if (saved) this.refresh(); });
     }
 
