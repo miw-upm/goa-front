@@ -34,6 +34,7 @@ export const ENDPOINTS = {
         byId: (id: string) => `${PHONE_CALL_ROOT}/${enc(id)}`,
         customers: `${PHONE_CALL_ROOT}/customers`,
         engagements: (id: string) => `${PHONE_CALL_ROOT}/customers/${enc(id)}/engagements`,
+        recentCalls: (id: string) => `${PHONE_CALL_ROOT}/customers/${enc(id)}/recent-calls`,
     },
     companyProfile: {
         root: COMPANY_PROFILE_ROOT,

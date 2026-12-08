@@ -20,6 +20,10 @@ export class PhoneCallService {
         return this.http.request().get(ENDPOINTS.phoneCalls.engagements(customerId));
     }
 
+    recentCalls(customerId: string): Observable<PhoneCall[]> {
+        return this.http.request().get(ENDPOINTS.phoneCalls.recentCalls(customerId));
+    }
+
     create(call: PhoneCallCreation): Observable<PhoneCall> {
         return this.http.request().success('Llamada registrada').post<PhoneCall>(ENDPOINTS.phoneCalls.root, call);
     }

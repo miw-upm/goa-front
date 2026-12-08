@@ -33,9 +33,9 @@
             @if (customer) {
                 <div class="person-info">
                     <strong class="person-name">{{ customer.firstName }} {{ customer.familyName }}</strong>
-                    <span class="person-detail">{{ customer.mobile }}</span>
+                    <span class="person-detail"><mat-icon aria-hidden="true">phone</mat-icon> {{ customer.mobile }}</span>
                     @if (customer.city) {
-                        <span class="person-detail">Ciudad: {{ customer.city }}</span>
+                        <span class="person-detail"><mat-icon aria-hidden="true">location_on</mat-icon> Ciudad: {{ customer.city }}</span>
                     }
                 </div>
                 @if (lookup === 'selected') {
@@ -54,9 +54,29 @@
                         <p>Sin hoja de encargo abierta.</p>
                     }
                 }
+                <strong>Últimas dos llamadas</strong>
+                @if (recentCalls | async; as calls) {
+                    @if (calls === 'error') {
+                        <span>No se pudo consultar el historial.</span>
+                    } @else {
+                        @for (call of calls; track call.id) {
+                            <div class="person-info">
+                                <strong>{{ call.occurredAt | date:'dd/MM/yyyy · HH:mm' }} @if (call.durationMinutes != null) { · {{ call.durationMinutes }} min }</strong>
+                                <span>{{ call.summary }}</span>
+                                @if (call.followUp; as followUp) {
+                                    <span>{{ followUp.resolvedAt ? 'Seguimiento completado' : 'Seguimiento pendiente' }}: {{ followUp.task }}</span>
+                                }
+                            </div>
+                        } @empty {
+                            <span>Sin llamadas anteriores.</span>
+                        }
+                    }
+                } @else {
+                    <span>Consultando llamadas…</span>
+                }
             } @else if (lookup === 'new') {
                 <strong class="person-name">{{ name || 'Contacto nuevo' }}</strong>
-                <span class="person-detail">{{ mobile }}</span>
+                <span class="person-detail"><mat-icon aria-hidden="true">phone</mat-icon> {{ mobile }}</span>
             } @else {
                 <p>Busque un móvil para consultar los datos del cliente.</p>
             }

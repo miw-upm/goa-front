@@ -1,5 +1,6 @@
 import {Component, OnDestroy} from '@angular/core';
-import {AsyncPipe, formatDate} from '@angular/common';
+import {AsyncPipe, DatePipe, formatDate} from '@angular/common';
+import {MatIcon} from '@angular/material/icon';
 import {FormsModule} from '@angular/forms';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatButton} from '@angular/material/button';
@@ -8,19 +9,19 @@ import {MatDialog, MatDialogModule, MatDialogRef} from '@angular/material/dialog
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {MatSelectModule} from '@angular/material/select';
-import {of, Subscription} from 'rxjs';
+import {catchError, Observable, of, Subscription} from 'rxjs';
 import {followUpAssignees} from '../../tasks/follow-up-assignees';
 import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
 import {AppDateFieldComponent} from '@shared/ui/inputs/forms/data.component';
 import {FormSelectComponent} from '@shared/ui/inputs/forms/form-select.component';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
-import {CALL_DIRECTIONS, CALL_REASONS, CallEngagement, CallUser} from '../phone-call.model';
+import {CALL_DIRECTIONS, CALL_REASONS, CallEngagement, CallUser, PhoneCall} from '../phone-call.model';
 import {PhoneCallService} from '../phone-call.service';
 
 @Component({
     standalone: true,
     imports: [FormsModule, AsyncPipe, MatSelectModule, MatDialogModule, MatButton, MatCheckbox, MatAutocompleteModule, MatFormFieldModule,
-        MatInput, AppDateFieldComponent, FormFieldComponent, FormSelectComponent, FormTextareaComponent],
+        MatInput, MatIcon, DatePipe, AppDateFieldComponent, FormFieldComponent, FormSelectComponent, FormTextareaComponent],
     templateUrl: './phone-call-creation-dialog.component.html'
 })
 export class PhoneCallCreationDialogComponent implements OnDestroy {
@@ -49,6 +50,7 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
     callTime = formatDate(this.callDate, 'HH:mm', 'en-US');
     readonly timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
     customer?: CallUser;
+    recentCalls?: Observable<PhoneCall[] | 'error'>;
     matches: CallUser[] = [];
     engagements: CallEngagement[] = [];
     engagementIds = of<string[]>([]);
@@ -71,6 +73,7 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
         if (this.customer && this.reason === 'EXISTING_ENGAGEMENT') this.reason = '';
         this.mobile = mobile;
         this.customer = undefined;
+        this.recentCalls = undefined;
         this.engagements = [];
         this.engagementId = undefined;
         this.matches = [];
@@ -97,6 +100,7 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
         this.lookupRequest?.unsubscribe();
         this.mobile = customer.mobile;
         this.customer = customer;
+        this.recentCalls = this.service.recentCalls(customer.id).pipe(catchError(() => of('error' as const)));
         this.reason = 'EXISTING_ENGAGEMENT';
         this.matches = [];
         this.lookup = 'loading';

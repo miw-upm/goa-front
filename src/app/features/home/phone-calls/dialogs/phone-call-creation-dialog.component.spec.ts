@@ -14,7 +14,8 @@ describe('Registro de llamadas', () => {
     const customer: CallUser = {id: 'cliente', firstName: 'Ana', familyName: 'López', mobile: '666123666', city: 'Alcalá de Henares'};
 
     beforeEach(async () => {
-        service = jasmine.createSpyObj('PhoneCallService', ['customers', 'engagements', 'employees', 'create']);
+        service = jasmine.createSpyObj('PhoneCallService', ['customers', 'engagements', 'recentCalls', 'employees', 'create']);
+        service.recentCalls.and.returnValue(of([]));
         service.employees.and.returnValue(of([{firstName: 'Ana', familyName: 'López', mobile: '6'}, {firstName: 'Luis', mobile: '7'}]));
         service.create.and.returnValue(of(null));
         await TestBed.configureTestingModule({
@@ -123,6 +124,8 @@ describe('Registro de llamadas', () => {
         form.selectCustomer(customer);
         fixture.detectChanges();
         expect(fixture.nativeElement.textContent).toContain('Herencia');
+        expect(service.recentCalls).toHaveBeenCalledOnceWith(customer.id);
+        expect(fixture.nativeElement.textContent).toContain('Sin llamadas anteriores.');
         expect(fixture.nativeElement.querySelector('.dialog-context').textContent).toContain('Ciudad: Alcalá de Henares');
         form.summary = 'Pide cita para su asunto';
         expect(form.reason).toBe('EXISTING_ENGAGEMENT');
