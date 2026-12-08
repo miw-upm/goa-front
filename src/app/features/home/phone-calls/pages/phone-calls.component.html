@@ -1,9 +1,9 @@
-<app-title title="Llamadas" subtitle="CRM" [createAction]="true" (create)="create()"/>
+<app-title (create)="create()" [createAction]="true" subtitle="CRM" title="Llamadas"/>
 <div class="filters-card">
-    <app-filter-input title="Cliente" [(value)]="client"/>
-    <app-filter-input title="ID de tarea" [(value)]="taskId"/>
-    <app-filter-date title="Desde" [(date)]="fromDate"/>
+    <app-filter-input [(value)]="client" title="Cliente"/>
+    <app-filter-input [(value)]="taskId" title="ID de tarea"/>
+    <app-filter-date [(date)]="fromDate" title="Desde"/>
 </div>
-<app-crud title="Últimas llamadas" [columns]="columns" [data]="calls" [item]="detail"
-          [createAction]="true" [updateAction]="false" (create)="create()" (read)="read($event)"
-          (searchAll)="search()"/>
+<app-crud (create)="create()" (read)="read($event)" (searchAll)="search()" [columns]="columns"
+          [createAction]="true" [data]="calls" [item]="detail" [updateAction]="false"
+          title="Últimas llamadas"/>

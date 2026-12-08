@@ -12,21 +12,18 @@ import {MatInputModule} from '@angular/material/input';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
 import {AppDateFieldComponent} from '@shared/ui/inputs/forms/data.component';
 import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
-import {priorities, Priority, priorityLabels, Task} from '../../tasks/task.model';
-import {followUpAssignees} from '../../tasks/follow-up-assignees';
-import {TaskService} from '../../tasks/task.service';
+import {priorities, Priority, priorityLabels, Task} from '../task.model';
+import {followUpAssignees} from '../follow-up-assignees';
+import {TaskService} from '../task.service';
 
 @Component({
     standalone: true,
     imports: [AsyncPipe, FormsModule, MatButton, MatIconButton, MatIcon, MatDialogModule, MatFormFieldModule, MatSelectModule,
         SearchByEngagementLetterComponent, MatInputModule, FormTextareaComponent, AppDateFieldComponent],
-    templateUrl: './work-task-creation-dialog.component.html'
+    templateUrl: './task-creation-dialog.component.html'
 })
-export class WorkTaskCreationDialogComponent {
-    private readonly service = inject(TaskService);
-    private readonly dialog = inject(MatDialogRef<WorkTaskCreationDialogComponent>);
+export class TaskCreationDialogComponent {
     readonly original = inject<Task>(MAT_DIALOG_DATA, {optional: true});
-    readonly types = this.service.findTypes();
     readonly priorities = priorities;
     readonly priorityLabels = priorityLabels;
     priority: Priority = this.original?.priority ?? 'NORMAL';
@@ -34,27 +31,31 @@ export class WorkTaskCreationDialogComponent {
     assigneeMobile = this.original?.assignee.mobile ?? this.assignees.current.mobile;
     retainedCustomer = this.original?.engagement ? undefined : this.original?.customer;
     letter?: EngagementLetter = this.original?.engagement
-        ? {id: this.original.engagement.id, owner: this.original.customer,
-            legalProcedures: this.original.engagement.procedureTitles?.map(title => ({title}))} : undefined;
+        ? {
+            id: this.original.engagement.id, owner: this.original.customer,
+            legalProcedures: this.original.engagement.procedureTitles?.map(title => ({title}))
+        } : undefined;
     type = this.original?.type ?? '';
     task = this.original?.description ?? '';
     reviewDate = this.original?.reviewDate ? new Date(this.original.reviewDate + 'T00:00:00') : null;
     dueDate = this.original?.dueDate ? new Date(this.original.dueDate + 'T00:00:00') : null;
+    resolvedAt = this.originalClosure;
+    saving = false;
+    private readonly service = inject(TaskService);
+    readonly types = this.service.findTypes();
+    private readonly dialog = inject(MatDialogRef<TaskCreationDialogComponent>);
     private readonly dateTimeFormat = 'dd/MM/yyyy HH:mm';
     readonly originalClosure = this.original?.resolvedAt
         ? formatDate(this.original.resolvedAt, this.dateTimeFormat, 'en-US') : '';
-    resolvedAt = this.originalClosure;
     readonly creationDate = this.original && formatDate(this.original.createdAt, this.dateTimeFormat, 'en-US');
 
-    hasOriginalAssignee(employees: {mobile: string}[] | null): boolean {
-        return !!employees?.some(employee => employee.mobile === this.original?.assignee.mobile);
+    get valid(): boolean {
+        return !this.saving && (!this.letter || (!!this.letter.id && !!this.letter.owner?.id && !this.letter.budgetOnly))
+            && (!this.resolvedAt || Date.parse(this.closureInstant) >= Date.parse(this.original.createdAt))
+            && !!this.type.trim() && !!this.task.trim()
+            && !!this.reviewDate && Number.isFinite(this.reviewDate.getTime())
+            && (!this.dueDate || this.dueDate >= this.reviewDate);
     }
-
-    clearAssociation(): void {
-        this.letter = undefined;
-        this.retainedCustomer = undefined;
-    }
-    saving = false;
 
     private get closureInstant(): string | undefined {
         if (!this.resolvedAt) return undefined;
@@ -67,20 +68,25 @@ export class WorkTaskCreationDialogComponent {
         return this.resolvedAt === this.creationDate ? this.original.createdAt : date.toISOString();
     }
 
-    get valid(): boolean {
-        return !this.saving && (!this.letter || (!!this.letter.id && !!this.letter.owner?.id && !this.letter.budgetOnly))
-            && (!this.resolvedAt || Date.parse(this.closureInstant) >= Date.parse(this.original.createdAt))
-            && !!this.type.trim() && !!this.task.trim()
-            && !!this.reviewDate && Number.isFinite(this.reviewDate.getTime())
-            && (!this.dueDate || this.dueDate >= this.reviewDate);
+    hasOriginalAssignee(employees: { mobile: string }[] | null): boolean {
+        return !!employees?.some(employee => employee.mobile === this.original?.assignee.mobile);
+    }
+
+    clearAssociation(): void {
+        this.letter = undefined;
+        this.retainedCustomer = undefined;
     }
 
     save(): void {
         if (!this.valid) return;
         this.saving = true;
         const fields = {
-            customerId: this.letter?.owner?.id ?? this.retainedCustomer?.id, engagementId: this.letter?.id, type: this.type.trim(),
-            description: this.task.trim(), priority: this.priority, assigneeMobile: this.assigneeMobile,
+            customerId: this.letter?.owner?.id ?? this.retainedCustomer?.id,
+            engagementId: this.letter?.id,
+            type: this.type.trim(),
+            description: this.task.trim(),
+            priority: this.priority,
+            assigneeMobile: this.assigneeMobile,
             reviewDate: formatDate(this.reviewDate, 'yyyy-MM-dd', 'en-US'),
             dueDate: this.dueDate ? formatDate(this.dueDate, 'yyyy-MM-dd', 'en-US') : undefined
         };

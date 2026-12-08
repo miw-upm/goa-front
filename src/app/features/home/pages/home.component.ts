@@ -55,7 +55,7 @@ import {Model303} from '../tax-agency/models/model-303.model';
 export class HomeComponent {
     readonly companyLogoUrl = ENDPOINTS.companyProfile.logo;
     readonly companyName$ = new HttpRequestBuilder(inject(HttpClient))
-        .get<{tradeName: string}>(ENDPOINTS.companyProfile.root)
+        .get<{ tradeName: string }>(ENDPOINTS.companyProfile.root)
         .pipe(map(company => company.tradeName), catchError(() => of(null)));
     title = 'GOA';
 

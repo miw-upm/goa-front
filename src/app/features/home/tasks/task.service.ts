@@ -2,7 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {map, Observable} from 'rxjs';
 import {ENDPOINTS} from '@core/api/endpoints';
 import {HttpService} from '@shared/ui/api/http.service';
-import {workTaskDetail} from '../work-tasks/work-task-detail';
+import {taskDetail} from './task-detail';
 import {PhoneCallService} from '../phone-calls/phone-call.service';
 import {phoneCallDetail} from '../phone-calls/phone-call-detail';
 import {Task, TaskCreation, TaskStatus} from './task.model';
@@ -13,15 +13,15 @@ export class TaskService {
     private readonly calls = inject(PhoneCallService);
 
     findTypes(): Observable<string[]> {
-        return this.http.request().get(ENDPOINTS.workTasks.types);
+        return this.http.request().get(ENDPOINTS.tasks.types);
     }
 
     create(input: TaskCreation): Observable<Task> {
-        return this.http.request().success('Tarea creada').post(ENDPOINTS.workTasks.root, input);
+        return this.http.request().success('Tarea creada').post(ENDPOINTS.tasks.create, input);
     }
 
     read(id: string): Observable<Task> {
-        return this.http.request().get(ENDPOINTS.workTasks.byId(id));
+        return this.http.request().get(ENDPOINTS.tasks.byId(id));
     }
 
     myTasks(status: TaskStatus): Observable<Task[]> {
@@ -34,7 +34,7 @@ export class TaskService {
 
     detail(task: Task): Observable<object> {
         return this.calls.search(undefined, undefined, task.id).pipe(
-            map(calls => calls.length ? phoneCallDetail(calls[0]) : workTaskDetail(task))
+            map(calls => calls.length ? phoneCallDetail(calls[0]) : taskDetail(task))
         );
     }
 

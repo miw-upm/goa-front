@@ -6,7 +6,8 @@ import {CallEngagement, CallUser, PhoneCall, PhoneCallCreation} from './phone-ca
 
 @Injectable({providedIn: 'root'})
 export class PhoneCallService {
-    constructor(private readonly http: HttpService) {}
+    constructor(private readonly http: HttpService) {
+    }
 
     employees(): Observable<Pick<CallUser, 'mobile' | 'firstName' | 'familyName'>[]> {
         return this.http.request().get(ENDPOINTS.users.employees);
@@ -29,7 +30,11 @@ export class PhoneCallService {
     }
 
     search(client?: string, fromDate?: string, taskId?: string): Observable<PhoneCall[]> {
-        return this.http.request().paramsFrom({client: client || undefined, fromDate, taskId}).get(ENDPOINTS.phoneCalls.root);
+        return this.http.request().paramsFrom({
+            client: client || undefined,
+            fromDate,
+            taskId
+        }).get(ENDPOINTS.phoneCalls.root);
     }
 
     read(id: string): Observable<PhoneCall> {

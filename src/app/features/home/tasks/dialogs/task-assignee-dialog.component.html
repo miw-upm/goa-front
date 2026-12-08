@@ -6,7 +6,7 @@
         <mat-label>Nuevo responsable</mat-label>
         <mat-select [(ngModel)]="mobile" [disabled]="saving">
             @for (employee of assignees.employees | async; track employee.mobile) {
-                <mat-option [value]="employee.mobile" [disabled]="employee.mobile === row.assignee.mobile">
+                <mat-option [disabled]="employee.mobile === row.assignee.mobile" [value]="employee.mobile">
                     {{ employee.firstName }} {{ employee.familyName }}
                 </mat-option>
             }
@@ -14,6 +14,6 @@
     </mat-form-field>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-    <button mat-button mat-dialog-close [disabled]="saving">Cancelar</button>
-    <button mat-raised-button color="primary" [disabled]="saving || !mobile" (click)="save()">Guardar</button>
+    <button [disabled]="saving" mat-button mat-dialog-close>Cancelar</button>
+    <button (click)="save()" [disabled]="saving || !mobile" color="primary" mat-raised-button>Guardar</button>
 </mat-dialog-actions>

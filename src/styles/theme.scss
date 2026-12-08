@@ -56,11 +56,21 @@ body {
   column-gap: 24px;
   align-items: start;
 
-  > .dialog-lookup { grid-area: lookup; }
-  > .dialog-form { grid-area: form; }
-  > .dialog-context { grid-area: context; }
+  > .dialog-lookup {
+    grid-area: lookup;
+  }
 
-  .procedure-list { margin-block-start: 0; }
+  > .dialog-form {
+    grid-area: form;
+  }
+
+  > .dialog-context {
+    grid-area: context;
+  }
+
+  .procedure-list {
+    margin-block-start: 0;
+  }
 
   @media (max-width: 700px) {
     grid-template-columns: minmax(0, 1fr);

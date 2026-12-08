@@ -1,7 +1,7 @@
 import {formatDate} from '@angular/common';
-import {priorityLabels, Task} from '../tasks/task.model';
+import {priorityLabels, Task} from './task.model';
 
-export function workTaskDetail(request: Task): object {
+export function taskDetail(request: Task): object {
     const {customer, engagement} = request;
     return {
         Tipo: request.type,

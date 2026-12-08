@@ -1,6 +1,6 @@
 <mat-toolbar>
     <div class="toolbar-brand">
-        <img alt="" height="40" [ngSrc]="companyLogoUrl" width="40"/>
+        <img [ngSrc]="companyLogoUrl" alt="" height="40" width="40"/>
         <div class="toolbar-brand-text" routerLink="/home">
             @if (companyName$ | async; as companyName) {
                 <span class="toolbar-brand-name">{{ companyName }}</span>

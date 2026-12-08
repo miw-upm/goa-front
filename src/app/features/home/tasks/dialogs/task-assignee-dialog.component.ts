@@ -18,15 +18,18 @@ import {TaskService} from '../task.service';
 export class TaskAssigneeDialogComponent {
     readonly row = inject<Task>(MAT_DIALOG_DATA);
     readonly assignees = followUpAssignees();
-    private readonly service = inject(TaskService);
-    private readonly dialog = inject(MatDialogRef<TaskAssigneeDialogComponent>);
     mobile = '';
     saving = false;
+    private readonly service = inject(TaskService);
+    private readonly dialog = inject(MatDialogRef<TaskAssigneeDialogComponent>);
 
     save(): void {
         if (this.saving || !this.mobile || this.mobile === this.row.assignee.mobile) return;
         this.saving = true;
         this.service.reassign(this.row.id, this.mobile).pipe(finalize(() => this.saving = false))
-            .subscribe({next: () => this.dialog.close(true), error: () => {}});
+            .subscribe({
+                next: () => this.dialog.close(true), error: () => {
+                }
+            });
     }
 }

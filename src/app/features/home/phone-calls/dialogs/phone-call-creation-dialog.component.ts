@@ -26,15 +26,10 @@ import {PhoneCallService} from '../phone-call.service';
     templateUrl: './phone-call-creation-dialog.component.html'
 })
 export class PhoneCallCreationDialogComponent implements OnDestroy {
-    static open(dialog: MatDialog): void {
-        dialog.open(PhoneCallCreationDialogComponent, {width: '940px', maxWidth: '96vw', disableClose: true});
-    }
-
     readonly directions = CALL_DIRECTIONS;
     readonly reasons = CALL_REASONS;
     readonly directionKeys = of(Object.keys(CALL_DIRECTIONS));
     readonly reasonKeys = of(Object.keys(CALL_REASONS));
-    readonly displayMobile = (user: CallUser): string => user?.mobile ?? '';
     mobile = '';
     name = '';
     summary = '';
@@ -65,7 +60,24 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
     private lookupRequest?: Subscription;
 
     constructor(private readonly service: PhoneCallService,
-                private readonly dialog: MatDialogRef<PhoneCallCreationDialogComponent>) {}
+                private readonly dialog: MatDialogRef<PhoneCallCreationDialogComponent>) {
+    }
+
+    get valid(): boolean {
+        const identified = this.lookup === 'selected' && (this.engagements.length === 0 || !!this.engagementId);
+        const newContact = this.lookup === 'new' && !!this.name.trim();
+        return !this.saving && (identified || newContact) && /^(?:\d{9}|\+\d{8,15})$/.test(this.mobile)
+            && !!this.reason && !!this.direction && !!this.summary.trim()
+            && (!this.needsTask || (!!this.task.trim() && !!this.reviewDate && Number.isFinite(this.reviewDate.getTime())
+                && (!this.dueDate || this.dueDate >= this.reviewDate)))
+            && !!this.callDate && Number.isFinite(this.callDate.getTime()) && this.timePattern.test(this.callTime);
+    }
+
+    static open(dialog: MatDialog): void {
+        dialog.open(PhoneCallCreationDialogComponent, {width: '940px', maxWidth: '96vw', disableClose: true});
+    }
+
+    readonly displayMobile = (user: CallUser): string => user?.mobile ?? '';
 
     ngOnDestroy(): void {
         this.lookupRequest?.unsubscribe();
@@ -129,16 +141,6 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
         }
     }
 
-    get valid(): boolean {
-        const identified = this.lookup === 'selected' && (this.engagements.length === 0 || !!this.engagementId);
-        const newContact = this.lookup === 'new' && !!this.name.trim();
-        return !this.saving && (identified || newContact) && /^(?:\d{9}|\+\d{8,15})$/.test(this.mobile)
-            && !!this.reason && !!this.direction && !!this.summary.trim()
-            && (!this.needsTask || (!!this.task.trim() && !!this.reviewDate && Number.isFinite(this.reviewDate.getTime())
-                && (!this.dueDate || this.dueDate >= this.reviewDate)))
-            && !!this.callDate && Number.isFinite(this.callDate.getTime()) && this.timePattern.test(this.callTime);
-    }
-
     save(): void {
         if (!this.valid) return;
         this.saving = true;
@@ -149,13 +151,17 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
             direction: this.direction, reason: this.reason, summary: this.summary.trim(),
             outcome: this.outcome.trim() || undefined,
             task: this.needsTask ? {
-                description: this.task.trim(), priority: this.priority, assigneeMobile: this.assigneeMobile || undefined,
+                description: this.task.trim(),
+                priority: this.priority,
+                assigneeMobile: this.assigneeMobile || undefined,
                 reviewDate: formatDate(this.reviewDate, 'yyyy-MM-dd', 'en-US'),
                 dueDate: this.dueDate ? formatDate(this.dueDate, 'yyyy-MM-dd', 'en-US') : undefined
             } : undefined
         }).subscribe({
             next: () => this.dialog.close(true),
-            error: () => { this.saving = false; }
+            error: () => {
+                this.saving = false;
+            }
         });
     }
 }

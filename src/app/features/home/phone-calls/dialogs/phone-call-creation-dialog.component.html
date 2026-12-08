@@ -4,12 +4,14 @@
         <div class="dialog-lookup">
             <mat-form-field class="full-width">
                 <mat-label>Buscar por móvil (Enter)</mat-label>
-                <input matInput type="tel" autocomplete="off" [value]="mobile" #phone
-                       (input)="changeMobile(phone.value)" (keydown.enter)="search()" [matAutocomplete]="customers" [disabled]="saving">
+                <input #phone (input)="changeMobile(phone.value)" (keydown.enter)="search()" [disabled]="saving" [matAutocomplete]="customers"
+                       [value]="mobile" autocomplete="off" matInput
+                       type="tel">
                 <mat-autocomplete #customers="matAutocomplete" (optionSelected)="selectCustomer($event.option.value)"
                                   [displayWith]="displayMobile">
                     @for (user of matches; track user.id) {
-                        <mat-option [value]="user">{{ user.firstName }} {{ user.familyName }} · {{ user.mobile }}</mat-option>
+                        <mat-option [value]="user">{{ user.firstName }} {{ user.familyName }}· {{ user.mobile }}
+                        </mat-option>
                     }
                 </mat-autocomplete>
             </mat-form-field>
@@ -20,22 +22,24 @@
             } @else if (lookup === 'choose') {
                 <p>Seleccione el cliente o complete el móvil.</p>
             } @else if (lookup === 'new') {
-                <app-form-field label="Nombre del contacto nuevo" [(value)]="name" [required]="true"/>
+                <app-form-field [(value)]="name" [required]="true" label="Nombre del contacto nuevo"/>
             }
             @if (engagements.length > 1) {
-                <app-form-select label="Hoja de encargo" [values]="engagementIds" [labels]="engagementLabels"
-                                 [(selected)]="engagementId" [required]="true"/>
+                <app-form-select [(selected)]="engagementId" [labels]="engagementLabels" [required]="true"
+                                 [values]="engagementIds" label="Hoja de encargo"/>
             }
         </div>
 
-        <aside class="dialog-context zone-card zone-card--column" aria-label="Ficha del cliente">
+        <aside aria-label="Ficha del cliente" class="dialog-context zone-card zone-card--column">
             <h3 class="zone-title">Ficha del cliente</h3>
             @if (customer) {
                 <div class="person-info">
                     <strong class="person-name">{{ customer.firstName }} {{ customer.familyName }}</strong>
-                    <span class="person-detail"><mat-icon inline aria-hidden="true">phone</mat-icon> {{ customer.mobile }}</span>
+                    <span class="person-detail"><mat-icon aria-hidden="true" inline>phone</mat-icon>
+                        {{ customer.mobile }}</span>
                     @if (customer.city) {
-                        <span class="person-detail"><mat-icon inline aria-hidden="true">location_on</mat-icon> Ciudad: {{ customer.city }}</span>
+                        <span class="person-detail"><mat-icon aria-hidden="true"
+                                                              inline>location_on</mat-icon> Ciudad: {{ customer.city }}</span>
                     }
                 </div>
                 @if (lookup === 'selected') {
@@ -61,10 +65,13 @@
                     } @else {
                         @for (call of calls; track call.id) {
                             <div class="person-info">
-                                <strong>{{ call.occurredAt | date:'dd/MM/yyyy · HH:mm' }} @if (call.durationMinutes != null) { · {{ call.durationMinutes }} min }</strong>
+                                <strong>{{ call.occurredAt | date:'dd/MM/yyyy · HH:mm' }} @if (call.durationMinutes != null) {
+                                    · {{ call.durationMinutes }} min
+                                }</strong>
                                 <span>{{ call.summary }}</span>
                                 @if (call.task; as task) {
-                                    <span>{{ task.resolvedAt ? 'Seguimiento completado' : 'Seguimiento pendiente' }}: {{ task.description }}</span>
+                                    <span>{{ task.resolvedAt ? 'Seguimiento completado' : 'Seguimiento pendiente' }}
+                                        : {{ task.description }}</span>
                                 }
                             </div>
                         } @empty {
@@ -76,27 +83,32 @@
                 }
             } @else if (lookup === 'new') {
                 <strong class="person-name">{{ name || 'Contacto nuevo' }}</strong>
-                <span class="person-detail"><mat-icon inline aria-hidden="true">phone</mat-icon> {{ mobile }}</span>
+                <span class="person-detail"><mat-icon aria-hidden="true" inline>phone</mat-icon>
+                    {{ mobile }}</span>
             } @else {
                 <p>Busque un móvil para consultar los datos del cliente.</p>
             }
         </aside>
 
         <div class="dialog-form">
-            <app-form-date label="Fecha de la llamada" [(value)]="callDate"/>
-            <app-form-field label="Hora (HH:mm)" [(value)]="callTime" [required]="true" [pattern]="timePattern.source"
-                            errorMessage="Introduzca una hora entre 00:00 y 23:59"/>
-            <app-form-select label="Dirección" [values]="directionKeys" [labels]="directions" [(selected)]="direction"/>
-            <app-form-select label="Motivo" [values]="reasonKeys" [labels]="reasons" [(selected)]="reason" [required]="true"/>
-            <app-form-textarea label="Resumen de la llamada" [(value)]="summary" [required]="true"/>
-            <app-form-textarea label="Resultado (opcional)" [(value)]="outcome"/>
-            <mat-checkbox [ngModel]="needsTask" (ngModelChange)="associateTask($event)">Asociar tarea de llamada telefónica</mat-checkbox>
+            <app-form-date [(value)]="callDate" label="Fecha de la llamada"/>
+            <app-form-field [(value)]="callTime" [pattern]="timePattern.source" [required]="true" errorMessage="Introduzca una hora entre 00:00 y 23:59"
+                            label="Hora (HH:mm)"/>
+            <app-form-select [(selected)]="direction" [labels]="directions" [values]="directionKeys" label="Dirección"/>
+            <app-form-select [(selected)]="reason" [labels]="reasons" [required]="true" [values]="reasonKeys"
+                             label="Motivo"/>
+            <app-form-textarea [(value)]="summary" [required]="true" label="Resumen de la llamada"/>
+            <app-form-textarea [(value)]="outcome" label="Resultado (opcional)"/>
+            <mat-checkbox (ngModelChange)="associateTask($event)" [ngModel]="needsTask">Asociar tarea de llamada
+                telefónica
+            </mat-checkbox>
             @if (needsTask) {
                 <mat-form-field class="full-width">
                     <mat-label>Responsable</mat-label>
-                    <mat-select aria-label="Responsable" [(ngModel)]="assigneeMobile">
+                    <mat-select [(ngModel)]="assigneeMobile" aria-label="Responsable">
                         @for (employee of assignees.employees | async; track employee.mobile) {
-                            <mat-option [value]="employee.mobile">{{ employee.firstName }} {{ employee.familyName }}</mat-option>
+                            <mat-option [value]="employee.mobile">{{ employee.firstName }} {{ employee.familyName }}
+                            </mat-option>
                         }
                     </mat-select>
                 </mat-form-field>
@@ -108,14 +120,14 @@
                         }
                     </mat-select>
                 </mat-form-field>
-                <app-form-date label="Fecha de revisión" [(value)]="reviewDate"/>
-                <app-form-date label="Fecha límite (opcional)" [(value)]="dueDate"/>
-                <app-form-textarea label="Tarea pendiente" [(value)]="task" [required]="true"/>
+                <app-form-date [(value)]="reviewDate" label="Fecha de revisión"/>
+                <app-form-date [(value)]="dueDate" label="Fecha límite (opcional)"/>
+                <app-form-textarea [(value)]="task" [required]="true" label="Tarea pendiente"/>
             }
         </div>
     </div>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-    <button mat-button mat-dialog-close [disabled]="saving">Cancelar</button>
-    <button mat-raised-button color="primary" [disabled]="!valid" (click)="save()">Registrar llamada</button>
+    <button [disabled]="saving" mat-button mat-dialog-close>Cancelar</button>
+    <button (click)="save()" [disabled]="!valid" color="primary" mat-raised-button>Registrar llamada</button>
 </mat-dialog-actions>
