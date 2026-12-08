@@ -96,6 +96,12 @@
         <mat-icon>pending_actions</mat-icon>
         <span>Mis pendientes</span>
     </button>
+    @if (canViewTeamTasks()) {
+        <button mat-menu-item routerLink="/home/team-pending">
+            <mat-icon>assignment_ind</mat-icon>
+            <span>Pendientes</span>
+        </button>
+    }
 </mat-menu>
 
 <!-- Hojas de Encargo -->

@@ -109,7 +109,7 @@ describe('Registro de llamadas', () => {
         expect(form.valid).toBeTrue();
         form.save();
         expect(service.create).toHaveBeenCalledOnceWith(jasmine.objectContaining({
-            phoneNumber: '230123456', contactName: 'Nuevo contacto', customerId: undefined, engagementId: undefined,
+            phoneNumber: '230123456', contactName: 'Nuevo contacto', engagementId: undefined,
             outcome: undefined
         }));
     }));
@@ -131,7 +131,7 @@ describe('Registro de llamadas', () => {
         expect(form.reason).toBe('EXISTING_ENGAGEMENT');
         form.save();
         expect(service.create).toHaveBeenCalledOnceWith(jasmine.objectContaining({
-            phoneNumber: customer.mobile, customerId: customer.id, engagementId: 'hoja'
+            phoneNumber: customer.mobile, engagementId: 'hoja'
         }));
     }));
 

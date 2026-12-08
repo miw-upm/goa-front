@@ -137,6 +137,10 @@ export class HomeComponent {
         return this.authService.hasRoles([Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]);
     }
 
+    canViewTeamTasks(): boolean {
+        return this.authService.untilManager();
+    }
+
     name() {
         return this.authService.name;
     }

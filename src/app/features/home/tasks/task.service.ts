@@ -18,6 +18,10 @@ export class TaskService {
         return this.http.request().param('status', status).get(ENDPOINTS.tasks.root);
     }
 
+    team(status: FollowUpStatus, employeeId?: string): Observable<TaskRow[]> {
+        return this.http.request().paramsFrom({status, employeeId}).get(ENDPOINTS.tasks.team);
+    }
+
     readOrigin(origin: TaskOrigin): Observable<object> {
         switch (origin.type) {
             case 'PHONE_CALL': return this.calls.read(origin.id).pipe(map(phoneCallDetail));
@@ -27,5 +31,10 @@ export class TaskService {
 
     resolve(origin: Pick<TaskOrigin, 'type' | 'id'>): Observable<void> {
         return this.http.request().success('Seguimiento completado').put(ENDPOINTS.tasks.complete(origin.type, origin.id));
+    }
+
+    reassign(origin: TaskOrigin, mobile: string): Observable<void> {
+        return this.http.request().param('assigneeMobile', mobile).success('Responsable actualizado')
+            .put(ENDPOINTS.tasks.assignee(origin.type, origin.id));
     }
 }

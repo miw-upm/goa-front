@@ -33,9 +33,9 @@
             @if (customer) {
                 <div class="person-info">
                     <strong class="person-name">{{ customer.firstName }} {{ customer.familyName }}</strong>
-                    <span class="person-detail"><mat-icon aria-hidden="true">phone</mat-icon> {{ customer.mobile }}</span>
+                    <span class="person-detail"><mat-icon inline aria-hidden="true">phone</mat-icon> {{ customer.mobile }}</span>
                     @if (customer.city) {
-                        <span class="person-detail"><mat-icon aria-hidden="true">location_on</mat-icon> Ciudad: {{ customer.city }}</span>
+                        <span class="person-detail"><mat-icon inline aria-hidden="true">location_on</mat-icon> Ciudad: {{ customer.city }}</span>
                     }
                 </div>
                 @if (lookup === 'selected') {
@@ -43,7 +43,7 @@
                         <strong>Procedimientos del encargo</strong>
                         @for (letter of engagements; track letter.id) {
                             @if (letter.id === engagementId) {
-                                <ul>
+                                <ul class="procedure-list">
                                     @for (title of letter.procedureTitles; track $index) {
                                         <li>{{ title }}</li>
                                     }
@@ -76,7 +76,7 @@
                 }
             } @else if (lookup === 'new') {
                 <strong class="person-name">{{ name || 'Contacto nuevo' }}</strong>
-                <span class="person-detail"><mat-icon aria-hidden="true">phone</mat-icon> {{ mobile }}</span>
+                <span class="person-detail"><mat-icon inline aria-hidden="true">phone</mat-icon> {{ mobile }}</span>
             } @else {
                 <p>Busque un móvil para consultar los datos del cliente.</p>
             }

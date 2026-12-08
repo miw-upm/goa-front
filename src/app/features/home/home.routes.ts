@@ -63,6 +63,12 @@ export const routes: Routes = [
                 data: {roles: [Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]},
             },
             {
+                path: 'team-pending',
+                component: MyPendingComponent,
+                canActivate: [RoleGuard],
+                data: {roles: [Role.ADMIN, Role.MANAGER], team: true},
+            },
+            {
                 path: 'phone-calls',
                 component: PhoneCallsComponent,
                 canActivate: [RoleGuard],

@@ -1,12 +1,23 @@
-<app-title title="Mis pendientes" subtitle="CRM"/>
+<app-title [title]="title" subtitle="CRM"/>
 <div class="filters-card">
     <mat-button-toggle-group aria-label="Estado del seguimiento" [(ngModel)]="status" (change)="refresh()">
         <mat-button-toggle value="ALL">Todos</mat-button-toggle>
         <mat-button-toggle value="PENDING">Pendientes</mat-button-toggle>
         <mat-button-toggle value="COMPLETED">Completados</mat-button-toggle>
     </mat-button-toggle-group>
+    @if (team) {
+        <mat-form-field>
+            <mat-label>Empleado</mat-label>
+            <mat-select [(ngModel)]="employeeId" (selectionChange)="refresh()">
+                <mat-option value="">Todos los empleados</mat-option>
+                @for (employee of employees; track employee.id) {
+                    <mat-option [value]="employee.id">{{ employee.firstName }} {{ employee.familyName }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+    }
 </div>
-<app-crud title="Mis pendientes" [columns]="columns" [data]="tasks"
-          [createAction]="false" [updateAction]="false" [item]="detail" (read)="read($event)"
-          [runAction]="status === 'PENDING'"
+<app-crud [title]="title" [columns]="columns" [data]="tasks"
+          [createAction]="false" [updateAction]="team && status === 'PENDING'" (update)="reassign($event)" [item]="detail" (read)="read($event)"
+          [runAction]="!team && status === 'PENDING'"
           (run)="resolve($event.origin)" (searchAll)="refresh()"/>

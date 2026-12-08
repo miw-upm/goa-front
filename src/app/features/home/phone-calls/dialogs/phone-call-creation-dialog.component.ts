@@ -132,7 +132,7 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
         this.saving = true;
         this.service.create({
             phoneNumber: this.mobile, contactName: this.customer ? undefined : this.name.trim(),
-            customerId: this.customer?.id, engagementId: this.engagementId,
+            engagementId: this.engagementId,
             occurredAt: new Date(formatDate(this.callDate, 'yyyy-MM-dd', 'en-US') + 'T' + this.callTime).toISOString(),
             direction: this.direction, reason: this.reason, summary: this.summary.trim(),
             outcome: this.outcome.trim() || undefined,

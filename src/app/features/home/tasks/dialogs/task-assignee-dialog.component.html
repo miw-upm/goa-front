@@ -1,0 +1,19 @@
+<h4 mat-dialog-title>Cambiar responsable</h4>
+<mat-dialog-content>
+    <p>{{ row.followUp.task }}</p>
+    <p>Responsable actual: {{ row.followUp.assignee.firstName }} {{ row.followUp.assignee.familyName }}</p>
+    <mat-form-field class="full-width">
+        <mat-label>Nuevo responsable</mat-label>
+        <mat-select [(ngModel)]="mobile" [disabled]="saving">
+            @for (employee of assignees.employees | async; track employee.mobile) {
+                <mat-option [value]="employee.mobile" [disabled]="employee.mobile === row.followUp.assignee.mobile">
+                    {{ employee.firstName }} {{ employee.familyName }}
+                </mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close [disabled]="saving">Cancelar</button>
+    <button mat-raised-button color="primary" [disabled]="saving || !mobile" (click)="save()">Guardar</button>
+</mat-dialog-actions>

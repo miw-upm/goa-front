@@ -27,7 +27,6 @@ export interface PhoneCallCreation {
     followUp?: FollowUpCreation;
     phoneNumber: string;
     contactName?: string;
-    customerId?: string;
     engagementId?: string;
     occurredAt: string;
     direction: string;
