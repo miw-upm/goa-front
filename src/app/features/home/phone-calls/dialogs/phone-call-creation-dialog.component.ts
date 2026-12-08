@@ -10,6 +10,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {MatSelectModule} from '@angular/material/select';
 import {catchError, Observable, of, Subscription} from 'rxjs';
+import {priorities, Priority, priorityLabels} from '../../tasks/task.model';
 import {followUpAssignees} from '../../tasks/follow-up-assignees';
 import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
 import {AppDateFieldComponent} from '@shared/ui/inputs/forms/data.component';
@@ -40,6 +41,9 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
     outcome = '';
     needsFollowUp = false;
     task = '';
+    readonly priorities = priorities;
+    readonly priorityLabels = priorityLabels;
+    priority: Priority = 'NORMAL';
     readonly assignees = followUpAssignees();
     assigneeMobile = this.assignees.current.mobile;
     followUpDate: Date | null = null;
@@ -117,6 +121,14 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
         });
     }
 
+    associateTask(enabled: boolean): void {
+        this.needsFollowUp = enabled;
+        if (enabled) {
+            if (!this.task.trim()) this.task = this.outcome.trim() || this.summary.trim();
+            this.followUpDate ??= new Date();
+        }
+    }
+
     get valid(): boolean {
         const identified = this.lookup === 'selected' && (this.engagements.length === 0 || !!this.engagementId);
         const newContact = this.lookup === 'new' && !!this.name.trim();
@@ -137,7 +149,7 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
             direction: this.direction, reason: this.reason, summary: this.summary.trim(),
             outcome: this.outcome.trim() || undefined,
             followUp: this.needsFollowUp ? {
-                task: this.task.trim(), assigneeMobile: this.assigneeMobile || undefined,
+                task: this.task.trim(), priority: this.priority, assigneeMobile: this.assigneeMobile || undefined,
                 followUpDate: formatDate(this.followUpDate, 'yyyy-MM-dd', 'en-US'),
                 dueDate: this.dueDate ? formatDate(this.dueDate, 'yyyy-MM-dd', 'en-US') : undefined
             } : undefined

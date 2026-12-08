@@ -70,7 +70,7 @@ describe('Registro de llamadas', () => {
         }));
     }));
 
-    it('exige tarea y fecha al activar el seguimiento y envía el responsable elegido', fakeAsync(() => {
+    it('prerrellena la tarea y su revisión y envía el responsable elegido', fakeAsync(() => {
         service.customers.and.returnValue(of([]));
         typeMobile('612345678');
         pressEnter();
@@ -80,7 +80,9 @@ describe('Registro de llamadas', () => {
         form.summary = 'Consulta';
         fixture.nativeElement.querySelector('mat-checkbox input').click();
         fixture.detectChanges();
-        expect(form.valid).toBeFalse();
+        expect(form.task).toBe('Consulta');
+        expect(form.followUpDate).toEqual(jasmine.any(Date));
+        expect(form.valid).toBeTrue();
         form.task = 'Confirmar cita';
         tick();
         fixture.detectChanges();
@@ -89,7 +91,7 @@ describe('Registro de llamadas', () => {
         form.assigneeMobile = '7';
         form.save();
         expect(service.create).toHaveBeenCalledOnceWith(jasmine.objectContaining({
-            followUp: {task: 'Confirmar cita', followUpDate: '2027-01-15', dueDate: undefined, assigneeMobile: '7'}
+            followUp: {task: 'Confirmar cita', priority: 'NORMAL', followUpDate: '2027-01-15', dueDate: undefined, assigneeMobile: '7'}
         }));
         tick();
     }));

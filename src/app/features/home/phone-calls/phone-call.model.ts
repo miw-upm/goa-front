@@ -1,4 +1,5 @@
-import {FollowUp, FollowUpCreation} from '../tasks/task.model';
+import type {WorkTask} from '../work-tasks/work-task.model';
+import {FollowUpCreation} from '../tasks/task.model';
 
 export interface CallUser {
     id: string;
@@ -36,7 +37,7 @@ export interface PhoneCallCreation {
 }
 
 export interface PhoneCall {
-    followUp?: FollowUp;
+    task?: WorkTask;
     id: string;
     occurredAt: string;
     endedAt?: string;

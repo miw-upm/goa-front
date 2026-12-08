@@ -11,7 +11,7 @@ import {CrudComponent} from '@shared/ui/crud/crud.component';
 import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
 import {TitleComponent} from '@shared/ui/title/title.component';
 import {TaskService} from '../task.service';
-import {FollowUpStatus, TaskOrigin, TaskRow} from '../task.model';
+import {FollowUpStatus, priorityLabels, TaskOrigin, TaskRow} from '../task.model';
 import {CallUser} from '../../phone-calls/phone-call.model';
 
 @Component({
@@ -30,7 +30,9 @@ export class MyPendingComponent {
     tasks: Observable<TaskRow[]>;
     detail: Observable<object>;
     readonly columns: CrudColumnConfig[] = [
-        {key: 'followUpDate', label: 'Fecha de seguimiento', fields: ['followUp.followUpDate'], format: 'date', dateFormat: 'dd/MM/yyyy'},
+        {key: 'priorityLabel', label: 'Prioridad'},
+        {key: 'daysUntilReview', label: 'Días para revisión', fields: ['followUp.daysUntilReview']},
+        {key: 'followUpDate', label: 'Fecha de revisión', fields: ['followUp.followUpDate'], format: 'date', dateFormat: 'dd/MM/yyyy'},
         {key: 'contactName', label: 'Contacto', fieldsTitle: ['contactName'], fields: ['phoneNumber']},
         {key: 'origin', label: 'Origen', fields: ['origin.title']},
         {key: 'task', label: 'Tarea', fields: ['followUp.task']},
@@ -48,7 +50,7 @@ export class MyPendingComponent {
     refresh(): void {
         const rows = this.team ? this.teamTasks() : this.service.followUps(this.status);
         this.tasks = rows.pipe(map(calls => calls.map(call => ({
-            ...call, completed: !!call.followUp.resolvedAt
+            ...call, priorityLabel: priorityLabels[call.followUp.priority], completed: !!call.followUp.resolvedAt
         }))));
     }
 

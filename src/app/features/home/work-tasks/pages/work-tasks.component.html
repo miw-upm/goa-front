@@ -1,0 +1,12 @@
+<app-title title="Tareas" subtitle="CRM" [createAction]="true" (create)="create()"/>
+<div class="filters-card">
+    <mat-button-toggle-group aria-label="Estado de la tarea" [(ngModel)]="status" (change)="refresh()">
+        <mat-button-toggle value="ALL">Todos</mat-button-toggle>
+        <mat-button-toggle value="PENDING">Pendientes</mat-button-toggle>
+        <mat-button-toggle value="COMPLETED">Completadas</mat-button-toggle>
+    </mat-button-toggle-group>
+    <app-filter-input title="Cliente" [(value)]="client" (enter)="refresh()"/>
+</div>
+<app-crud title="Tareas" [columns]="columns" [data]="requests" [item]="detail"
+          [updateAction]="false" [runAction]="status === 'PENDING'" (create)="create()" (read)="read($event)"
+          (run)="complete($event)" (searchAll)="refresh()"/>

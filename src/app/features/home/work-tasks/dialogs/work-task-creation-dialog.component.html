@@ -1,0 +1,43 @@
+<h4 mat-dialog-title>Crear tarea</h4>
+<mat-dialog-content>
+    <div class="dialog-form">
+        <app-search-by-engagement-letter [(engagementLetter)]="letter" [budgetOnly]="false" title="Hoja de encargo (opcional), buscar por cliente"/>
+        @if (letter?.owner; as owner) {
+            <p>Cliente: {{ owner.firstName }} {{ owner.familyName }} · {{ owner.mobile }}
+                <button mat-button (click)="letter = undefined">Quitar hoja de encargo</button>
+            </p>
+        }
+        <mat-form-field class="full-width">
+            <mat-label>Tipo</mat-label>
+            <input matInput required [(ngModel)]="type" list="work-task-types"/>
+            <datalist id="work-task-types">
+                <option value="Documento"></option>
+                <option value="Demanda"></option>
+                <option value="Contestación de demanda"></option>
+            </datalist>
+        </mat-form-field>
+        <mat-form-field class="full-width">
+            <mat-label>Responsable</mat-label>
+            <mat-select [(ngModel)]="assigneeMobile">
+                @for (employee of assignees.employees | async; track employee.mobile) {
+                    <mat-option [value]="employee.mobile">{{ employee.firstName }} {{ employee.familyName }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field class="full-width">
+            <mat-label>Prioridad</mat-label>
+            <mat-select [(ngModel)]="priority">
+                @for (option of priorities; track option) {
+                    <mat-option [value]="option">{{ priorityLabels[option] }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+        <app-form-date label="Fecha de revisión" [(value)]="followUpDate"/>
+        <app-form-date label="Fecha límite (opcional)" [(value)]="dueDate"/>
+        <app-form-textarea label="Tarea pendiente" [(value)]="task" [required]="true"/>
+    </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close [disabled]="saving">Cancelar</button>
+    <button mat-raised-button color="primary" [disabled]="!valid" (click)="save()">Crear tarea</button>
+</mat-dialog-actions>

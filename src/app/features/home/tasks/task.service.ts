@@ -2,8 +2,8 @@ import {inject, Injectable} from '@angular/core';
 import {map, Observable} from 'rxjs';
 import {ENDPOINTS} from '@core/api/endpoints';
 import {HttpService} from '@shared/ui/api/http.service';
-import {DocumentRequestService} from '../document-requests/document-request.service';
-import {documentRequestDetail} from '../document-requests/document-request-detail';
+import {WorkTaskService} from '../work-tasks/work-task.service';
+import {workTaskDetail} from '../work-tasks/work-task-detail';
 import {PhoneCallService} from '../phone-calls/phone-call.service';
 import {phoneCallDetail} from '../phone-calls/phone-call-detail';
 import {FollowUpStatus, TaskOrigin, TaskRow} from './task.model';
@@ -12,7 +12,7 @@ import {FollowUpStatus, TaskOrigin, TaskRow} from './task.model';
 export class TaskService {
     private readonly http = inject(HttpService);
     private readonly calls = inject(PhoneCallService);
-    private readonly documents = inject(DocumentRequestService);
+    private readonly workTasks = inject(WorkTaskService);
 
     followUps(status: FollowUpStatus): Observable<TaskRow[]> {
         return this.http.request().param('status', status).get(ENDPOINTS.tasks.root);
@@ -25,7 +25,7 @@ export class TaskService {
     readOrigin(origin: TaskOrigin): Observable<object> {
         switch (origin.type) {
             case 'PHONE_CALL': return this.calls.read(origin.id).pipe(map(phoneCallDetail));
-            case 'DOCUMENT_REQUEST': return this.documents.read(origin.id).pipe(map(documentRequestDetail));
+            case 'WORK_TASK': return this.workTasks.read(origin.id).pipe(map(workTaskDetail));
         }
     }
 

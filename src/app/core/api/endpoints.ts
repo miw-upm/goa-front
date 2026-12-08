@@ -27,9 +27,9 @@ export const ENDPOINTS = {
         assignee: (type: string, id: string) => `${environment.REST_CRM}/tasks/team/${enc(type)}/${enc(id)}/assignee`,
         complete: (type: string, id: string) => `${environment.REST_CRM}/tasks/${enc(type)}/${enc(id)}/complete`,
     },
-    documentRequests: {
-        root: `${environment.REST_CRM}/document-requests`,
-        byId: (id: string) => `${environment.REST_CRM}/document-requests/${enc(id)}`,
+    workTasks: {
+        root: `${environment.REST_CRM}/work-tasks`,
+        byId: (id: string) => `${environment.REST_CRM}/work-tasks/${enc(id)}`,
     },
     phoneCalls: {
         root: PHONE_CALL_ROOT,

@@ -43,7 +43,7 @@ import {ChatbotComponent} from "./chatbot/pages/chatbot.component";
 import {PhoneCallsComponent} from './phone-calls/pages/phone-calls.component';
 import {MyPendingComponent} from './tasks/pages/my-pending.component';
 
-import {DocumentRequestsComponent} from './document-requests/pages/document-requests.component';
+import {WorkTasksComponent} from './work-tasks/pages/work-tasks.component';
 
 export const routes: Routes = [
     {
@@ -51,8 +51,8 @@ export const routes: Routes = [
         component: HomeComponent,
         children: [
             {
-                path: 'document-requests',
-                component: DocumentRequestsComponent,
+                path: 'work-tasks',
+                component: WorkTasksComponent,
                 canActivate: [RoleGuard],
                 data: {roles: [Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]},
             },

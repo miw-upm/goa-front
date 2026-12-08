@@ -63,7 +63,7 @@
                             <div class="person-info">
                                 <strong>{{ call.occurredAt | date:'dd/MM/yyyy · HH:mm' }} @if (call.durationMinutes != null) { · {{ call.durationMinutes }} min }</strong>
                                 <span>{{ call.summary }}</span>
-                                @if (call.followUp; as followUp) {
+                                @if (call.task?.followUp; as followUp) {
                                     <span>{{ followUp.resolvedAt ? 'Seguimiento completado' : 'Seguimiento pendiente' }}: {{ followUp.task }}</span>
                                 }
                             </div>
@@ -90,7 +90,7 @@
             <app-form-select label="Motivo" [values]="reasonKeys" [labels]="reasons" [(selected)]="reason" [required]="true"/>
             <app-form-textarea label="Resumen de la llamada" [(value)]="summary" [required]="true"/>
             <app-form-textarea label="Resultado (opcional)" [(value)]="outcome"/>
-            <mat-checkbox [(ngModel)]="needsFollowUp">Requiere seguimiento</mat-checkbox>
+            <mat-checkbox [ngModel]="needsFollowUp" (ngModelChange)="associateTask($event)">Asociar tarea de llamada telefónica</mat-checkbox>
             @if (needsFollowUp) {
                 <mat-form-field class="full-width">
                     <mat-label>Responsable</mat-label>
@@ -100,7 +100,15 @@
                         }
                     </mat-select>
                 </mat-form-field>
-                <app-form-date label="Fecha de seguimiento" [(value)]="followUpDate"/>
+                <mat-form-field class="full-width">
+                    <mat-label>Prioridad</mat-label>
+                    <mat-select [(ngModel)]="priority">
+                        @for (option of priorities; track option) {
+                            <mat-option [value]="option">{{ priorityLabels[option] }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                <app-form-date label="Fecha de revisión" [(value)]="followUpDate"/>
                 <app-form-date label="Fecha límite (opcional)" [(value)]="dueDate"/>
                 <app-form-textarea label="Tarea pendiente" [(value)]="task" [required]="true"/>
             }
