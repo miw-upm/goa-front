@@ -1,4 +1,4 @@
-import {Component, inject, OnDestroy} from '@angular/core';
+import {Component, OnDestroy} from '@angular/core';
 import {AsyncPipe, formatDate} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
@@ -8,8 +8,8 @@ import {MatDialog, MatDialogModule, MatDialogRef} from '@angular/material/dialog
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {MatSelectModule} from '@angular/material/select';
-import {defer, map, of, shareReplay, startWith, Subscription} from 'rxjs';
-import {AuthService} from '@core/auth/auth.service';
+import {of, Subscription} from 'rxjs';
+import {followUpAssignees} from '../../tasks/follow-up-assignees';
 import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
 import {AppDateFieldComponent} from '@shared/ui/inputs/forms/data.component';
 import {FormSelectComponent} from '@shared/ui/inputs/forms/form-select.component';
@@ -39,15 +39,8 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
     outcome = '';
     needsFollowUp = false;
     task = '';
-    private readonly auth = inject(AuthService);
-    private readonly currentEmployee = {mobile: this.auth.mobile, firstName: this.auth.name, familyName: ''};
-    assigneeMobile = this.currentEmployee.mobile;
-    readonly employees = defer(() => this.service.employees()).pipe(
-        map(employees => employees.some(employee => employee.mobile === this.currentEmployee.mobile)
-            ? employees : [this.currentEmployee, ...employees]),
-        startWith([this.currentEmployee]),
-        shareReplay(1)
-    );
+    readonly assignees = followUpAssignees();
+    assigneeMobile = this.assignees.current.mobile;
     followUpDate: Date | null = null;
     dueDate: Date | null = null;
     reason = '';
@@ -136,7 +129,7 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
         this.service.create({
             phoneNumber: this.mobile, contactName: this.customer ? undefined : this.name.trim(),
             customerId: this.customer?.id, engagementId: this.engagementId,
-            occurredAt: formatDate(this.callDate, 'yyyy-MM-dd', 'en-US') + 'T' + this.callTime,
+            occurredAt: new Date(formatDate(this.callDate, 'yyyy-MM-dd', 'en-US') + 'T' + this.callTime).toISOString(),
             direction: this.direction, reason: this.reason, summary: this.summary.trim(),
             outcome: this.outcome.trim() || undefined,
             followUp: this.needsFollowUp ? {

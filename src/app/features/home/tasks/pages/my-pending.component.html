@@ -6,7 +6,7 @@
         <mat-button-toggle value="COMPLETED">Completados</mat-button-toggle>
     </mat-button-toggle-group>
 </div>
-<app-crud title="Mis pendientes" [columns]="columns" [data]="calls"
+<app-crud title="Mis pendientes" [columns]="columns" [data]="tasks"
           [createAction]="false" [updateAction]="false" [item]="detail" (read)="read($event)"
           [runAction]="status === 'PENDING'"
-          (run)="resolve($event.id)" (searchAll)="refresh()"/>
+          (run)="resolve($event.origin)" (searchAll)="refresh()"/>

@@ -8,7 +8,8 @@ import {CrudComponent} from '@shared/ui/crud/crud.component';
 import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
 import {TitleComponent} from '@shared/ui/title/title.component';
 import {PhoneCallService} from '../phone-call.service';
-import {CALL_DIRECTIONS, CALL_REASONS, PhoneCall} from '../phone-call.model';
+import {phoneCallDetail} from '../phone-call-detail';
+import {PhoneCall} from '../phone-call.model';
 import {PhoneCallCreationDialogComponent} from '../dialogs/phone-call-creation-dialog.component';
 
 @Component({
@@ -45,26 +46,6 @@ export class PhoneCallsComponent {
     }
 
     read(call: PhoneCall): void {
-        this.detail = of({
-            Contacto: call.contactName,
-            Móvil: call.phoneNumber,
-            Inicio: formatDate(call.occurredAt, 'dd/MM/yyyy HH:mm', 'en-US'),
-            Fin: call.endedAt ? formatDate(call.endedAt, 'dd/MM/yyyy HH:mm', 'en-US') : 'Sin registrar',
-            Dirección: CALL_DIRECTIONS[call.direction],
-            Motivo: CALL_REASONS[call.reason],
-            Resumen: call.summary,
-            Resultado: call.outcome,
-            ...(call.followUp && {
-                Tarea: call.followUp.task,
-                'Estado del seguimiento': call.followUp.resolvedAt ? 'Resuelto' : 'Pendiente',
-                'Fecha de resolución': call.followUp.resolvedAt && formatDate(call.followUp.resolvedAt, 'dd/MM/yyyy HH:mm', 'en-US'),
-                Responsable: [call.followUp.assignee.firstName, call.followUp.assignee.familyName].filter(Boolean).join(' '),
-                'Fecha de seguimiento': call.followUp.followUpDate && formatDate(call.followUp.followUpDate, 'dd/MM/yyyy', 'en-US'),
-                'Fecha límite': call.followUp.dueDate && formatDate(call.followUp.dueDate, 'dd/MM/yyyy', 'en-US')
-            }),
-            'Atendida por': [call.handledBy.firstName, call.handledBy.familyName].filter(Boolean).join(' '),
-            'Hoja de encargo': call.engagement?.id,
-            Procedimientos: call.engagement?.procedureTitles.join(', ')
-        });
+        this.detail = of(phoneCallDetail(call));
     }
 }

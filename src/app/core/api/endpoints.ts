@@ -21,10 +21,17 @@ const COMPANY_PROFILE_ROOT = `${environment.REST_SUPPORT}/company-profile`;
 const enc = encodeURIComponent;
 
 export const ENDPOINTS = {
+    tasks: {
+        root: `${environment.REST_CRM}/tasks`,
+        complete: (type: string, id: string) => `${environment.REST_CRM}/tasks/${enc(type)}/${enc(id)}/complete`,
+    },
+    documentRequests: {
+        root: `${environment.REST_CRM}/document-requests`,
+        byId: (id: string) => `${environment.REST_CRM}/document-requests/${enc(id)}`,
+    },
     phoneCalls: {
         root: PHONE_CALL_ROOT,
-        pending: `${PHONE_CALL_ROOT}/pending`,
-        resolveFollowUp: (id: string) => `${PHONE_CALL_ROOT}/${enc(id)}/follow-up/resolve`,
+        byId: (id: string) => `${PHONE_CALL_ROOT}/${enc(id)}`,
         customers: `${PHONE_CALL_ROOT}/customers`,
         engagements: (id: string) => `${PHONE_CALL_ROOT}/customers/${enc(id)}/engagements`,
     },

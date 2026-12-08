@@ -1,3 +1,5 @@
+import {FollowUp, FollowUpCreation} from '../tasks/task.model';
+
 export interface CallUser {
     id: string;
     firstName: string;
@@ -22,7 +24,7 @@ export const CALL_REASONS = {
 export const CALL_DIRECTIONS = {INCOMING: 'Entrante', OUTGOING: 'Saliente'};
 
 export interface PhoneCallCreation {
-    followUp?: {task: string; assigneeMobile?: string; followUpDate: string; dueDate?: string};
+    followUp?: FollowUpCreation;
     phoneNumber: string;
     contactName?: string;
     customerId?: string;
@@ -35,7 +37,7 @@ export interface PhoneCallCreation {
 }
 
 export interface PhoneCall {
-    followUp?: {task: string; assignee: CallUser; followUpDate?: string; dueDate?: string; resolvedAt?: string};
+    followUp?: FollowUp;
     id: string;
     occurredAt: string;
     endedAt?: string;
@@ -50,5 +52,3 @@ export interface PhoneCall {
     customer?: CallUser;
     engagement?: CallEngagement;
 }
-
-export type FollowUpStatus = 'ALL' | 'PENDING' | 'COMPLETED';

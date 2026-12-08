@@ -1,0 +1,11 @@
+<app-title title="Solicitudes de documentos" subtitle="CRM" [createAction]="true" (create)="create()"/>
+<div class="filters-card">
+    <mat-button-toggle-group aria-label="Estado de la solicitud" [(ngModel)]="status" (change)="refresh()">
+        <mat-button-toggle value="ALL">Todos</mat-button-toggle>
+        <mat-button-toggle value="PENDING">Pendientes</mat-button-toggle>
+        <mat-button-toggle value="COMPLETED">Recibidos</mat-button-toggle>
+    </mat-button-toggle-group>
+</div>
+<app-crud title="Solicitudes de documentos" [columns]="columns" [data]="requests" [item]="detail"
+          [updateAction]="false" [runAction]="status === 'PENDING'" (create)="create()" (read)="read($event)"
+          (run)="receive($event)" (searchAll)="refresh()"/>

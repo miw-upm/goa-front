@@ -15,6 +15,7 @@ export class SearchByEngagementLetterComponent {
     engagementLetters: Observable<EngagementLetter[]> = of([]);
 
     @Input() engagementLetter: EngagementLetter;
+    @Input() budgetOnly?: boolean;
     @Input() title = 'Buscar hoja de encargo';
     @Output() engagementLetterChange = new EventEmitter<EngagementLetter>();
 
@@ -26,6 +27,6 @@ export class SearchByEngagementLetterComponent {
     }
 
     searchByClient(filter: string): void {
-        this.engagementLetters = this.service.searchByClient(filter);
+        this.engagementLetters = this.service.searchByClient(filter, this.budgetOnly);
     }
 }

@@ -75,7 +75,7 @@
                 <mat-form-field class="full-width">
                     <mat-label>Responsable</mat-label>
                     <mat-select aria-label="Responsable" [(ngModel)]="assigneeMobile">
-                        @for (employee of employees | async; track employee.mobile) {
+                        @for (employee of assignees.employees | async; track employee.mobile) {
                             <mat-option [value]="employee.mobile">{{ employee.firstName }} {{ employee.familyName }}</mat-option>
                         }
                     </mat-select>

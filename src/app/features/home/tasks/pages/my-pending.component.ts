@@ -1,13 +1,12 @@
 import {Component, inject} from '@angular/core';
-import {formatDate} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {MatButtonToggleGroup, MatButtonToggle} from '@angular/material/button-toggle';
-import {map, Observable, of} from 'rxjs';
+import {map, Observable} from 'rxjs';
 import {CrudComponent} from '@shared/ui/crud/crud.component';
 import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
 import {TitleComponent} from '@shared/ui/title/title.component';
-import {PhoneCallService} from '../phone-call.service';
-import {FollowUpStatus, PhoneCall} from '../phone-call.model';
+import {TaskService} from '../task.service';
+import {FollowUpStatus, TaskOrigin, TaskRow} from '../task.model';
 
 @Component({
     standalone: true,
@@ -15,15 +14,16 @@ import {FollowUpStatus, PhoneCall} from '../phone-call.model';
     templateUrl: './my-pending.component.html'
 })
 export class MyPendingComponent {
-    private readonly service = inject(PhoneCallService);
+    private readonly service = inject(TaskService);
     status: FollowUpStatus = 'PENDING';
-    calls: Observable<PhoneCall[]>;
+    tasks: Observable<TaskRow[]>;
     detail: Observable<object>;
     readonly columns: CrudColumnConfig[] = [
         {key: 'followUpDate', label: 'Fecha de seguimiento', fields: ['followUp.followUpDate'], format: 'date', dateFormat: 'dd/MM/yyyy'},
         {key: 'contactName', label: 'Contacto', fieldsTitle: ['contactName'], fields: ['phoneNumber']},
+        {key: 'origin', label: 'Origen', fields: ['origin.title']},
         {key: 'task', label: 'Tarea', fields: ['followUp.task']},
-        {key: 'statusLabel', label: 'Estado'},
+        {key: 'completed', label: 'Estado', booleanConfig: {trueLabel: 'Completado', falseLabel: 'Pendiente'}},
         {key: 'dueDate', label: 'Fecha límite', fields: ['followUp.dueDate'], format: 'date', dateFormat: 'dd/MM/yyyy'}
     ];
 
@@ -32,25 +32,16 @@ export class MyPendingComponent {
     }
 
     refresh(): void {
-        this.calls = this.service.followUps(this.status).pipe(map(calls => calls.map(call => ({
-            ...call, statusLabel: call.followUp.resolvedAt ? 'Completado' : 'Pendiente'
+        this.tasks = this.service.followUps(this.status).pipe(map(calls => calls.map(call => ({
+            ...call, completed: !!call.followUp.resolvedAt
         }))));
     }
 
-    resolve(id: string): void {
-        this.service.resolve(id).subscribe(() => this.refresh());
+    resolve(origin: TaskOrigin): void {
+        this.service.resolve(origin).subscribe(() => this.refresh());
     }
 
-    read(call: PhoneCall): void {
-        const followUp = call.followUp;
-        this.detail = of({
-            Contacto: call.contactName,
-            Móvil: call.phoneNumber,
-            Resumen: call.summary,
-            Tarea: followUp.task,
-            Estado: followUp.resolvedAt ? 'Completado' : 'Pendiente',
-            'Fecha de seguimiento': followUp.followUpDate && formatDate(followUp.followUpDate, 'dd/MM/yyyy', 'en-US'),
-            'Fecha límite': followUp.dueDate && formatDate(followUp.dueDate, 'dd/MM/yyyy', 'en-US')
-        });
+    read(row: TaskRow): void {
+        this.detail = this.service.readOrigin(row.origin);
     }
 }

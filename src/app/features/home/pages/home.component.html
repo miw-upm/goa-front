@@ -12,6 +12,10 @@
     @if (isAuthenticated()) {
         <nav class="toolbar-nav">
             @if (canRegisterCalls()) {
+                <button (click)="takeCall()" class="nav-btn" mat-button>
+                    <mat-icon>phone_callback</mat-icon>
+                    <span>Coger llamada</span>
+                </button>
                 <button [matMenuTriggerFor]="crmMenu" class="nav-btn" mat-button>
                     <mat-icon>contact_phone</mat-icon>
                     <span>CRM</span>
@@ -80,16 +84,16 @@
 
 <!-- CRM -->
 <mat-menu #crmMenu="matMenu">
-    <button mat-menu-item (click)="takeCall()">
-        <mat-icon>phone_callback</mat-icon>
-        <span>Coger llamada</span>
-    </button>
     <button mat-menu-item routerLink="/home/phone-calls">
         <mat-icon>settings_phone</mat-icon>
-        <span>Gestión de llamadas</span>
+        <span>Llamadas</span>
+    </button>
+    <button mat-menu-item routerLink="/home/document-requests">
+        <mat-icon>account_balance</mat-icon>
+        <span>Documentos oficiales</span>
     </button>
     <button mat-menu-item routerLink="/home/my-pending">
-        <mat-icon>assignment</mat-icon>
+        <mat-icon>pending_actions</mat-icon>
         <span>Mis pendientes</span>
     </button>
 </mat-menu>

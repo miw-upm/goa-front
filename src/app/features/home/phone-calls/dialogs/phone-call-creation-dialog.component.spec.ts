@@ -65,7 +65,7 @@ describe('Registro de llamadas', () => {
         edit('app-form-textarea[label="Resultado (opcional)"] textarea', ' Cita acordada ');
         form.save();
         expect(service.create).toHaveBeenCalledOnceWith(jasmine.objectContaining({
-            occurredAt: '2026-03-05T09:15', outcome: 'Cita acordada'
+            occurredAt: new Date(2026, 2, 5, 9, 15).toISOString(), outcome: 'Cita acordada'
         }));
     }));
 
