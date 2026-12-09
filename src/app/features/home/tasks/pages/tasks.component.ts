@@ -2,7 +2,6 @@ import {Component, inject} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {TaskCreationDialogComponent} from '../dialogs/task-creation-dialog.component';
-import {AuthService} from '@core/auth/auth.service';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatSelectModule} from '@angular/material/select';
 import {FormsModule} from '@angular/forms';
@@ -23,7 +22,6 @@ import {CallUser} from '../../phone-calls/phone-call.model';
 })
 export class TasksComponent {
     readonly team = inject(ActivatedRoute, {optional: true})?.snapshot.data['team'] === true;
-    readonly canEdit = inject(AuthService).untilManager();
     readonly title = this.team ? 'Tareas' : 'Mis tareas';
     employees: CallUser[] = [];
     employeeId = '';

@@ -37,9 +37,10 @@
                     <strong class="person-name">{{ customer.firstName }} {{ customer.familyName }}</strong>
                     <span class="person-detail"><mat-icon aria-hidden="true" inline>phone</mat-icon>
                         {{ customer.mobile }}</span>
-                    @if (customer.city) {
+                    @if (customer.city || customer.province) {
                         <span class="person-detail"><mat-icon aria-hidden="true"
-                                                              inline>location_on</mat-icon> Ciudad: {{ customer.city }}</span>
+                                                              inline>location_on</mat-icon>
+                            {{ customer.city }}{{ customer.city && customer.province ? ' - ' : '' }}{{ customer.province }}</span>
                     }
                 </div>
                 @if (lookup === 'selected') {

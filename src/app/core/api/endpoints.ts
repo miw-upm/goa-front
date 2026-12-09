@@ -24,7 +24,8 @@ export const ENDPOINTS = {
     tasks: {
         root: `${environment.REST_CRM}/tasks`,
         team: `${environment.REST_CRM}/tasks/team`,
-        update: (id: string) => `${environment.REST_CRM}/tasks/team/${enc(id)}`,
+        update: (id: string) => `${environment.REST_CRM}/tasks/${enc(id)}`,
+        updateTeam: (id: string) => `${environment.REST_CRM}/tasks/team/${enc(id)}`,
         assignee: (id: string) => `${environment.REST_CRM}/tasks/team/${enc(id)}/assignee`,
         complete: (id: string) => `${environment.REST_CRM}/tasks/${enc(id)}/complete`,
         types: `${environment.REST_CRM}/work-tasks/types`,

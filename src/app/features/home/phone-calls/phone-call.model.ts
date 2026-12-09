@@ -5,6 +5,7 @@ export interface CallUser {
     firstName: string;
     familyName?: string;
     city?: string;
+    province?: string;
     mobile: string;
 }
 
