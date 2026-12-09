@@ -1,11 +1,11 @@
-import {Component, OnDestroy} from '@angular/core';
+import {Component, inject, OnDestroy} from '@angular/core';
 import {AsyncPipe, DatePipe, formatDate} from '@angular/common';
 import {MatIcon} from '@angular/material/icon';
 import {FormsModule} from '@angular/forms';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatButton} from '@angular/material/button';
 import {MatCheckbox} from '@angular/material/checkbox';
-import {MatDialog, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {MatSelectModule} from '@angular/material/select';
@@ -45,8 +45,11 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
     dueDate: Date | null = null;
     reason = '';
     direction = 'INCOMING';
-    callDate: Date | null = new Date();
-    callTime = formatDate(this.callDate, 'HH:mm', 'en-US');
+    readonly pastCall = inject(MAT_DIALOG_DATA) === 'past';
+    readonly openedAt = new Date();
+    callDate: Date | null = this.openedAt;
+    startTime = formatDate(this.openedAt, 'HH:mm', 'en-US');
+    endTime = '';
     readonly timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
     customer?: CallUser;
     recentCalls?: Observable<PhoneCall[] | 'error'>;
@@ -70,11 +73,23 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
             && !!this.reason && !!this.direction && !!this.summary.trim()
             && (!this.needsTask || (!!this.task.trim() && !!this.reviewDate && Number.isFinite(this.reviewDate.getTime())
                 && (!this.dueDate || this.dueDate >= this.reviewDate)))
-            && !!this.callDate && Number.isFinite(this.callDate.getTime()) && this.timePattern.test(this.callTime);
+            && (!this.pastCall || this.validCallTimes());
     }
 
-    static open(dialog: MatDialog): void {
-        dialog.open(PhoneCallCreationDialogComponent, {width: '940px', maxWidth: '96vw', disableClose: true});
+    private localTimestamp(time: string): number {
+        const date = this.callDate;
+        if (!date || !Number.isFinite(date.getTime()) || !this.timePattern.test(time)) return NaN;
+        return Date.parse(formatDate(date, 'yyyy-MM-dd', 'en-US') + 'T' + time);
+    }
+
+    private validCallTimes(): boolean {
+        const start = this.localTimestamp(this.startTime);
+        const end = this.localTimestamp(this.endTime);
+        return start <= end && end <= Date.now();
+    }
+
+    static open(dialog: MatDialog, mode: 'live' | 'past'): void {
+        dialog.open(PhoneCallCreationDialogComponent, {data: mode, width: '940px', maxWidth: '96vw', disableClose: true});
     }
 
     readonly displayMobile = (user: CallUser): string => user?.mobile ?? '';
@@ -147,7 +162,8 @@ export class PhoneCallCreationDialogComponent implements OnDestroy {
         this.service.create({
             phoneNumber: this.mobile, contactName: this.customer ? undefined : this.name.trim(),
             engagementId: this.engagementId,
-            occurredAt: new Date(formatDate(this.callDate, 'yyyy-MM-dd', 'en-US') + 'T' + this.callTime).toISOString(),
+            occurredAt: (this.pastCall ? new Date(this.localTimestamp(this.startTime)) : this.openedAt).toISOString(),
+            endedAt: this.pastCall ? new Date(this.localTimestamp(this.endTime)).toISOString() : undefined,
             direction: this.direction, reason: this.reason, summary: this.summary.trim(),
             outcome: this.outcome.trim() || undefined,
             task: this.needsTask ? {

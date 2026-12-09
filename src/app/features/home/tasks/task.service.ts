@@ -1,6 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {map, Observable} from 'rxjs';
 import {ENDPOINTS} from '@core/api/endpoints';
+import {AuthService} from '@core/auth/auth.service';
 import {HttpService} from '@shared/ui/api/http.service';
 import {taskDetail} from './task-detail';
 import {PhoneCallService} from '../phone-calls/phone-call.service';
@@ -9,6 +10,7 @@ import {Task, TaskCreation, TaskStatus} from './task.model';
 
 @Injectable({providedIn: 'root'})
 export class TaskService {
+    private readonly auth = inject(AuthService);
     private readonly http = inject(HttpService);
     private readonly calls = inject(PhoneCallService);
 
@@ -43,8 +45,9 @@ export class TaskService {
     }
 
     update(id: string, fields: TaskCreation, resolvedAt?: string): Observable<void> {
+        const url = this.auth.untilManager() ? ENDPOINTS.tasks.updateTeam(id) : ENDPOINTS.tasks.update(id);
         return this.http.request().success('Tarea actualizada')
-            .put(ENDPOINTS.tasks.update(id), {fields, resolvedAt});
+            .put(url, {fields, resolvedAt});
     }
 
     reassign(id: string, mobile: string): Observable<void> {
