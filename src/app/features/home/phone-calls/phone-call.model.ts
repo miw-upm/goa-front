@@ -19,6 +19,9 @@ export const CALL_REASONS = {
     FREE_CONSULTATION: 'Solicitud de consulta gratuita',
     PAID_CONSULTATION: 'Consulta de pago',
     EXISTING_ENGAGEMENT: 'Encargo en curso',
+    BETWEEN_LAWYERS: 'Entre Abogados',
+    PUBLIC_BODIES: 'Organismos Públicos',
+    NOTARIES: 'Notarías',
     OTHER: 'Otro'
 };
 
