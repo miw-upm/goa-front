@@ -4,6 +4,7 @@ import {map} from "rxjs/operators";
 
 import {HttpService} from '@shared/ui/api/http.service';
 import {ENDPOINTS} from "@core/api/endpoints";
+import {Role} from '@core/auth/models/role.model';
 import {User} from "../models/user.model";
 
 @Injectable({providedIn: 'root'})
@@ -19,13 +20,14 @@ export class SharedUserService {
     searchCustomers(customer: string): Observable<User[]> {
         return this.httpService.request()
             .param('customer', customer ?? '')
+            .param('role', Role.CUSTOMER)
+            .param('active', 'true')
             .get(ENDPOINTS.users.root);
     }
 
-    searchStaffs(staff: string): Observable<User[]> {
+    findEmployees(): Observable<User[]> {
         return this.httpService.request()
-            .param('firstName', staff ?? '')
-            .get(ENDPOINTS.users.root);
+            .get(ENDPOINTS.users.employees);
     }
 
     findProvinces(): Observable<string[]> {
