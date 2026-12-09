@@ -78,7 +78,7 @@ export class HomeComponent {
     }
 
     takeCall(): void {
-        PhoneCallCreationDialogComponent.open(this.dialog);
+        PhoneCallCreationDialogComponent.open(this.dialog, 'live');
     }
 
     openChatbot(): void {

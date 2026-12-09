@@ -33,6 +33,7 @@ export interface PhoneCallCreation {
     contactName?: string;
     engagementId?: string;
     occurredAt: string;
+    endedAt?: string;
     direction: string;
     reason: string;
     summary: string;

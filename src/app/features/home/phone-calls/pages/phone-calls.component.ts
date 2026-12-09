@@ -43,7 +43,7 @@ export class PhoneCallsComponent {
     }
 
     create(): void {
-        PhoneCallCreationDialogComponent.open(this.dialog);
+        PhoneCallCreationDialogComponent.open(this.dialog, 'past');
     }
 
     read(call: PhoneCall): void {

@@ -1,4 +1,4 @@
-<h4 mat-dialog-title>Registrar llamada</h4>
+<h4 mat-dialog-title>{{ pastCall ? 'Registrar llamada ya realizada' : 'Registrar llamada' }}</h4>
 <mat-dialog-content>
     <div class="dialog-with-context">
         <div class="dialog-lookup">
@@ -92,9 +92,15 @@
         </aside>
 
         <div class="dialog-form">
-            <app-form-date [(value)]="callDate" label="Fecha de la llamada"/>
-            <app-form-field [(value)]="callTime" [pattern]="timePattern.source" [required]="true" errorMessage="Introduzca una hora entre 00:00 y 23:59"
-                            label="Hora (HH:mm)"/>
+            @if (pastCall) {
+                <app-form-date [(value)]="callDate" label="Fecha de la llamada"/>
+                <app-form-field [(value)]="startTime" label="Hora de inicio (HH:mm)" [required]="true"
+                                [pattern]="timePattern.source" errorMessage="Introduzca una hora entre 00:00 y 23:59"/>
+                <app-form-field [(value)]="endTime" label="Hora de fin (HH:mm)" [required]="true"
+                                [pattern]="timePattern.source" errorMessage="Introduzca una hora entre 00:00 y 23:59"/>
+            } @else {
+                <p>Inicio de la llamada: {{ openedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+            }
             <app-form-select [(selected)]="direction" [labels]="directions" [values]="directionKeys" label="Dirección"/>
             <app-form-select [(selected)]="reason" [labels]="reasons" [required]="true" [values]="reasonKeys"
                              label="Motivo"/>
