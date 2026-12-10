@@ -1,6 +1,6 @@
 {
   "name": "goa-front",
-  "version": "1.21.0-SNAPSHOT",
+  "version": "1.22.0-SNAPSHOT",
   "scripts": {
     "build-prod": "ng build --configuration production",
     "start": "ng serve --host 0.0.0.0 --port 4200"
