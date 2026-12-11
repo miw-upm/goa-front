@@ -28,6 +28,10 @@ export class CustomerDocumentService {
         return new HttpRequestBuilder(this.client).getBlob(ENDPOINTS.customerDocuments.pdf(id));
     }
 
+    update(id: string, title: string, summary: string): Observable<void> {
+        return this.http.request().success('Documento actualizado').patch(ENDPOINTS.customerDocuments.byId(id), {title, summary});
+    }
+
     delete(id: string): Observable<void> {
         return this.http.request().success('Documento eliminado').delete(ENDPOINTS.customerDocuments.byId(id));
     }
