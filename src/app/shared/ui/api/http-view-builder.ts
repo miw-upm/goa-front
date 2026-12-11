@@ -12,6 +12,7 @@ import {WarningDialogComponent} from "@shared/ui/dialogs/warning-dialog.componen
 export class HttpViewBuilder {
     static readonly CONNECTION_REFUSE = 0;
     static readonly UNAUTHORIZED = 401;
+    private static readonly PAYLOAD_TOO_LARGE = 413;
     private static readonly CLIENT_BUSINESS_EXCEPTION = 'ClientBusinessException';
     private static readonly SNACK_SUCCESS_DURATION = 3000;
     private static readonly SNACK_ERROR_DURATION = 7000;
@@ -183,6 +184,15 @@ export class HttpViewBuilder {
     }
 
     private handleError(response: HttpErrorResponse): Observable<never> {
+        if (response.status === HttpViewBuilder.PAYLOAD_TOO_LARGE) {
+            const error: BackendError = {
+                error: 'PayloadTooLarge',
+                message: 'El archivo es demasiado grande para subirlo. Selecciona una copia más pequeña.',
+                cause: ''
+            };
+            if (!this.silentErrorsMode) this.showError(error.message);
+            return throwError(() => error);
+        }
         if (response.status === HttpViewBuilder.UNAUTHORIZED) {
             if (!this.silentErrorsMode) this.showError('Unauthorized');
             void this.router.navigate(['']);
