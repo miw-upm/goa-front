@@ -1,0 +1,34 @@
+import {HttpClient} from '@angular/common/http';
+import {Injectable} from '@angular/core';
+import {Observable} from 'rxjs';
+import {ENDPOINTS} from '@core/api/endpoints';
+import {HttpRequestBuilder} from '@core/http/http-request-builder';
+import {HttpService} from '@shared/ui/api/http.service';
+import {CustomerDocument} from './customer-document.model';
+
+@Injectable({providedIn: 'root'})
+export class CustomerDocumentService {
+    constructor(private readonly http: HttpService, private readonly client: HttpClient) {}
+
+    find(customerId?: string, title?: string, summary?: string): Observable<CustomerDocument[]> {
+        return this.http.request().paramsFrom({customerId, title: title?.trim() || undefined, summary: summary?.trim() || undefined})
+            .get(ENDPOINTS.customerDocuments.root);
+    }
+
+    create(customerId: string, title: string, summary: string, file: File): Observable<CustomerDocument> {
+        const form = new FormData();
+        form.set('customerId', customerId);
+        form.set('title', title.trim());
+        form.set('summary', summary.trim());
+        form.set('file', file);
+        return this.http.request().success('Documento guardado').post(ENDPOINTS.customerDocuments.root, form);
+    }
+
+    readPdf(id: string): Observable<Blob> {
+        return new HttpRequestBuilder(this.client).getBlob(ENDPOINTS.customerDocuments.pdf(id));
+    }
+
+    delete(id: string): Observable<void> {
+        return this.http.request().success('Documento eliminado').delete(ENDPOINTS.customerDocuments.byId(id));
+    }
+}

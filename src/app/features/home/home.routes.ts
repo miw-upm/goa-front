@@ -41,6 +41,7 @@ import {CustomerFileDownloadComponent} from "./customer-file-download/pages/cust
 import {CustomerFileDownloadService} from "./customer-file-download/customer-file-download.service";
 import {ChatbotComponent} from "./chatbot/pages/chatbot.component";
 import {PhoneCallsComponent} from './phone-calls/pages/phone-calls.component';
+import {CustomerDocumentsComponent} from './customer-documents/pages/customer-documents.component';
 import {TasksComponent} from './tasks/pages/tasks.component';
 
 
@@ -64,6 +65,12 @@ export const routes: Routes = [
             {
                 path: 'phone-calls',
                 component: PhoneCallsComponent,
+                canActivate: [RoleGuard],
+                data: {roles: [Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]},
+            },
+            {
+                path: 'customer-documents',
+                component: CustomerDocumentsComponent,
                 canActivate: [RoleGuard],
                 data: {roles: [Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]},
             },

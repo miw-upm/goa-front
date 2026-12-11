@@ -16,6 +16,7 @@ export class FormCustomerComponent {
     @Input() fullName = '';
     @Input() mobile = '';
     @Input() secure = false;
+    @Input() confirmRemoval = true;
 
     @Output() remove = new EventEmitter<void>();
 
@@ -33,6 +34,10 @@ export class FormCustomerComponent {
     }
 
     removeCustomer(): void {
+        if (!this.confirmRemoval) {
+            this.remove.emit();
+            return;
+        }
         const dialogRef = this.secure
             ? this.dialog.open(TypeToConfirmDialogComponent, {
                 data: {

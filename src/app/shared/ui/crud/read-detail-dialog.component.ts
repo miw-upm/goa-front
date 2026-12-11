@@ -15,6 +15,7 @@ import {DataCellComponent} from './data-cell.component';
 @Component({
     standalone: true,
     templateUrl: 'read-detail-dialog.component.html',
+    styles: [`app-data-cell2 { white-space: pre-line; }`],
     imports: [
         MatDialogContent, MatDialogActions, MatDialogTitle, MatDialogClose, MatButtonModule,
         UppercaseWordsPipe, DataCellComponent
