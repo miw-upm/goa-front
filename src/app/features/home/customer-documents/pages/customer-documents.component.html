@@ -12,6 +12,6 @@
     <app-filter-input [(value)]="summary" (enter)="search()" title="Resumen"/>
 </div>
 <app-crud title="Documentos de cliente" [data]="documents" [item]="detail" [columns]="columns"
-          [searchAction]="canSearch" [updateAction]="false" [deleteAction]="auth.isAdmin()" [secureDelete]="true"
+          [searchAction]="canSearch" (update)="update($event)" [deleteAction]="auth.isAdmin()" [secureDelete]="true"
           [printAction]="true" (print)="print($event)"
           (searchAll)="search()" (create)="create()" (read)="read($event)" (delete)="delete($event)"/>

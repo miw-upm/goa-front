@@ -12,6 +12,7 @@ import {TitleComponent} from '@shared/ui/title/title.component';
 import {CustomerDocument} from '../customer-document.model';
 import {CustomerDocumentService} from '../customer-document.service';
 import {CustomerDocumentCreationDialogComponent} from '../dialogs/customer-document-creation-dialog.component';
+import {CustomerDocumentUpdatingDialogComponent} from '../dialogs/customer-document-updating-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
@@ -36,7 +37,7 @@ export class CustomerDocumentsComponent {
         {key: 'title', label: 'Título'},
         {key: 'customer', label: 'Cliente', fields: ['customer.firstName', 'customer.familyName']},
         {key: 'createdAt', label: 'Fecha de registro', format: 'date', dateFormat: 'dd/MM/yyyy HH:mm'},
-        {key: 'summary', label: 'Resumen'}
+        {key: 'displaySummary', label: 'Resumen'}
     ];
 
     constructor(private readonly service: CustomerDocumentService, readonly auth: AuthService,
@@ -59,7 +60,7 @@ export class CustomerDocumentsComponent {
         this.documents = this.service.find(this.customer?.id, this.title, this.summary).pipe(
             map(documents => documents.map(document => ({
                 ...document,
-                summary: document.summary.replace(/\*\*(.+?)\*\*/gs, '$1')
+                displaySummary: document.summary.replace(/\*\*(.+?)\*\*/gs, '$1')
             })))
         );
     }
@@ -75,8 +76,16 @@ export class CustomerDocumentsComponent {
         });
     }
 
-    read(document: CustomerDocument): void {
-        this.detail = of(document);
+    read({displaySummary, ...document}: CustomerDocument & {displaySummary: string}): void {
+        this.detail = of({...document, summary: displaySummary});
+    }
+
+    update(document: CustomerDocument): void {
+        this.dialog.open(CustomerDocumentUpdatingDialogComponent, {
+            data: document, disableClose: true, width: '650px'
+        }).afterClosed().subscribe(saved => {
+            if (saved) this.search();
+        });
     }
 
     print(document: CustomerDocument): void {
