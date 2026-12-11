@@ -1,16 +1,17 @@
 <h2 mat-dialog-title>Nuevo documento</h2>
 <mat-dialog-content>
     <div class="zone-card zone-card--column">
-        <app-search-by-customer (userChange)="customer = $event" title="Buscar cliente"/>
+        <app-search-by-customer (userChange)="customer = $event; letter = undefined" title="Buscar cliente"/>
         @if (customer) {
             <app-form-customer [fullName]="customer.firstName + ' ' + (customer.familyName || '')"
-                               [mobile]="customer.mobile" (remove)="customer = undefined"/>
+                               [mobile]="customer.mobile" [confirmRemoval]="false" (remove)="customer = undefined; letter = undefined"/>
         }
     </div>
+    <app-engagement-letter-selector title="Hoja de encargo (opcional)" [budgetOnly]="false" [letter]="letter" (letterChange)="letter = $event; customer = customer || $event?.owner"/>
     <div class="zone-card zone-card--column">
         <app-form-field label="Título" [(value)]="title" [required]="true"/>
         <app-form-textarea label="Resumen" [(value)]="summary" [required]="true" [rows]="7"/>
-        <label>PDF original <input #upload type="file" accept=".pdf,application/pdf" (change)="file = upload.files?.item(0)"/></label>
+        <app-form-file label="PDF original" accept=".pdf,application/pdf" [required]="true" [(value)]="file"/>
     </div>
 </mat-dialog-content>
 <mat-dialog-actions align="end">

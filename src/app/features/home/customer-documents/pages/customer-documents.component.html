@@ -1,13 +1,19 @@
 <app-title (create)="create()" [createAction]="true" subtitle="CRM" title="Documentos de cliente"/>
 <div class="filters-card">
-    <div class="customer-filter">
         @if (customer) {
             <app-form-customer [fullName]="customer.firstName + ' ' + (customer.familyName || '')"
                                [mobile]="customer.mobile" [confirmRemoval]="false" (remove)="select()"/>
         } @else {
             <app-search-by-customer (userChange)="select($event)" title="Buscar cliente"/>
         }
-    </div>
+        @if (letter) {
+            <button type="button" mat-button (click)="letter = undefined" aria-label="Quitar hoja de encargo">
+                {{ letter.reference || letter.legalProcedures?.[0]?.title || letter.id }} ×
+            </button>
+        } @else {
+            <app-search-by-engagement-letter [budgetOnly]="false" title="Hoja de encargo"
+                                             (engagementLetterChange)="letter = $event"/>
+        }
     <app-filter-input [(value)]="title" (enter)="search()" title="Título"/>
     <app-filter-input [(value)]="summary" (enter)="search()" title="Resumen"/>
 </div>

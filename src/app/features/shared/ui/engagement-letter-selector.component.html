@@ -1,0 +1,33 @@
+<div class="zone-card zone-card--column">
+    <div class="zone-row">
+        <span class="zone-title">{{ title }}</span>
+        <app-search-by-engagement-letter (engagementLetterChange)="letterChange.emit($event)"
+                                         [budgetOnly]="budgetOnly" title="Buscar por cliente"/>
+    </div>
+
+    @let owner = letter?.owner || customer;
+    @if (letter || owner) {
+        <div class="item-card">
+            <span class="avatar avatar--secondary">{{ letter ? 'HE' : owner.firstName.charAt(0) }}</span>
+            <div class="person-info">
+                @if (owner) {
+                    <span class="person-name">
+                        {{ owner.firstName }} {{ owner.familyName }}
+                        @if (owner.mobile) {
+                            - {{ owner.mobile }}
+                        }
+                    </span>
+                }
+                @if (letter?.legalProcedures?.[0]?.title; as procedure) {
+                    <span class="person-detail">{{ procedure }}</span>
+                } @else if (letter && !owner) {
+                    <span class="person-detail">{{ letter.reference || letter.id }}</span>
+                }
+            </div>
+            <button (click)="letterChange.emit(undefined)" [attr.aria-label]="letter ? 'Quitar hoja de encargo' : 'Quitar cliente'"
+                    mat-icon-button type="button">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+    }
+</div>

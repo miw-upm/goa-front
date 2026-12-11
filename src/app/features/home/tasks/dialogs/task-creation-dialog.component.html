@@ -1,32 +1,8 @@
 <h4 mat-dialog-title>{{ original ? 'Editar tarea' : 'Crear tarea' }}</h4>
 <mat-dialog-content>
-    <div class="zone-card zone-card--column">
-        <div class="zone-row">
-            <span class="zone-title">Hoja de encargo (opcional)</span>
-            <app-search-by-engagement-letter [(engagementLetter)]="letter" [budgetOnly]="false"
-                                             title="Buscar por cliente"/>
-        </div>
-        @if (letter?.owner || retainedCustomer; as owner) {
-            <div class="item-card">
-                <span class="avatar avatar--secondary">{{ letter ? 'HE' : owner.firstName.charAt(0) }}</span>
-                <div class="person-info">
-                    <span class="person-name">
-                        {{ owner.firstName }} {{ owner.familyName }}
-                        @if (owner.mobile) {
-                            - {{ owner.mobile }}
-                        }
-                    </span>
-                    @if (letter?.legalProcedures?.[0]?.title; as title) {
-                        <span class="person-detail">{{ title }}</span>
-                    }
-                </div>
-                <button (click)="clearAssociation()" [attr.aria-label]="letter ? 'Quitar hoja de encargo' : 'Quitar cliente'" mat-icon-button
-                        type="button">
-                    <mat-icon>close</mat-icon>
-                </button>
-            </div>
-        }
-    </div>
+    <app-engagement-letter-selector title="Hoja de encargo (opcional)" [budgetOnly]="false"
+                                  [letter]="letter" [customer]="retainedCustomer"
+                                  (letterChange)="$event ? letter = $event : clearAssociation()"/>
 
     <div class="dialog-form">
         <mat-form-field class="full-width">

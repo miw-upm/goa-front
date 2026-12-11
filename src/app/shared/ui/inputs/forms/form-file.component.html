@@ -1,0 +1,20 @@
+<div class="zone-row">
+    <span class="zone-title">{{ label }}{{ required ? ' *' : '' }}</span>
+    @if (!value) {
+        <input #picker type="file" hidden [accept]="accept" [required]="required"
+               (change)="valueChange.emit(picker.files?.[0])"/>
+        <button type="button" mat-stroked-button (click)="picker.click()" [attr.aria-label]="'Seleccionar archivo: ' + label">
+            <mat-icon>attach_file</mat-icon>
+            Seleccionar archivo
+        </button>
+    }
+</div>
+@if (value) {
+    <div class="item-card">
+        <mat-icon>{{ value.type === 'application/pdf' || value.name.toLowerCase().endsWith('.pdf') ? 'picture_as_pdf' : 'attach_file' }}</mat-icon>
+        <span class="person-info"><span class="person-name">{{ value.name }}</span></span>
+        <button type="button" mat-icon-button (click)="valueChange.emit(undefined)" [attr.aria-label]="'Quitar ' + value.name">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+}

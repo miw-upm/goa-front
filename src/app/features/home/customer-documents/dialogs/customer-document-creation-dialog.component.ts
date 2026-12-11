@@ -3,19 +3,23 @@ import {MatButtonModule} from '@angular/material/button';
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {finalize} from 'rxjs';
 import {User} from '@features/shared/models/user.model';
+import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
+import {EngagementLetterSelectorComponent} from '@features/shared/ui/engagement-letter-selector.component';
 import {SearchByCustomerComponent} from '@features/shared/ui/search-by-customer.component';
 import {FormCustomerComponent} from '@shared/ui/inputs/forms/form-customer.component';
 import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
+import {FormFileComponent} from '@shared/ui/inputs/forms/form-file.component';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
 import {CustomerDocumentService} from '../customer-document.service';
 
 @Component({
     standalone: true,
-    imports: [MatDialogModule, MatButtonModule, SearchByCustomerComponent, FormCustomerComponent,
-        FormFieldComponent, FormTextareaComponent],
+    imports: [MatDialogModule, MatButtonModule, SearchByCustomerComponent, EngagementLetterSelectorComponent, FormCustomerComponent,
+        FormFieldComponent, FormTextareaComponent, FormFileComponent],
     templateUrl: './customer-document-creation-dialog.component.html'
 })
 export class CustomerDocumentCreationDialogComponent {
+    letter?: EngagementLetter;
     title = '';
     summary = '';
     file?: File;
@@ -32,7 +36,7 @@ export class CustomerDocumentCreationDialogComponent {
     save(): void {
         if (!this.canSave) return;
         this.saving = true;
-        this.service.create(this.customer.id, this.title, this.summary, this.file)
+        this.service.create(this.customer.id, this.title, this.summary, this.file, this.letter?.id)
             .pipe(finalize(() => this.saving = false))
             .subscribe({next: saved => this.dialog.close(saved), error: () => {}});
     }
