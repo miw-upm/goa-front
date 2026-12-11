@@ -1,10 +1,18 @@
 <h2 mat-dialog-title>Nuevo documento</h2>
 <mat-dialog-content>
     <div class="zone-card zone-card--column">
-        <app-search-by-customer (userChange)="customer = $event" title="Buscar cliente"/>
+        <app-search-by-customer (userChange)="customer = $event; letter = undefined" title="Buscar cliente"/>
         @if (customer) {
             <app-form-customer [fullName]="customer.firstName + ' ' + (customer.familyName || '')"
-                               [mobile]="customer.mobile" (remove)="customer = undefined"/>
+                               [mobile]="customer.mobile" (remove)="customer = undefined; letter = undefined"/>
+        }
+        @if (letter) {
+            <button type="button" mat-button (click)="letter = undefined" aria-label="Quitar hoja de encargo">
+                {{ letter.reference || letter.legalProcedures?.[0]?.title || letter.id }} ×
+            </button>
+        } @else {
+            <app-search-by-engagement-letter [budgetOnly]="false" title="Hoja de encargo (opcional)"
+                                             (engagementLetterChange)="letter = $event; customer = customer || $event.owner"/>
         }
     </div>
     <div class="zone-card zone-card--column">

@@ -3,6 +3,8 @@ import {MatButtonModule} from '@angular/material/button';
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {finalize} from 'rxjs';
 import {User} from '@features/shared/models/user.model';
+import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
+import {SearchByEngagementLetterComponent} from '@features/shared/ui/search-by-engagement-letter.component';
 import {SearchByCustomerComponent} from '@features/shared/ui/search-by-customer.component';
 import {FormCustomerComponent} from '@shared/ui/inputs/forms/form-customer.component';
 import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
@@ -11,11 +13,12 @@ import {CustomerDocumentService} from '../customer-document.service';
 
 @Component({
     standalone: true,
-    imports: [MatDialogModule, MatButtonModule, SearchByCustomerComponent, FormCustomerComponent,
+    imports: [MatDialogModule, MatButtonModule, SearchByCustomerComponent, SearchByEngagementLetterComponent, FormCustomerComponent,
         FormFieldComponent, FormTextareaComponent],
     templateUrl: './customer-document-creation-dialog.component.html'
 })
 export class CustomerDocumentCreationDialogComponent {
+    letter?: EngagementLetter;
     title = '';
     summary = '';
     file?: File;
@@ -32,7 +35,7 @@ export class CustomerDocumentCreationDialogComponent {
     save(): void {
         if (!this.canSave) return;
         this.saving = true;
-        this.service.create(this.customer.id, this.title, this.summary, this.file)
+        this.service.create(this.customer.id, this.title, this.summary, this.file, this.letter?.id)
             .pipe(finalize(() => this.saving = false))
             .subscribe({next: saved => this.dialog.close(saved), error: () => {}});
     }

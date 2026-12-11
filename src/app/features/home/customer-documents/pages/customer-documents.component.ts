@@ -1,8 +1,11 @@
 import {Component} from '@angular/core';
+import {MatButton} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
 import {map, Observable, of} from 'rxjs';
 import {AuthService} from '@core/auth/auth.service';
 import {User} from '@features/shared/models/user.model';
+import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
+import {SearchByEngagementLetterComponent} from '@features/shared/ui/search-by-engagement-letter.component';
 import {SearchByCustomerComponent} from '@features/shared/ui/search-by-customer.component';
 import {CrudComponent} from '@shared/ui/crud/crud.component';
 import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
@@ -17,7 +20,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
     standalone: true,
-    imports: [TitleComponent, SearchByCustomerComponent, FormCustomerComponent, FilterInputComponent, CrudComponent],
+    imports: [MatButton, TitleComponent, SearchByCustomerComponent, SearchByEngagementLetterComponent, FormCustomerComponent, FilterInputComponent, CrudComponent],
     templateUrl: './customer-documents.component.html',
     styles: [`
         :host ::ng-deep .mat-column-displaySummary {
@@ -33,6 +36,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 })
 export class CustomerDocumentsComponent {
     customer?: User;
+    letter?: EngagementLetter;
     title = '';
     summary = '';
     documents: Observable<CustomerDocument[]> = of([]);
@@ -52,7 +56,7 @@ export class CustomerDocumentsComponent {
     }
 
     get canSearch(): boolean {
-        return !!(this.customer?.id || this.title?.trim() || this.summary?.trim());
+        return !!(this.customer?.id || this.letter?.id || this.title?.trim() || this.summary?.trim());
     }
 
     search(): void {
@@ -60,7 +64,7 @@ export class CustomerDocumentsComponent {
             this.documents = of([]);
             return;
         }
-        this.documents = this.service.find(this.customer?.id, this.title, this.summary).pipe(
+        this.documents = this.service.find(this.customer?.id, this.title, this.summary, this.letter?.id).pipe(
             map(documents => documents.map(document => ({
                 ...document,
                 displaySummary: document.summary.replace(/\*\*(.+?)\*\*/gs, '$1')
@@ -73,6 +77,7 @@ export class CustomerDocumentsComponent {
             data: this.customer, disableClose: true, width: '650px'
         }).afterClosed().subscribe((saved?: CustomerDocument) => {
             if (saved) {
+                if (this.letter?.id !== saved.engagementId) this.letter = undefined;
                 this.select(saved.customer);
                 this.search();
             }

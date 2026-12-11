@@ -8,6 +8,16 @@
             <app-search-by-customer (userChange)="select($event)" title="Buscar cliente"/>
         }
     </div>
+    <div class="customer-filter">
+        @if (letter) {
+            <button type="button" mat-button (click)="letter = undefined" aria-label="Quitar hoja de encargo">
+                {{ letter.reference || letter.legalProcedures?.[0]?.title || letter.id }} ×
+            </button>
+        } @else {
+            <app-search-by-engagement-letter [budgetOnly]="false" title="Hoja de encargo"
+                                             (engagementLetterChange)="letter = $event"/>
+        }
+    </div>
     <app-filter-input [(value)]="title" (enter)="search()" title="Título"/>
     <app-filter-input [(value)]="summary" (enter)="search()" title="Resumen"/>
 </div>

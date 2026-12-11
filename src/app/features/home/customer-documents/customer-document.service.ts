@@ -10,13 +10,14 @@ import {CustomerDocument} from './customer-document.model';
 export class CustomerDocumentService {
     constructor(private readonly http: HttpService, private readonly client: HttpClient) {}
 
-    find(customerId?: string, title?: string, summary?: string): Observable<CustomerDocument[]> {
-        return this.http.request().paramsFrom({customerId, title: title?.trim() || undefined, summary: summary?.trim() || undefined})
+    find(customerId?: string, title?: string, summary?: string, engagementId?: string): Observable<CustomerDocument[]> {
+        return this.http.request().paramsFrom({customerId, engagementId, title: title?.trim() || undefined, summary: summary?.trim() || undefined})
             .get(ENDPOINTS.customerDocuments.root);
     }
 
-    create(customerId: string, title: string, summary: string, file: File): Observable<CustomerDocument> {
+    create(customerId: string, title: string, summary: string, file: File, engagementId?: string): Observable<CustomerDocument> {
         const form = new FormData();
+        if (engagementId) form.set('engagementId', engagementId);
         form.set('customerId', customerId);
         form.set('title', title.trim());
         form.set('summary', summary.trim());
