@@ -20,6 +20,10 @@ import {MatSnackBar} from '@angular/material/snack-bar';
     imports: [TitleComponent, SearchByCustomerComponent, FormCustomerComponent, FilterInputComponent, CrudComponent],
     templateUrl: './customer-documents.component.html',
     styles: [`
+        :host ::ng-deep .mat-column-displaySummary {
+            flex-grow: 2;
+        }
+
         .customer-filter {
             flex: 1 1 180px;
             min-width: 0;
@@ -34,9 +38,8 @@ export class CustomerDocumentsComponent {
     documents: Observable<CustomerDocument[]> = of([]);
     detail: Observable<CustomerDocument>;
     readonly columns: CrudColumnConfig[] = [
-        {key: 'title', label: 'Título'},
         {key: 'customer', label: 'Cliente', fields: ['customer.firstName', 'customer.familyName']},
-        {key: 'createdAt', label: 'Fecha de registro', format: 'date', dateFormat: 'dd/MM/yyyy HH:mm'},
+        {key: 'title', label: 'Título'},
         {key: 'displaySummary', label: 'Resumen'}
     ];
 
