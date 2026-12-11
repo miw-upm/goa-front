@@ -2,6 +2,7 @@ import {environment} from "@env";
 
 const USERS_ROOT = `${environment.REST_USER}/users`;
 const PHONE_CALL_ROOT = `${environment.REST_CRM}/phone-calls`;
+const CUSTOMER_DOCUMENT_ROOT = `${environment.REST_CRM}/customer-documents`;
 const ACCESS_LINK_ROOT = `${environment.REST_USER}/access-links`;
 const CONSENTS_ROOT = `${environment.REST_USER}/consents`;
 const ENGAGEMENT_LETTER_ROOT = `${environment.REST_ENGAGEMENT}/engagement-letters`;
@@ -21,6 +22,11 @@ const COMPANY_PROFILE_ROOT = `${environment.REST_SUPPORT}/company-profile`;
 const enc = encodeURIComponent;
 
 export const ENDPOINTS = {
+    customerDocuments: {
+        root: CUSTOMER_DOCUMENT_ROOT,
+        byId: (id: string) => `${CUSTOMER_DOCUMENT_ROOT}/${enc(id)}`,
+        pdf: (id: string) => `${CUSTOMER_DOCUMENT_ROOT}/${enc(id)}/pdf`,
+    },
     tasks: {
         root: `${environment.REST_CRM}/tasks`,
         team: `${environment.REST_CRM}/tasks/team`,

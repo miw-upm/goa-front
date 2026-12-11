@@ -1,0 +1,112 @@
+import {Component} from '@angular/core';
+import {MatDialog} from '@angular/material/dialog';
+import {map, Observable, of} from 'rxjs';
+import {AuthService} from '@core/auth/auth.service';
+import {User} from '@features/shared/models/user.model';
+import {SearchByCustomerComponent} from '@features/shared/ui/search-by-customer.component';
+import {CrudComponent} from '@shared/ui/crud/crud.component';
+import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
+import {FilterInputComponent} from '@shared/ui/inputs/filters/filter-input.component';
+import {FormCustomerComponent} from '@shared/ui/inputs/forms/form-customer.component';
+import {TitleComponent} from '@shared/ui/title/title.component';
+import {CustomerDocument} from '../customer-document.model';
+import {CustomerDocumentService} from '../customer-document.service';
+import {CustomerDocumentCreationDialogComponent} from '../dialogs/customer-document-creation-dialog.component';
+import {MatSnackBar} from '@angular/material/snack-bar';
+
+@Component({
+    standalone: true,
+    imports: [TitleComponent, SearchByCustomerComponent, FormCustomerComponent, FilterInputComponent, CrudComponent],
+    templateUrl: './customer-documents.component.html',
+    styles: [`
+        .customer-filter {
+            flex: 1 1 180px;
+            min-width: 0;
+            min-height: 78px;
+        }
+    `]
+})
+export class CustomerDocumentsComponent {
+    customer?: User;
+    title = '';
+    summary = '';
+    documents: Observable<CustomerDocument[]> = of([]);
+    detail: Observable<CustomerDocument>;
+    readonly columns: CrudColumnConfig[] = [
+        {key: 'title', label: 'Título'},
+        {key: 'customer', label: 'Cliente', fields: ['customer.firstName', 'customer.familyName']},
+        {key: 'createdAt', label: 'Fecha de registro', format: 'date', dateFormat: 'dd/MM/yyyy HH:mm'},
+        {key: 'summary', label: 'Resumen'}
+    ];
+
+    constructor(private readonly service: CustomerDocumentService, readonly auth: AuthService,
+                private readonly dialog: MatDialog, private readonly snackBar: MatSnackBar) {}
+
+    select(customer?: User): void {
+        this.customer = customer;
+        this.documents = of([]);
+    }
+
+    get canSearch(): boolean {
+        return !!(this.customer?.id || this.title?.trim() || this.summary?.trim());
+    }
+
+    search(): void {
+        if (!this.canSearch) {
+            this.documents = of([]);
+            return;
+        }
+        this.documents = this.service.find(this.customer?.id, this.title, this.summary).pipe(
+            map(documents => documents.map(document => ({
+                ...document,
+                summary: document.summary.replace(/\*\*(.+?)\*\*/gs, '$1')
+            })))
+        );
+    }
+
+    create(): void {
+        this.dialog.open(CustomerDocumentCreationDialogComponent, {
+            data: this.customer, disableClose: true, width: '650px'
+        }).afterClosed().subscribe((saved?: CustomerDocument) => {
+            if (saved) {
+                this.select(saved.customer);
+                this.search();
+            }
+        });
+    }
+
+    read(document: CustomerDocument): void {
+        this.detail = of(document);
+    }
+
+    print(document: CustomerDocument): void {
+        const tab = window.open('about:blank', '_blank');
+        if (!tab) {
+            this.snackBar.open('Permite abrir pestañas para ver el PDF.', 'Cerrar');
+            return;
+        }
+        tab.opener = null;
+        this.service.readPdf(document.id).subscribe({
+            next: blob => {
+                if (!blob?.size || blob.type.split(';')[0] !== 'application/pdf') {
+                    tab.close();
+                    this.snackBar.open('El PDF no está disponible.', 'Cerrar');
+                    return;
+                }
+                const url = URL.createObjectURL(blob);
+                tab.location.replace(url);
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+            },
+            error: () => {
+                tab.close();
+                this.snackBar.open('No se pudo abrir el PDF.', 'Cerrar');
+            }
+        });
+    }
+
+    delete(document: CustomerDocument): void {
+        if (this.auth.isAdmin()) {
+            this.service.delete(document.id).subscribe({next: () => this.search(), error: () => {}});
+        }
+    }
+}
