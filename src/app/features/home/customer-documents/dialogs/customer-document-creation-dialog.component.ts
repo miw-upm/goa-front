@@ -4,17 +4,18 @@ import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/
 import {finalize} from 'rxjs';
 import {User} from '@features/shared/models/user.model';
 import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
-import {SearchByEngagementLetterComponent} from '@features/shared/ui/search-by-engagement-letter.component';
+import {EngagementLetterSelectorComponent} from '@features/shared/ui/engagement-letter-selector.component';
 import {SearchByCustomerComponent} from '@features/shared/ui/search-by-customer.component';
 import {FormCustomerComponent} from '@shared/ui/inputs/forms/form-customer.component';
 import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
+import {FormFileComponent} from '@shared/ui/inputs/forms/form-file.component';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
 import {CustomerDocumentService} from '../customer-document.service';
 
 @Component({
     standalone: true,
-    imports: [MatDialogModule, MatButtonModule, SearchByCustomerComponent, SearchByEngagementLetterComponent, FormCustomerComponent,
-        FormFieldComponent, FormTextareaComponent],
+    imports: [MatDialogModule, MatButtonModule, SearchByCustomerComponent, EngagementLetterSelectorComponent, FormCustomerComponent,
+        FormFieldComponent, FormTextareaComponent, FormFileComponent],
     templateUrl: './customer-document-creation-dialog.component.html'
 })
 export class CustomerDocumentCreationDialogComponent {

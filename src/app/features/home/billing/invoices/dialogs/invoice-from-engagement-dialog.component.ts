@@ -1,6 +1,6 @@
 import {Component} from '@angular/core';
 import {FormsModule, NgModel} from '@angular/forms';
-import {MatButton, MatIconButton} from '@angular/material/button';
+import {MatButton} from '@angular/material/button';
 import {
     MatDialog,
     MatDialogActions,
@@ -24,7 +24,7 @@ import {
 } from '../../../engagement-letter/legal-procedure-templates/models/legal-procedure-template.model';
 import {InvoiceService} from '../invoice.service';
 import {User} from "@features/shared/models/user.model";
-import {SearchByEngagementLetterComponent} from "@features/shared/ui/search-by-engagement-letter.component";
+import {EngagementLetterSelectorComponent} from "@features/shared/ui/engagement-letter-selector.component";
 import {
     SearchByLegalProcedureTemplateComponent
 } from "@features/shared/ui/search-by-legal-procedure-template.component";
@@ -45,14 +45,13 @@ interface CustomerBillingPercentage {
         MatDialogActions,
         MatDialogClose,
         MatButton,
-        MatIconButton,
         MatIcon,
         MatFormField,
         MatLabel,
         MatSuffix,
         MatInput,
         MatSlideToggle,
-        SearchByEngagementLetterComponent,
+        EngagementLetterSelectorComponent,
         SearchByLegalProcedureTemplateComponent,
         FormListComponent,
         FormTextareaComponent,

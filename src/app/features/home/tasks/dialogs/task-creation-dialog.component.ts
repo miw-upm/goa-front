@@ -2,12 +2,11 @@ import {Component, inject} from '@angular/core';
 import {AsyncPipe, formatDate} from '@angular/common';
 import {Observable} from 'rxjs';
 import {FormsModule} from '@angular/forms';
-import {MatIcon} from '@angular/material/icon';
-import {MatButton, MatIconButton} from '@angular/material/button';
+import {MatButton} from '@angular/material/button';
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatSelectModule} from '@angular/material/select';
-import {SearchByEngagementLetterComponent} from '@features/shared/ui/search-by-engagement-letter.component';
+import {EngagementLetterSelectorComponent} from '@features/shared/ui/engagement-letter-selector.component';
 import {MatInputModule} from '@angular/material/input';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
 import {AppDateFieldComponent} from '@shared/ui/inputs/forms/data.component';
@@ -18,8 +17,8 @@ import {TaskService} from '../task.service';
 
 @Component({
     standalone: true,
-    imports: [AsyncPipe, FormsModule, MatButton, MatIconButton, MatIcon, MatDialogModule, MatFormFieldModule, MatSelectModule,
-        SearchByEngagementLetterComponent, MatInputModule, FormTextareaComponent, AppDateFieldComponent],
+    imports: [AsyncPipe, FormsModule, MatButton, MatDialogModule, MatFormFieldModule, MatSelectModule,
+        EngagementLetterSelectorComponent, MatInputModule, FormTextareaComponent, AppDateFieldComponent],
     templateUrl: './task-creation-dialog.component.html'
 })
 export class TaskCreationDialogComponent {

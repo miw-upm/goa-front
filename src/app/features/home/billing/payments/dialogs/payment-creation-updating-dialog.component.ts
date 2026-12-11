@@ -1,6 +1,6 @@
 import {Component, Inject, Optional} from '@angular/core';
 import {FormsModule, NgModel} from '@angular/forms';
-import {MatButton, MatIconButton} from '@angular/material/button';
+import {MatButton} from '@angular/material/button';
 import {
     MAT_DIALOG_DATA,
     MatDialogActions,
@@ -20,7 +20,7 @@ import {AppDateFieldComponent} from "@shared/ui/inputs/forms/data.component";
 import {FormFieldComponent} from "@shared/ui/inputs/forms/form-field.component";
 import {FormCustomerComponent} from "@shared/ui/inputs/forms/form-customer.component";
 import {SearchByCustomerComponent} from "@features/shared/ui/search-by-customer.component";
-import {SearchByEngagementLetterComponent} from "@features/shared/ui/search-by-engagement-letter.component";
+import {EngagementLetterSelectorComponent} from "@features/shared/ui/engagement-letter-selector.component";
 import {User} from "@features/shared/models/user.model";
 import {MatFormField, MatLabel} from "@angular/material/input";
 import {MatOption, MatSelect} from "@angular/material/select";
@@ -35,13 +35,12 @@ import {MatSlideToggle} from "@angular/material/slide-toggle";
         MatDialogActions,
         MatDialogClose,
         MatButton,
-        MatIconButton,
         MatIcon,
         AppDateFieldComponent,
         FormFieldComponent,
         FormCustomerComponent,
         SearchByCustomerComponent,
-        SearchByEngagementLetterComponent,
+        EngagementLetterSelectorComponent,
         MatFormField,
         MatLabel,
         MatSelect,
@@ -135,16 +134,8 @@ export class PaymentCreationUpdatingDialogComponent {
         this.selectedUser = user;
     }
 
-    setEngagementLetter(engagementLetter: EngagementLetter): void {
-        this.selectedEngagementLetter = engagementLetter;
-    }
-
     removeUser(): void {
         this.selectedUser = undefined;
-    }
-
-    removeEngagementLetter(): void {
-        this.selectedEngagementLetter = undefined;
     }
 
     private hasUser(): boolean {

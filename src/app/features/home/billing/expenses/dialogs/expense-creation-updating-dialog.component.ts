@@ -18,7 +18,7 @@ import {ExpenseService} from '../expense.service';
 import {Expense} from '../models/expense.model';
 import {SupplierInfo} from '../models/supplier-info.model';
 import {SearchBySupplierComponent} from '../ui/search-by-supplier.component';
-import {SearchByEngagementLetterComponent} from "@features/shared/ui/search-by-engagement-letter.component";
+import {EngagementLetterSelectorComponent} from "@features/shared/ui/engagement-letter-selector.component";
 import {AppDateFieldComponent} from "@shared/ui/inputs/forms/data.component";
 import {FormFieldComponent} from "@shared/ui/inputs/forms/form-field.component";
 import {FormSelectComponent} from "@shared/ui/inputs/forms/form-select.component";
@@ -35,7 +35,7 @@ import {SupplierCreationDialogComponent} from './supplier-creation-dialog.compon
         MatButton,
         MatIconButton,
         MatIcon,
-        SearchByEngagementLetterComponent,
+        EngagementLetterSelectorComponent,
         SearchBySupplierComponent,
         AppDateFieldComponent,
         FormFieldComponent,
@@ -94,14 +94,6 @@ export class ExpenseCreationUpdatingDialogComponent {
 
     isCreate(): boolean {
         return !this.expense.id;
-    }
-
-    setEngagementLetter(engagementLetter: EngagementLetter): void {
-        this.selectedEngagementLetter = engagementLetter;
-    }
-
-    removeEngagementLetter(): void {
-        this.selectedEngagementLetter = undefined;
     }
 
     setSupplier(supplier: SupplierInfo): void {
