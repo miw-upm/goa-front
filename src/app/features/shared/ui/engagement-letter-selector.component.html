@@ -1,9 +1,13 @@
-<div class="zone-card zone-card--column">
-    <div class="zone-row">
-        <span class="zone-title">{{ title }}</span>
-        <app-search-by-engagement-letter (engagementLetterChange)="letterChange.emit($event)"
-                                         [budgetOnly]="budgetOnly" title="Buscar por cliente"/>
-    </div>
+<div [class.zone-card]="!filter" [class.zone-card--column]="!filter">
+    @if (!filter || !letter) {
+        <div [class.zone-row]="!filter">
+            @if (!filter) {
+                <span class="zone-title">{{ title }}</span>
+            }
+            <app-search-by-engagement-letter (engagementLetterChange)="letterChange.emit($event)"
+                                             [budgetOnly]="budgetOnly" [title]="filter ? 'Buscar hoja de encargo' : 'Buscar por cliente'"/>
+        </div>
+    }
 
     @let owner = letter?.owner || customer;
     @if (letter || owner) {

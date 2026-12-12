@@ -11,6 +11,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {MatCard, MatCardContent} from '@angular/material/card';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
 
+import {CustomerSelectorComponent} from '@features/shared/ui/customer-selector.component';
 import {SearchByCustomerComponent} from '@features/shared/ui/search-by-customer.component';
 
 
@@ -52,6 +53,7 @@ import {CancelYesDialogComponent} from "@shared/ui/dialogs/cancel-yes-dialog.com
         MatCardContent,
         MatSlideToggle,
         TitleComponent,
+        CustomerSelectorComponent,
         SearchByCustomerComponent,
         SearchByLegalProcedureTemplateComponent,
         AppDateFieldComponent,
@@ -124,10 +126,6 @@ export class EngagementLetterFormComponent implements OnInit {
         this.router.navigate(['/home/engagement-letters'], {
             queryParamsHandling: 'preserve'
         });
-    }
-
-    removeOwner(): void {
-        this.engagementLetter.owner = undefined;
     }
 
     removeAttachment(index: number): void {

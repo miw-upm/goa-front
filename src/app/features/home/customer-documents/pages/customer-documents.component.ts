@@ -1,16 +1,14 @@
 import {Component} from '@angular/core';
-import {MatButton} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
 import {map, Observable, of} from 'rxjs';
 import {AuthService} from '@core/auth/auth.service';
 import {User} from '@features/shared/models/user.model';
 import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
-import {SearchByEngagementLetterComponent} from '@features/shared/ui/search-by-engagement-letter.component';
-import {SearchByCustomerComponent} from '@features/shared/ui/search-by-customer.component';
+import {EngagementLetterSelectorComponent} from '@features/shared/ui/engagement-letter-selector.component';
+import {CustomerSelectorComponent} from '@features/shared/ui/customer-selector.component';
 import {CrudComponent} from '@shared/ui/crud/crud.component';
 import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
 import {FilterInputComponent} from '@shared/ui/inputs/filters/filter-input.component';
-import {FormCustomerComponent} from '@shared/ui/inputs/forms/form-customer.component';
 import {TitleComponent} from '@shared/ui/title/title.component';
 import {CustomerDocument} from '../customer-document.model';
 import {CustomerDocumentService} from '../customer-document.service';
@@ -20,7 +18,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
     standalone: true,
-    imports: [MatButton, TitleComponent, SearchByCustomerComponent, SearchByEngagementLetterComponent, FormCustomerComponent, FilterInputComponent, CrudComponent],
+    imports: [TitleComponent, CustomerSelectorComponent, EngagementLetterSelectorComponent, FilterInputComponent, CrudComponent],
     templateUrl: './customer-documents.component.html',
     styles: [`
         :host ::ng-deep .mat-column-displaySummary {
@@ -43,7 +41,12 @@ export class CustomerDocumentsComponent {
     detail: Observable<CustomerDocument>;
     readonly columns: CrudColumnConfig[] = [
         {key: 'customer', label: 'Cliente', fields: ['customer.firstName', 'customer.familyName']},
-        {key: 'engagement', label: 'Hoja de encargo', fieldsRef: ['engagement.id'], fields: ['engagement.procedureTitles.0']},
+        {
+            key: 'engagement', label: 'Hoja de encargo',
+            fieldsRef: ['engagement.id'],
+            fieldsTitle: ['engagement.owner.firstName', 'engagement.owner.familyName'],
+            fields: ['displayProcedures']
+        },
         {key: 'title', label: 'Título'},
         {key: 'displaySummary', label: 'Resumen'}
     ];
@@ -68,6 +71,7 @@ export class CustomerDocumentsComponent {
         this.documents = this.service.find(this.customer?.id, this.title, this.summary, this.letter?.id).pipe(
             map(documents => documents.map(document => ({
                 ...document,
+                displayProcedures: document.engagement?.procedureTitles?.join(' · '),
                 displaySummary: document.summary.replace(/\*\*(.+?)\*\*/gs, '$1')
             })))
         );
@@ -85,7 +89,7 @@ export class CustomerDocumentsComponent {
         });
     }
 
-    read({displaySummary, ...document}: CustomerDocument & {displaySummary: string}): void {
+    read({displaySummary, displayProcedures, ...document}: CustomerDocument & {displaySummary: string; displayProcedures?: string}): void {
         this.detail = of({...document, summary: displaySummary});
     }
 

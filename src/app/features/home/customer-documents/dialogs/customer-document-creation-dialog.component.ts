@@ -5,8 +5,7 @@ import {finalize} from 'rxjs';
 import {User} from '@features/shared/models/user.model';
 import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
 import {EngagementLetterSelectorComponent} from '@features/shared/ui/engagement-letter-selector.component';
-import {SearchByCustomerComponent} from '@features/shared/ui/search-by-customer.component';
-import {FormCustomerComponent} from '@shared/ui/inputs/forms/form-customer.component';
+import {CustomerSelectorComponent} from '@features/shared/ui/customer-selector.component';
 import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
 import {FormFileComponent} from '@shared/ui/inputs/forms/form-file.component';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
@@ -14,7 +13,7 @@ import {CustomerDocumentService} from '../customer-document.service';
 
 @Component({
     standalone: true,
-    imports: [MatDialogModule, MatButtonModule, SearchByCustomerComponent, EngagementLetterSelectorComponent, FormCustomerComponent,
+    imports: [MatDialogModule, MatButtonModule, CustomerSelectorComponent, EngagementLetterSelectorComponent,
         FormFieldComponent, FormTextareaComponent, FormFileComponent],
     templateUrl: './customer-document-creation-dialog.component.html'
 })

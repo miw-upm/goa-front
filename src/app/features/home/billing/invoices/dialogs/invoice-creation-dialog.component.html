@@ -1,24 +1,7 @@
 <h4 mat-dialog-title>Creacion manual de Factura</h4>
 
 <mat-dialog-content>
-    <div class="zone-card zone-card--column">
-        <span class="zone-title">Cliente de facturacion</span>
-
-        <div class="zone-row">
-            <app-search-by-customer
-                    (userChange)="setUser($event)"
-                    title="Buscar cliente">
-            </app-search-by-customer>
-        </div>
-
-        @if (selectedUser) {
-            <app-form-customer
-                    (remove)="removeUser()"
-                    [fullName]="(selectedUser.firstName ?? '') + ' ' + (selectedUser.familyName ?? '')"
-                    [mobile]="selectedUser.mobile">
-            </app-form-customer>
-        }
-    </div>
+    <app-customer-selector title="Cliente de facturacion" [(customer)]="selectedUser"/>
 
     <div class="zone-card zone-card--column">
         <span class="zone-title">Datos de factura</span>

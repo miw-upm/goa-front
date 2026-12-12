@@ -13,8 +13,7 @@ import {MatIcon} from '@angular/material/icon';
 import {InvoiceService} from '../invoice.service';
 import {InvoiceCreation} from '../models/invoice-creation.model';
 import {Invoice} from '../models/invoice.model';
-import {SearchByCustomerComponent} from "@features/shared/ui/search-by-customer.component";
-import {FormCustomerComponent} from "@shared/ui/inputs/forms/form-customer.component";
+import {CustomerSelectorComponent} from "@features/shared/ui/customer-selector.component";
 import {AppDateFieldComponent} from "@shared/ui/inputs/forms/data.component";
 import {FormFieldComponent} from "@shared/ui/inputs/forms/form-field.component";
 import {FormTextareaComponent} from "@shared/ui/inputs/forms/form-textarea.component";
@@ -30,8 +29,7 @@ import {User} from "@features/shared/models/user.model";
         MatDialogClose,
         MatButton,
         MatIcon,
-        SearchByCustomerComponent,
-        FormCustomerComponent,
+        CustomerSelectorComponent,
         AppDateFieldComponent,
         FormFieldComponent,
         FormTextareaComponent,
@@ -65,14 +63,6 @@ export class InvoiceCreationDialogComponent {
 
     set operationDate(value: Date | string | null | undefined) {
         this.operationDateValue = value instanceof Date ? value : this.parseDate(value);
-    }
-
-    setUser(user: User): void {
-        this.selectedUser = user;
-    }
-
-    removeUser(): void {
-        this.selectedUser = undefined;
     }
 
     addDiscount(): void {

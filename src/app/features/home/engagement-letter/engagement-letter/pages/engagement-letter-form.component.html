@@ -33,22 +33,7 @@
                     </mat-form-field>
                 </div>
             </div>
-            <div class="zone-card zone-card--column">
-                <div class="zone-row">
-                    <span class="zone-title">Cliente Principal</span>
-                    <app-search-by-customer [(user)]="engagementLetter.owner"
-                                            title="Buscar cliente"></app-search-by-customer>
-                </div>
-                @if (engagementLetter.owner) {
-                    @if (engagementLetter.owner) {
-                        <app-form-customer
-                                (remove)="removeOwner()"
-                                [fullName]="engagementLetter.owner.firstName + ' ' + engagementLetter.owner.familyName"
-                                [mobile]="engagementLetter.owner.mobile">
-                        </app-form-customer>
-                    }
-                }
-            </div>
+            <app-customer-selector title="Cliente Principal" [(customer)]="engagementLetter.owner"/>
 
             <div class="zone-card zone-card--column">
                 <div class="zone-row">
