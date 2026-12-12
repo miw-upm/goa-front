@@ -15,7 +15,7 @@ import {AuthService} from "@core/auth/auth.service";
 import {Role} from '@core/auth/models/role.model';
 import {HttpRequestBuilder} from '@core/http/http-request-builder';
 import {FooterComponent} from '@core/layout/footer/footer.component';
-import {UserService} from "../users/users/user.service";
+import {SharedUserService} from '@features/shared/services/shared-user.service';
 import {UserCreationUpdatingDialogComponent} from "../users/users/dialogs/user-creation-updating-dialog.component";
 import {ChatbotComponent} from "../chatbot/pages/chatbot.component";
 import {PhoneCallCreationDialogComponent} from '../phone-calls/dialogs/phone-call-creation-dialog.component';
@@ -59,7 +59,7 @@ export class HomeComponent {
         .pipe(map(company => company.tradeName), catchError(() => of(null)));
     title = 'GOA';
 
-    constructor(private readonly dialog: MatDialog, private readonly userService: UserService,
+    constructor(private readonly dialog: MatDialog, private readonly userService: SharedUserService,
                 private readonly authService: AuthService, private readonly taxAgencyService: TaxAgencyService) {
     }
 
@@ -68,7 +68,7 @@ export class HomeComponent {
     }
 
     update() {
-        this.userService.readByMobile(this.authService.mobile)
+        this.userService.read(this.authService.mobile)
             .subscribe(fullUser => this.dialog.open(UserCreationUpdatingDialogComponent, {data: fullUser}));
 
     }

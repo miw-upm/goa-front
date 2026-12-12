@@ -1,0 +1,15 @@
+<div [class.zone-card]="!filter" [class.zone-card--column]="!filter">
+    @if (!filter || !customer) {
+        <div [class.zone-row]="!filter">
+            @if (!filter && title) {
+                <span class="zone-title">{{ title }}</span>
+            }
+            <app-search-by-customer (userChange)="customerChange.emit($event)" title="Buscar cliente"/>
+        </div>
+    }
+    @if (customer) {
+        <app-form-customer [fullName]="(customer.firstName ?? '') + ' ' + (customer.familyName ?? '')"
+                           [mobile]="customer.mobile" [confirmRemoval]="!filter && confirmRemoval"
+                           (remove)="customerChange.emit(undefined)"/>
+    }
+</div>

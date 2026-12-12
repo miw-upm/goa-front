@@ -3,22 +3,7 @@
 <mat-dialog-content>
     <app-engagement-letter-selector [(letter)]="selectedEngagementLetter"/>
 
-    <div class="zone-card zone-card--column">
-        <div class="zone-row">
-            <span class="zone-title">Cliente</span>
-            <app-search-by-customer
-                    (userChange)="setUser($event)"
-                    title="Buscar cliente"></app-search-by-customer>
-        </div>
-
-        @if (selectedUser) {
-            <app-form-customer
-                    (remove)="removeUser()"
-                    [fullName]="(selectedUser.firstName ?? '') + ' ' + (selectedUser.familyName ?? '')"
-                    [mobile]="selectedUser.mobile">
-            </app-form-customer>
-        }
-    </div>
+    <app-customer-selector [(customer)]="selectedUser"/>
 
     <div class="zone-card zone-card--column">
         <span class="zone-title">Datos del pago</span>

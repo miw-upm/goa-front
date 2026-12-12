@@ -14,6 +14,7 @@ import {MatButtonToggle, MatButtonToggleGroup} from "@angular/material/button-to
 
 import {UserCreationUpdatingDialogComponent} from '../dialogs/user-creation-updating-dialog.component';
 import {UserFindCriteria} from '../user-find-criteria.model';
+import {SharedUserService} from '@features/shared/services/shared-user.service';
 import {UserService} from '../user.service';
 import {USERS_COLUMNS} from './users-columns.config';
 
@@ -31,7 +32,8 @@ export class UsersComponent {
 
     columns = USERS_COLUMNS;
 
-    constructor(private readonly dialog: MatDialog, private readonly userService: UserService, auth: AuthService) {
+    constructor(private readonly dialog: MatDialog, private readonly userService: UserService,
+                private readonly sharedUserService: SharedUserService, auth: AuthService) {
         this.visible = auth.isAdmin();
         this.resetSearch();
     }
@@ -60,12 +62,11 @@ export class UsersComponent {
     }
 
     read(user: User): void {
-        this.user = this.userService.read(user.id!);
+        this.user = this.sharedUserService.read(user.id!);
     }
 
     update(user: User): void {
-        this.userService
-            .read(user.id!)
+        this.sharedUserService.read(user.id!)
             .subscribe(fullUser => this.dialog.open(UserCreationUpdatingDialogComponent, {data: fullUser})
                 .afterClosed()
                 .subscribe((mobile: string | undefined) => {

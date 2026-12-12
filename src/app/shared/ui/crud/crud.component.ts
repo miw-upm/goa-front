@@ -6,10 +6,8 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {MatSortModule} from '@angular/material/sort';
 import {MatDialog} from '@angular/material/dialog';
-import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatMenuModule} from '@angular/material/menu';
 
-import {UppercaseWordsPipe} from '@shared/pipes/uppercase-words.pipe';
 import {CancelYesDialogComponent} from '@shared/ui/dialogs/cancel-yes-dialog.component';
 import {TypeToConfirmDialogComponent} from '@shared/ui/dialogs/type-to-confirm-dialog.component';
 import {ReadDetailDialogComponent} from "./read-detail-dialog.component";
@@ -21,19 +19,17 @@ import {DataCellComponent} from './data-cell.component';
     selector: 'app-crud',
     templateUrl: 'crud.component.html',
     imports: [
-        MatFormFieldModule,
         MatTableModule,
         MatSortModule,
         MatIconModule,
         MatButtonModule,
         MatMenuModule,
-        UppercaseWordsPipe,
         DataCellComponent
     ],
 })
 export class CrudComponent {
     @Input() title = 'Gestión';
-    @Input() columns: CrudColumnConfig[] = [];
+    @Input({required: true}) columns: CrudColumnConfig[];
     @Input() secureDelete = false;
     @Input() typeToDelete: string = null;
 
@@ -49,20 +45,6 @@ export class CrudComponent {
     @Input() jsonAction = false;
 
     @Input() cancelAction = false;
-    @Input() assistantAction = false;
-    @Input() eventsAction = false;
-    @Input() timelineAction = false;
-    @Input() alertsAction = false;
-    @Input() notificationsAction = false;
-    @Input() commentsAction = false;
-
-    @Input() deleteInline = false;
-    @Input() commentsInline = false;
-
-    // Legacy inputs (modo retrocompatible sin columns)
-    @Input() hiddenFields: string[] = [];
-    @Input() changeFields: string[] = [];
-    @Input() columnOrder: string[] = [];
 
     @Output() create = new EventEmitter<any>();
     @Output() read = new EventEmitter<any>();
@@ -76,17 +58,8 @@ export class CrudComponent {
     @Output() json = new EventEmitter<any>();
 
     @Output() cancel = new EventEmitter<any>();
-    @Output() assistant = new EventEmitter<any>();
-    @Output() events = new EventEmitter<any>();
-    @Output() timeline = new EventEmitter<any>();
-    @Output() alerts = new EventEmitter<any>();
-    @Output() notifications = new EventEmitter<any>();
-    @Output() comments = new EventEmitter<any>();
 
     dataSource = new MatTableDataSource<any>([]);
-
-    /** Columnas auto-descubiertas (modo legacy) */
-    autoColumns: string[] = [];
 
     private dataSub?: Subscription;
     private itemSub?: Subscription;
@@ -94,46 +67,14 @@ export class CrudComponent {
     constructor(private readonly dialog: MatDialog) {
     }
 
-    get useConfig(): boolean {
-        return this.columns.length > 0;
-    }
-
-    /** Claves de columna para mat-table (+ 'actions') */
     get displayedColumns(): string[] {
-        if (this.useConfig) {
-            return [...this.columns.map(c => c.key), 'actions'];
-        }
-        return [...this.visibleAutoColumns, 'actions'];
-    }
-
-    /** Columnas de datos sin 'actions' */
-    get dataColumns(): string[] | CrudColumnConfig[] {
-        if (this.useConfig) {
-            return this.columns;
-        }
-        return this.visibleAutoColumns;
-    }
-
-    /** Modo legacy: columnas visibles tras filtrar hiddenFields y aplicar columnOrder */
-    get visibleAutoColumns(): string[] {
-        const hidden = this.hiddenFields;
-        if (this.columnOrder.length > 0) {
-            const ordered = this.columnOrder.filter(col => !hidden.includes(col) && this.autoColumns.includes(col));
-            const rest = this.autoColumns.filter(col => !hidden.includes(col) && !this.columnOrder.includes(col));
-            return [...ordered, ...rest];
-        }
-        return this.autoColumns.filter(col => !hidden.includes(col));
+        return [...this.columns.map(column => column.key), 'actions'];
     }
 
     @Input()
     set data(data$: Observable<any[]>) {
         this.dataSub?.unsubscribe();
         this.dataSub = data$.subscribe(data => {
-            if (!this.useConfig) {
-                const uniqueKeys = new Set<string>();
-                data.forEach(row => Object.keys(row).forEach(key => uniqueKeys.add(key)));
-                this.autoColumns = Array.from(uniqueKeys);
-            }
             this.dataSource = new MatTableDataSource<any>(data);
         });
     }
@@ -150,31 +91,6 @@ export class CrudComponent {
                 }
             });
         });
-    }
-
-    getColumnConfig(key: string): CrudColumnConfig | undefined {
-        return this.columns.find(c => c.key === key);
-    }
-
-    getColumnLabel(key: string): string {
-        const config = this.getColumnConfig(key);
-        return config ? config.label : key;
-    }
-
-    getChangeFields(column: string): string[] {
-        const rule = this.changeFields.find(item => item.startsWith(column + ':'));
-        if (!rule) return [];
-        const [, fieldsPart] = rule.split(':');
-        if (!fieldsPart) return [];
-        return fieldsPart.split(',').map(x => x.trim()).filter(Boolean);
-    }
-
-    hasMoreActions(): boolean {
-        const deleteInMenu = this.deleteAction && !this.deleteInline;
-        const commentsInMenu = this.commentsAction && !this.commentsInline;
-        return deleteInMenu || commentsInMenu || this.assistantAction || this.eventsAction ||
-            this.timelineAction || this.alertsAction || this.notificationsAction ||
-            this.runAction || this.cancelAction;
     }
 
     onCreate(): void {
@@ -236,30 +152,6 @@ export class CrudComponent {
 
     onJson(): void {
         this.json.emit();
-    }
-
-    onAssistant(item: any): void {
-        this.assistant.emit(item);
-    }
-
-    onEvents(item: any): void {
-        this.events.emit(item);
-    }
-
-    onAlerts(item: any): void {
-        this.alerts.emit(item);
-    }
-
-    onNotifications(item: any): void {
-        this.notifications.emit(item);
-    }
-
-    onComments(item: any): void {
-        this.comments.emit(item);
-    }
-
-    onTimeline(item: any): void {
-        this.timeline.emit(item);
     }
 
     onCancel(item: any): void {

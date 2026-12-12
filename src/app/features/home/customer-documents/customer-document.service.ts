@@ -1,14 +1,12 @@
-import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {ENDPOINTS} from '@core/api/endpoints';
-import {HttpRequestBuilder} from '@core/http/http-request-builder';
 import {HttpService} from '@shared/ui/api/http.service';
 import {CustomerDocument} from './customer-document.model';
 
 @Injectable({providedIn: 'root'})
 export class CustomerDocumentService {
-    constructor(private readonly http: HttpService, private readonly client: HttpClient) {}
+    constructor(private readonly http: HttpService) {}
 
     find(customerId?: string, title?: string, summary?: string, engagementId?: string): Observable<CustomerDocument[]> {
         return this.http.request().paramsFrom({customerId, engagementId, title: title?.trim() || undefined, summary: summary?.trim() || undefined})
@@ -25,8 +23,8 @@ export class CustomerDocumentService {
         return this.http.request().success('Documento guardado').post(ENDPOINTS.customerDocuments.root, form);
     }
 
-    readPdf(id: string): Observable<Blob> {
-        return new HttpRequestBuilder(this.client).getBlob(ENDPOINTS.customerDocuments.pdf(id));
+    print(id: string): Observable<void> {
+        return this.http.request().openPdf(ENDPOINTS.customerDocuments.pdf(id));
     }
 
     update(id: string, title: string, summary: string, engagementId?: string | null): Observable<void> {

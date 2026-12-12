@@ -18,8 +18,7 @@ import {PaymentMethod} from '../models/payment-method.model';
 import {PaymentService} from '../payment.service';
 import {AppDateFieldComponent} from "@shared/ui/inputs/forms/data.component";
 import {FormFieldComponent} from "@shared/ui/inputs/forms/form-field.component";
-import {FormCustomerComponent} from "@shared/ui/inputs/forms/form-customer.component";
-import {SearchByCustomerComponent} from "@features/shared/ui/search-by-customer.component";
+import {CustomerSelectorComponent} from "@features/shared/ui/customer-selector.component";
 import {EngagementLetterSelectorComponent} from "@features/shared/ui/engagement-letter-selector.component";
 import {User} from "@features/shared/models/user.model";
 import {MatFormField, MatLabel} from "@angular/material/input";
@@ -38,8 +37,7 @@ import {MatSlideToggle} from "@angular/material/slide-toggle";
         MatIcon,
         AppDateFieldComponent,
         FormFieldComponent,
-        FormCustomerComponent,
-        SearchByCustomerComponent,
+        CustomerSelectorComponent,
         EngagementLetterSelectorComponent,
         MatFormField,
         MatLabel,
@@ -128,14 +126,6 @@ export class PaymentCreationUpdatingDialogComponent {
 
     formInvalid(...controls: NgModel[]): boolean {
         return controls.some(ctrl => ctrl.invalid && (ctrl.dirty || ctrl.touched));
-    }
-
-    setUser(user: User): void {
-        this.selectedUser = user;
-    }
-
-    removeUser(): void {
-        this.selectedUser = undefined;
     }
 
     private hasUser(): boolean {

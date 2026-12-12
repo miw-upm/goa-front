@@ -1,0 +1,39 @@
+<h4 mat-dialog-title>{{ title }}</h4>
+
+<mat-dialog-content>
+    @if (isCreate()) {
+        <app-customer-selector
+            title=""
+            [customer]="document.customer"
+            [confirmRemoval]="false"
+            (customerChange)="document.customer = $event; selectedEngagementLetter = undefined"/>
+    }
+
+    <app-engagement-letter-selector
+        title="Hoja de encargo (opcional)"
+        [budgetOnly]="false"
+        [letter]="selectedEngagementLetter"
+        (letterChange)="selectedEngagementLetter = $event; document.customer = document.customer || $event?.owner"/>
+
+    <div class="zone-card zone-card--column">
+        <app-form-field [(value)]="document.title" [required]="true" label="Título"/>
+        <app-form-textarea [(value)]="document.summary" [required]="true" [rows]="7" label="Resumen"/>
+        @if (isCreate()) {
+            <app-form-file [(value)]="file" [required]="true" accept=".pdf,application/pdf" label="PDF original"/>
+        }
+    </div>
+</mat-dialog-content>
+
+<mat-dialog-actions>
+    <button mat-dialog-close mat-raised-button [disabled]="saving">Cancelar</button>
+    @if (isCreate()) {
+        <button (click)="create()" [disabled]="!canSubmit()" color="primary" mat-raised-button>
+            <mat-icon matButtonIcon>add</mat-icon>
+            Crear
+        </button>
+    } @else {
+        <button (click)="update()" [disabled]="!canSubmit()" color="primary" mat-raised-button>
+            Guardar
+        </button>
+    }
+</mat-dialog-actions>

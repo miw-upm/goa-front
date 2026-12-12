@@ -20,20 +20,10 @@ export class UserService {
             .post(ENDPOINTS.users.root, user);
     }
 
-    read(id: string): Observable<User> {
-        return this.httpService.request()
-            .get(ENDPOINTS.users.byId(id));
-    }
-
-    readByMobile(mobile: string): Observable<User> {
-        return this.httpService.request()
-            .get(ENDPOINTS.users.byMobile(mobile));
-    }
-
     update(id: string, user: User): Observable<User> {
         return this.httpService.request()
             .success()
-            .put(ENDPOINTS.users.byId(id), user);
+            .put(ENDPOINTS.users.byIdOrMobile(id), user);
     }
 
     search(criteria: UserFindCriteria): Observable<User[]> {

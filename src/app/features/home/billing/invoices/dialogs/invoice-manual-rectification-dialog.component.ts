@@ -10,10 +10,9 @@ import {
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 
-import {SearchByCustomerComponent} from '@features/shared/ui/search-by-customer.component';
+import {CustomerSelectorComponent} from '@features/shared/ui/customer-selector.component';
 import {User} from '@features/shared/models/user.model';
 import {AppDateFieldComponent} from '@shared/ui/inputs/forms/data.component';
-import {FormCustomerComponent} from '@shared/ui/inputs/forms/form-customer.component';
 import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
 import {InvoiceService} from '../invoice.service';
@@ -30,9 +29,8 @@ import {OriginalInvoice} from '../models/invoice.model';
         MatDialogClose,
         MatButton,
         MatIcon,
-        SearchByCustomerComponent,
+        CustomerSelectorComponent,
         AppDateFieldComponent,
-        FormCustomerComponent,
         FormFieldComponent,
         FormTextareaComponent,
     ],
@@ -74,14 +72,6 @@ export class InvoiceManualRectificationDialogComponent {
 
     set operationDate(value: Date | string | null | undefined) {
         this.operationDateValue = value instanceof Date ? value : this.parseDate(value);
-    }
-
-    setUser(user: User): void {
-        this.selectedUser = user;
-    }
-
-    removeUser(): void {
-        this.selectedUser = undefined;
     }
 
     create(): void {

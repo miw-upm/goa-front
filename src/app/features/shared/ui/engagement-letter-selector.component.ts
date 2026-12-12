@@ -13,6 +13,7 @@ import {EngagementLetter} from '../../home/engagement-letter/engagement-letter/m
 })
 export class EngagementLetterSelectorComponent {
     @Input() title = 'Hoja de Encargo';
+    @Input() filter = false;
     @Input() budgetOnly?: boolean;
     @Input() customer?: User;
     @Input() letter?: EngagementLetter;

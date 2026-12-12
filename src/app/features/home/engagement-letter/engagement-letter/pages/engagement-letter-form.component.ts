@@ -11,11 +11,13 @@ import {MatDialog} from '@angular/material/dialog';
 import {MatCard, MatCardContent} from '@angular/material/card';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
 
+import {CustomerSelectorComponent} from '@features/shared/ui/customer-selector.component';
 import {SearchByCustomerComponent} from '@features/shared/ui/search-by-customer.component';
 
 
 import {LegalProcedureTemplate} from '../../legal-procedure-templates/models/legal-procedure-template.model';
 
+import {SharedEngagementLetterService} from '@features/shared/services/shared-engagement-letter.service';
 import {EngagementLetterService} from '../engagement-letter.service';
 import {EngagementLetter} from '../models/engagement-letter.model';
 import {LegalProcedure} from '../models/legal-procedure.model';
@@ -52,6 +54,7 @@ import {CancelYesDialogComponent} from "@shared/ui/dialogs/cancel-yes-dialog.com
         MatCardContent,
         MatSlideToggle,
         TitleComponent,
+        CustomerSelectorComponent,
         SearchByCustomerComponent,
         SearchByLegalProcedureTemplateComponent,
         AppDateFieldComponent,
@@ -69,6 +72,7 @@ export class EngagementLetterFormComponent implements OnInit {
         private readonly router: Router,
         private readonly datePipe: DatePipe,
         private readonly engagementLetterService: EngagementLetterService,
+        private readonly sharedEngagementLetterService: SharedEngagementLetterService,
         private readonly dialog: MatDialog
     ) {
         this.engagementLetter = this.createEmptyEngagementLetter();
@@ -87,7 +91,7 @@ export class EngagementLetterFormComponent implements OnInit {
         if (id) {
             this.isEditMode = true;
             this.title = 'Actualizar Hoja de Encargo';
-            this.engagementLetterService.read(id).subscribe(data => {
+            this.sharedEngagementLetterService.read(id).subscribe(data => {
                 this.engagementLetter = {
                     ...data,
                     discounts: [...(data.discounts ?? [])],
@@ -124,10 +128,6 @@ export class EngagementLetterFormComponent implements OnInit {
         this.router.navigate(['/home/engagement-letters'], {
             queryParamsHandling: 'preserve'
         });
-    }
-
-    removeOwner(): void {
-        this.engagementLetter.owner = undefined;
     }
 
     removeAttachment(index: number): void {
