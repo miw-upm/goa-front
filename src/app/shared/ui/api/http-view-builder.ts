@@ -1,7 +1,7 @@
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Router} from '@angular/router';
-import {Observable, tap, throwError} from 'rxjs';
+import {defer, EMPTY, Observable, tap, throwError} from 'rxjs';
 import {catchError, map} from 'rxjs/operators';
 import {MatDialog} from "@angular/material/dialog";
 
@@ -99,16 +99,31 @@ export class HttpViewBuilder {
     }
 
     openPdf(endpoint: string): Observable<void> {
-        return this.builder.getBlob(endpoint)
-            .pipe(
-                tap(() => this.notifySuccess()),
-                map((blob: Blob) => {
-                    const safeBlob = blob ?? new Blob([], {type: 'application/pdf'});
-                    window.open(window.URL.createObjectURL(safeBlob));
-                    return void 0;
+        return defer(() => {
+            const tab = window.open('about:blank', '_blank');
+            if (!tab) {
+                this.showError('Permite abrir pestañas para ver el PDF.');
+                return EMPTY;
+            }
+            tab.opener = null;
+            return this.builder.getBlob(endpoint).pipe(
+                map(blob => {
+                    if (!blob?.size || blob.type.split(';')[0] !== 'application/pdf') {
+                        tab.close();
+                        this.showError('El PDF no está disponible.');
+                        return;
+                    }
+                    const url = URL.createObjectURL(blob);
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                    tab.location.replace(url);
+                    this.notifySuccess();
                 }),
-                catchError(err => this.handleError(err))
+                catchError(error => {
+                    tab.close();
+                    return this.handleError(error);
+                })
             );
+        });
     }
 
     openJson(endpoint: string): Observable<void> {

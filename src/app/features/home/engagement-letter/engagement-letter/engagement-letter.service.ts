@@ -25,11 +25,6 @@ export class EngagementLetterService {
             .post(ENDPOINTS.engagementLetters.root, engagement);
     }
 
-    read(id: string): Observable<EngagementLetter> {
-        return this.httpService.request()
-            .get(ENDPOINTS.engagementLetters.byId(id));
-    }
-
     update(id: string, engagement: EngagementLetter): Observable<void> {
         return this.httpService.request()
             .success()

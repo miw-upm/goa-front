@@ -12,9 +12,9 @@ export class SharedUserService {
     constructor(private readonly httpService: HttpService) {
     }
 
-    read(mobile: string): Observable<User> {
+    read(idOrMobile: string): Observable<User> {
         return this.httpService.request()
-            .get(ENDPOINTS.users.byMobile(mobile));
+            .get(ENDPOINTS.users.byIdOrMobile(idOrMobile));
     }
 
     searchCustomers(customer: string): Observable<User[]> {

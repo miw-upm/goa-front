@@ -12,9 +12,7 @@ import {FilterInputComponent} from '@shared/ui/inputs/filters/filter-input.compo
 import {TitleComponent} from '@shared/ui/title/title.component';
 import {CustomerDocument} from '../customer-document.model';
 import {CustomerDocumentService} from '../customer-document.service';
-import {CustomerDocumentCreationDialogComponent} from '../dialogs/customer-document-creation-dialog.component';
-import {CustomerDocumentUpdatingDialogComponent} from '../dialogs/customer-document-updating-dialog.component';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import {CustomerDocumentCreationUpdatingDialogComponent} from '../dialogs/customer-document-creation-updating-dialog.component';
 
 @Component({
     standalone: true,
@@ -52,7 +50,7 @@ export class CustomerDocumentsComponent {
     ];
 
     constructor(private readonly service: CustomerDocumentService, readonly auth: AuthService,
-                private readonly dialog: MatDialog, private readonly snackBar: MatSnackBar) {}
+                private readonly dialog: MatDialog) {}
 
     select(customer?: User): void {
         this.customer = customer;
@@ -77,15 +75,16 @@ export class CustomerDocumentsComponent {
         );
     }
 
-    create(): void {
-        this.dialog.open(CustomerDocumentCreationDialogComponent, {
-            data: this.customer, disableClose: true, width: '650px'
+    openForm(document?: CustomerDocument): void {
+        this.dialog.open(CustomerDocumentCreationUpdatingDialogComponent, {
+            data: {customer: this.customer, document}, disableClose: true, width: '650px'
         }).afterClosed().subscribe((saved?: CustomerDocument) => {
-            if (saved) {
+            if (!saved) return;
+            if (!document) {
                 if (this.letter?.id !== saved.engagement?.id) this.letter = undefined;
                 this.select(saved.customer);
-                this.search();
             }
+            this.search();
         });
     }
 
@@ -93,37 +92,8 @@ export class CustomerDocumentsComponent {
         this.detail = of({...document, summary: displaySummary});
     }
 
-    update(document: CustomerDocument): void {
-        this.dialog.open(CustomerDocumentUpdatingDialogComponent, {
-            data: document, disableClose: true, width: '650px'
-        }).afterClosed().subscribe(saved => {
-            if (saved) this.search();
-        });
-    }
-
     print(document: CustomerDocument): void {
-        const tab = window.open('about:blank', '_blank');
-        if (!tab) {
-            this.snackBar.open('Permite abrir pestañas para ver el PDF.', 'Cerrar');
-            return;
-        }
-        tab.opener = null;
-        this.service.readPdf(document.id).subscribe({
-            next: blob => {
-                if (!blob?.size || blob.type.split(';')[0] !== 'application/pdf') {
-                    tab.close();
-                    this.snackBar.open('El PDF no está disponible.', 'Cerrar');
-                    return;
-                }
-                const url = URL.createObjectURL(blob);
-                tab.location.replace(url);
-                setTimeout(() => URL.revokeObjectURL(url), 60000);
-            },
-            error: () => {
-                tab.close();
-                this.snackBar.open('No se pudo abrir el PDF.', 'Cerrar');
-            }
-        });
+        this.service.print(document.id).subscribe();
     }
 
     delete(document: CustomerDocument): void {

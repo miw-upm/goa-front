@@ -1,12 +1,16 @@
-<h2 mat-dialog-title>Nuevo documento</h2>
+<h2 mat-dialog-title>{{ data.document ? 'Editar documento' : 'Nuevo documento' }}</h2>
 <mat-dialog-content>
-    <app-customer-selector title="" [customer]="customer" [confirmRemoval]="false"
-                           (customerChange)="customer = $event; letter = undefined"/>
+    @if (!data.document) {
+        <app-customer-selector title="" [customer]="customer" [confirmRemoval]="false"
+                               (customerChange)="customer = $event; letter = undefined"/>
+    }
     <app-engagement-letter-selector title="Hoja de encargo (opcional)" [budgetOnly]="false" [letter]="letter" (letterChange)="letter = $event; customer = customer || $event?.owner"/>
     <div class="zone-card zone-card--column">
         <app-form-field label="Título" [(value)]="title" [required]="true"/>
         <app-form-textarea label="Resumen" [(value)]="summary" [required]="true" [rows]="7"/>
-        <app-form-file label="PDF original" accept=".pdf,application/pdf" [required]="true" [(value)]="file"/>
+        @if (!data.document) {
+            <app-form-file label="PDF original" accept=".pdf,application/pdf" [required]="true" [(value)]="file"/>
+        }
     </div>
 </mat-dialog-content>
 <mat-dialog-actions align="end">

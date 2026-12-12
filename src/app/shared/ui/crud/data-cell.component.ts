@@ -8,6 +8,7 @@ import {UppercaseWordsPipe} from '@shared/pipes/uppercase-words.pipe';
     standalone: true,
     selector: 'app-data-cell2',
     templateUrl: './data-cell.component.html',
+    styles: [`ul, ol { margin-block: 0; }`],
     imports: [DatePipe, DecimalPipe, CurrencyPipe, UppercaseWordsPipe]
 })
 export class DataCellComponent {
@@ -15,10 +16,7 @@ export class DataCellComponent {
 
     @Input() row: any;
     @Input() config: CrudColumnConfig | undefined;
-    /** Modo legacy: valor directo sin config */
     @Input() value: any;
-    @Input() fullList = false;
-    @Input() changeFields: string[] = [];
 
     protected readonly Object = Object;
 
@@ -207,30 +205,12 @@ export class DataCellComponent {
         return Array.isArray(val);
     }
 
-    // --- Legacy helpers (modo sin config, compatibilidad con v1) ---
-
     isObject(val: any): boolean {
         return typeof val === 'object' && val !== null && !Array.isArray(val);
     }
 
     isDate(val: any): boolean {
         return typeof val === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(val);
-    }
-
-    getFirstKey(obj: any): string {
-        return Object.entries(obj)[0]?.[0] ?? '';
-    }
-
-    getFirstValue(obj: any): any {
-        return Object.entries(obj)[0]?.[1];
-    }
-
-    buildChangedFieldsText(obj: any): string {
-        if (!obj || !this.changeFields?.length) return '';
-        return this.changeFields
-            .map(field => obj?.[field])
-            .filter(v => v !== null && v !== undefined && v !== '')
-            .join(' ');
     }
 
     /** Resuelve un path con dot notation (ej: 'owner.firstName') sobre un objeto */

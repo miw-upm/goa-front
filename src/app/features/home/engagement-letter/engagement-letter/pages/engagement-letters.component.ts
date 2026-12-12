@@ -6,6 +6,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {MatButtonToggle, MatButtonToggleGroup} from '@angular/material/button-toggle';
 import {ChatbotComponent} from '../../../chatbot/pages/chatbot.component';
 
+import {SharedEngagementLetterService} from '@features/shared/services/shared-engagement-letter.service';
 import {EngagementLetterService} from '../engagement-letter.service';
 import {EngagementLetterFindCriteria} from '../models/engagement-letter-find-criteria.model';
 import {EngagementLetter} from '../models/engagement-letter.model';
@@ -35,6 +36,7 @@ export class EngagementLettersComponent implements OnInit {
     criteria: EngagementLetterFindCriteria = {opened: true};
 
     constructor(private readonly dialog: MatDialog, private readonly engagementLettersService: EngagementLetterService,
+                private readonly sharedEngagementLetterService: SharedEngagementLetterService,
                 private readonly router: Router, private readonly route: ActivatedRoute, auth: AuthService) {
         this.printVisibility = auth.untilOperator();
         this.createVisibility = auth.untilManager();
@@ -88,7 +90,7 @@ export class EngagementLettersComponent implements OnInit {
     }
 
     read(engagement: EngagementLetter): void {
-        this.engagementLetter = this.engagementLettersService.read(engagement.id);
+        this.engagementLetter = this.sharedEngagementLetterService.read(engagement.id);
     }
 
     print(engagement: EngagementLetter): void {

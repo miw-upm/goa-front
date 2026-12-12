@@ -9,7 +9,6 @@ import {
 import {MatButtonModule} from '@angular/material/button';
 
 import {UppercaseWordsPipe} from '@shared/pipes/uppercase-words.pipe';
-import {CrudColumnConfig} from './crud-column.config';
 import {DataCellComponent} from './data-cell.component';
 
 @Component({
@@ -22,29 +21,9 @@ import {DataCellComponent} from './data-cell.component';
     ]
 })
 export class ReadDetailDialogComponent {
-    title: string;
-    object!: any;
-    columns: CrudColumnConfig[];
+    readonly keys: string[];
 
-    constructor(@Inject(MAT_DIALOG_DATA) data: any) {
-        this.title = data.title;
-        this.object = data.object;
-        this.columns = data.columns ?? [];
-    }
-
-    get useConfig(): boolean {
-        return this.columns.length > 0;
-    }
-
-    /** Modo legacy: todas las propiedades del objeto */
-    labels(object: any): string[] {
-        return Object.getOwnPropertyNames(object);
-    }
-
-    /** Label para una propiedad: busca en columns config, si no usa el nombre raw */
-    getLabelFor(key: string): string {
-        const col = this.columns.find(c => c.key === key || c.fieldsRef?.includes(key)
-            || c.fieldsTitle?.includes(key) || c.fields?.includes(key) || c.fieldsCaption?.includes(key));
-        return col ? col.label : key;
+    constructor(@Inject(MAT_DIALOG_DATA) readonly data: {title: string; object: Record<string, unknown>}) {
+        this.keys = Object.keys(data.object ?? {});
     }
 }
