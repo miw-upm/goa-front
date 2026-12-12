@@ -1,40 +1,58 @@
-import {Component, Inject} from '@angular/core';
-import {MatButtonModule} from '@angular/material/button';
-import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
-import {finalize, map} from 'rxjs';
-import {User} from '@features/shared/models/user.model';
-import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
-import {EngagementLetterSelectorComponent} from '@features/shared/ui/engagement-letter-selector.component';
+import {Component, Inject, Optional} from '@angular/core';
+import {MatButton} from '@angular/material/button';
+import {
+    MAT_DIALOG_DATA,
+    MatDialogActions,
+    MatDialogClose,
+    MatDialogContent,
+    MatDialogRef,
+    MatDialogTitle
+} from '@angular/material/dialog';
+import {MatIcon} from '@angular/material/icon';
+
 import {CustomerSelectorComponent} from '@features/shared/ui/customer-selector.component';
+import {EngagementLetterSelectorComponent} from '@features/shared/ui/engagement-letter-selector.component';
 import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
 import {FormFileComponent} from '@shared/ui/inputs/forms/form-file.component';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
+import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
 import {CustomerDocument} from '../customer-document.model';
 import {CustomerDocumentService} from '../customer-document.service';
 
 @Component({
     standalone: true,
-    imports: [MatDialogModule, MatButtonModule, CustomerSelectorComponent, EngagementLetterSelectorComponent,
-        FormFieldComponent, FormTextareaComponent, FormFileComponent],
-    templateUrl: './customer-document-creation-updating-dialog.component.html'
+    imports: [
+        MatDialogTitle,
+        MatDialogContent,
+        MatDialogActions,
+        MatDialogClose,
+        MatButton,
+        MatIcon,
+        CustomerSelectorComponent,
+        EngagementLetterSelectorComponent,
+        FormFieldComponent,
+        FormTextareaComponent,
+        FormFileComponent
+    ],
+    templateUrl: 'customer-document-creation-updating-dialog.component.html'
 })
 export class CustomerDocumentCreationUpdatingDialogComponent {
-    customer?: User;
-    letter?: EngagementLetter;
     title: string;
-    summary: string;
+    document: Partial<CustomerDocument>;
+    selectedEngagementLetter?: EngagementLetter;
     file?: File;
     saving = false;
 
-    constructor(@Inject(MAT_DIALOG_DATA) readonly data: {customer?: User; document?: CustomerDocument},
-                private readonly service: CustomerDocumentService,
-                private readonly dialog: MatDialogRef<CustomerDocumentCreationUpdatingDialogComponent>) {
-        this.customer = data.customer;
-        this.title = data.document?.title ?? '';
-        this.summary = data.document?.summary ?? '';
-        const engagement = data.document?.engagement;
+    constructor(
+        private readonly customerDocumentService: CustomerDocumentService,
+        private readonly dialogRef: MatDialogRef<CustomerDocumentCreationUpdatingDialogComponent>,
+        @Optional() @Inject(MAT_DIALOG_DATA) data?: Partial<CustomerDocument>
+    ) {
+        this.title = data?.id ? 'Editar documento' : 'Nuevo documento';
+        this.document = {title: '', summary: '', ...data};
+        const engagement = data?.engagement;
         if (engagement) {
-            this.letter = {
+            this.selectedEngagementLetter = {
                 id: engagement.id,
                 owner: engagement.owner,
                 legalProcedures: engagement.procedureTitles.map(title => ({title}))
@@ -42,21 +60,40 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
         }
     }
 
-    get canSave(): boolean {
-        return !this.saving && !!this.title?.trim() && !!this.summary?.trim()
-            && !!(this.data.document || (this.customer?.id && this.file?.size));
+    isCreate(): boolean {
+        return !this.document.id;
     }
 
-    save(): void {
-        if (!this.canSave) return;
+    canSubmit(): boolean {
+        return !this.saving && !!this.document.title?.trim() && !!this.document.summary?.trim()
+            && (!this.isCreate() || (!!this.document.customer?.id && !!this.file?.size));
+    }
+
+    create(): void {
+        if (!this.isCreate() || !this.canSubmit()) {
+            return;
+        }
         this.saving = true;
-        const document = this.data.document;
-        const engagementId = this.letter?.id;
-        const request = document
-            ? this.service.update(document.id, this.title, this.summary,
-                engagementId === document.engagement?.id ? undefined : engagementId ?? null).pipe(map(() => document))
-            : this.service.create(this.customer.id, this.title, this.summary, this.file, engagementId);
-        request.pipe(finalize(() => this.saving = false))
-            .subscribe({next: saved => this.dialog.close(saved), error: () => {}});
+        const {customer, title, summary} = this.document;
+        this.customerDocumentService.create(customer.id, title, summary, this.file, this.selectedEngagementLetter?.id)
+            .subscribe({
+                next: saved => this.dialogRef.close(saved),
+                error: () => this.saving = false
+            });
+    }
+
+    update(): void {
+        if (this.isCreate() || !this.canSubmit()) {
+            return;
+        }
+        this.saving = true;
+        const {id, title, summary, engagement} = this.document;
+        const selectedId = this.selectedEngagementLetter?.id;
+        const engagementId = selectedId === engagement?.id ? undefined : selectedId ?? null;
+        this.customerDocumentService.update(id, title, summary, engagementId)
+            .subscribe({
+                next: () => this.dialogRef.close(true),
+                error: () => this.saving = false
+            });
     }
 }

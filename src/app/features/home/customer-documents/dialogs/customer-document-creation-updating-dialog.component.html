@@ -1,19 +1,39 @@
-<h2 mat-dialog-title>{{ data.document ? 'Editar documento' : 'Nuevo documento' }}</h2>
+<h4 mat-dialog-title>{{ title }}</h4>
+
 <mat-dialog-content>
-    @if (!data.document) {
-        <app-customer-selector title="" [customer]="customer" [confirmRemoval]="false"
-                               (customerChange)="customer = $event; letter = undefined"/>
+    @if (isCreate()) {
+        <app-customer-selector
+            title=""
+            [customer]="document.customer"
+            [confirmRemoval]="false"
+            (customerChange)="document.customer = $event; selectedEngagementLetter = undefined"/>
     }
-    <app-engagement-letter-selector title="Hoja de encargo (opcional)" [budgetOnly]="false" [letter]="letter" (letterChange)="letter = $event; customer = customer || $event?.owner"/>
+
+    <app-engagement-letter-selector
+        title="Hoja de encargo (opcional)"
+        [budgetOnly]="false"
+        [letter]="selectedEngagementLetter"
+        (letterChange)="selectedEngagementLetter = $event; document.customer = document.customer || $event?.owner"/>
+
     <div class="zone-card zone-card--column">
-        <app-form-field label="Título" [(value)]="title" [required]="true"/>
-        <app-form-textarea label="Resumen" [(value)]="summary" [required]="true" [rows]="7"/>
-        @if (!data.document) {
-            <app-form-file label="PDF original" accept=".pdf,application/pdf" [required]="true" [(value)]="file"/>
+        <app-form-field [(value)]="document.title" [required]="true" label="Título"/>
+        <app-form-textarea [(value)]="document.summary" [required]="true" [rows]="7" label="Resumen"/>
+        @if (isCreate()) {
+            <app-form-file [(value)]="file" [required]="true" accept=".pdf,application/pdf" label="PDF original"/>
         }
     </div>
 </mat-dialog-content>
-<mat-dialog-actions align="end">
-    <button mat-button mat-dialog-close [disabled]="saving">Cancelar</button>
-    <button mat-flat-button (click)="save()" [disabled]="!canSave">Guardar</button>
+
+<mat-dialog-actions>
+    <button mat-dialog-close mat-raised-button [disabled]="saving">Cancelar</button>
+    @if (isCreate()) {
+        <button (click)="create()" [disabled]="!canSubmit()" color="primary" mat-raised-button>
+            <mat-icon matButtonIcon>add</mat-icon>
+            Crear
+        </button>
+    } @else {
+        <button (click)="update()" [disabled]="!canSubmit()" color="primary" mat-raised-button>
+            Guardar
+        </button>
+    }
 </mat-dialog-actions>

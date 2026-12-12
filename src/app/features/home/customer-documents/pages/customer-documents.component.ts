@@ -32,7 +32,7 @@ import {CustomerDocumentCreationUpdatingDialogComponent} from '../dialogs/custom
 })
 export class CustomerDocumentsComponent {
     customer?: User;
-    letter?: EngagementLetter;
+    selectedEngagementLetter?: EngagementLetter;
     title = '';
     summary = '';
     documents: Observable<CustomerDocument[]> = of([]);
@@ -49,8 +49,12 @@ export class CustomerDocumentsComponent {
         {key: 'displaySummary', label: 'Resumen'}
     ];
 
-    constructor(private readonly service: CustomerDocumentService, readonly auth: AuthService,
-                private readonly dialog: MatDialog) {}
+    constructor(
+        private readonly customerDocumentService: CustomerDocumentService,
+        private readonly dialog: MatDialog,
+        readonly auth: AuthService
+    ) {
+    }
 
     select(customer?: User): void {
         this.customer = customer;
@@ -58,7 +62,7 @@ export class CustomerDocumentsComponent {
     }
 
     get canSearch(): boolean {
-        return !!(this.customer?.id || this.letter?.id || this.title?.trim() || this.summary?.trim());
+        return !!(this.customer?.id || this.selectedEngagementLetter?.id || this.title?.trim() || this.summary?.trim());
     }
 
     search(): void {
@@ -66,7 +70,7 @@ export class CustomerDocumentsComponent {
             this.documents = of([]);
             return;
         }
-        this.documents = this.service.find(this.customer?.id, this.title, this.summary, this.letter?.id).pipe(
+        this.documents = this.customerDocumentService.find(this.customer?.id, this.title, this.summary, this.selectedEngagementLetter?.id).pipe(
             map(documents => documents.map(document => ({
                 ...document,
                 displayProcedures: document.engagement?.procedureTitles?.join(' · '),
@@ -75,16 +79,28 @@ export class CustomerDocumentsComponent {
         );
     }
 
-    openForm(document?: CustomerDocument): void {
+    create(): void {
         this.dialog.open(CustomerDocumentCreationUpdatingDialogComponent, {
-            data: {customer: this.customer, document}, disableClose: true, width: '650px'
+            width: '650px', disableClose: true, data: {customer: this.customer}
         }).afterClosed().subscribe((saved?: CustomerDocument) => {
-            if (!saved) return;
-            if (!document) {
-                if (this.letter?.id !== saved.engagement?.id) this.letter = undefined;
-                this.select(saved.customer);
+            if (!saved) {
+                return;
             }
+            if (this.selectedEngagementLetter?.id !== saved.engagement?.id) {
+                this.selectedEngagementLetter = undefined;
+            }
+            this.select(saved.customer);
             this.search();
+        });
+    }
+
+    update(document: CustomerDocument): void {
+        this.dialog.open(CustomerDocumentCreationUpdatingDialogComponent, {
+            width: '650px', disableClose: true, data: document
+        }).afterClosed().subscribe(saved => {
+            if (saved) {
+                this.search();
+            }
         });
     }
 
@@ -93,12 +109,12 @@ export class CustomerDocumentsComponent {
     }
 
     print(document: CustomerDocument): void {
-        this.service.print(document.id).subscribe();
+        this.customerDocumentService.print(document.id).subscribe();
     }
 
     delete(document: CustomerDocument): void {
         if (this.auth.isAdmin()) {
-            this.service.delete(document.id).subscribe({next: () => this.search(), error: () => {}});
+            this.customerDocumentService.delete(document.id).subscribe({next: () => this.search(), error: () => {}});
         }
     }
 }
