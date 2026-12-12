@@ -2,7 +2,6 @@ import {Component, Inject} from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {EngagementLetterSelectorComponent} from '@features/shared/ui/engagement-letter-selector.component';
-import {SharedEngagementLetterService} from '@features/shared/services/shared-engagement-letter.service';
 import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
 import {finalize} from 'rxjs';
 import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
@@ -22,20 +21,17 @@ export class CustomerDocumentUpdatingDialogComponent {
     saving = false;
 
     constructor(@Inject(MAT_DIALOG_DATA) private readonly document: CustomerDocument,
-                engagements: SharedEngagementLetterService,
                 private readonly service: CustomerDocumentService,
                 private readonly dialog: MatDialogRef<CustomerDocumentUpdatingDialogComponent>) {
         this.title = document.title;
         this.summary = document.summary;
-        if (document.engagementId) {
-            const original = {id: document.engagementId};
-            this.letter = original;
-            engagements.read(original.id).subscribe({
-                next: letter => {
-                    if (this.letter === original) this.letter = letter;
-                },
-                error: () => {}
-            });
+        const engagement = document.engagement;
+        if (engagement) {
+            this.letter = {
+                id: engagement.id,
+                owner: engagement.owner,
+                legalProcedures: engagement.procedureTitles.map(title => ({title}))
+            };
         }
     }
 
@@ -46,7 +42,7 @@ export class CustomerDocumentUpdatingDialogComponent {
     save(): void {
         if (!this.canSave) return;
         this.saving = true;
-        const engagementId = this.letter?.id === (this.document.engagementId ?? undefined) ? undefined : this.letter?.id ?? null;
+        const engagementId = this.letter?.id === this.document.engagement?.id ? undefined : this.letter?.id ?? null;
         this.service.update(this.document.id, this.title, this.summary, engagementId)
             .pipe(finalize(() => this.saving = false))
             .subscribe({next: () => this.dialog.close(true), error: () => {}});

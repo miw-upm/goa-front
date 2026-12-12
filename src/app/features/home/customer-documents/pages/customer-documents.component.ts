@@ -43,6 +43,7 @@ export class CustomerDocumentsComponent {
     detail: Observable<CustomerDocument>;
     readonly columns: CrudColumnConfig[] = [
         {key: 'customer', label: 'Cliente', fields: ['customer.firstName', 'customer.familyName']},
+        {key: 'engagement', label: 'Hoja de encargo', fieldsRef: ['engagement.id'], fields: ['engagement.procedureTitles.0']},
         {key: 'title', label: 'Título'},
         {key: 'displaySummary', label: 'Resumen'}
     ];
@@ -77,7 +78,7 @@ export class CustomerDocumentsComponent {
             data: this.customer, disableClose: true, width: '650px'
         }).afterClosed().subscribe((saved?: CustomerDocument) => {
             if (saved) {
-                if (this.letter?.id !== saved.engagementId) this.letter = undefined;
+                if (this.letter?.id !== saved.engagement?.id) this.letter = undefined;
                 this.select(saved.customer);
                 this.search();
             }
