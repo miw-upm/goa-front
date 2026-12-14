@@ -39,6 +39,8 @@ export class CrudComponent {
     @Input() deleteAction = false;
     @Input() searchAction = true;
 
+    @Input() fileAction?: (item: any) => {icon: string; label: string};
+    @Output() openFile = new EventEmitter<any>();
     @Input() printAction = false;
     @Input() linkAction = false;
     @Input() runAction = false;

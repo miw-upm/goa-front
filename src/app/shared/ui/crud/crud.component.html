@@ -31,6 +31,11 @@
             }
         </mat-header-cell>
         <mat-cell *matCellDef="let item">
+            @if (fileAction?.(item); as action) {
+                <button mat-icon-button [attr.aria-label]="action.label" [title]="action.label" (click)="openFile.emit(item)">
+                    <mat-icon>{{ action.icon }}</mat-icon>
+                </button>
+            }
             <button [matMenuTriggerFor]="moreMenu" aria-label="Acciones" mat-icon-button>
                 <mat-icon>more_vert</mat-icon>
             </button>

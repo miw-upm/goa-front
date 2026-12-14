@@ -19,7 +19,10 @@
         <app-form-field [(value)]="document.title" [required]="true" label="Título"/>
         <app-form-textarea [(value)]="document.summary" [required]="true" [rows]="7" label="Resumen"/>
         @if (isCreate()) {
-            <app-form-file [(value)]="file" [required]="true" accept=".pdf,application/pdf" label="PDF original"/>
+            <app-form-file [(value)]="file" [required]="true" [accept]="acceptedDocuments" label="Documento original"/>
+            @if (invalidExtension) {
+                <span role="alert">Extensión no permitida. Selecciona otro archivo.</span>
+            }
         }
     </div>
 </mat-dialog-content>

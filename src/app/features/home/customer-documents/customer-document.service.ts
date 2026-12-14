@@ -2,6 +2,7 @@ import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {ENDPOINTS} from '@core/api/endpoints';
 import {HttpService} from '@shared/ui/api/http.service';
+import {documentFormat} from './document-format';
 import {CustomerDocument} from './customer-document.model';
 
 @Injectable({providedIn: 'root'})
@@ -23,8 +24,9 @@ export class CustomerDocumentService {
         return this.http.request().success('Documento guardado').post(ENDPOINTS.customerDocuments.root, form);
     }
 
-    print(id: string): Observable<void> {
-        return this.http.request().openPdf(ENDPOINTS.customerDocuments.pdf(id));
+    openContent(document: CustomerDocument): Observable<void> {
+        const filename = document.fileReference.split('/').pop();
+        return this.http.request().openFile(ENDPOINTS.customerDocuments.content(document.id), filename, documentFormat(filename)?.previewType);
     }
 
     update(id: string, title: string, summary: string, engagementId?: string | null): Observable<void> {
