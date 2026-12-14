@@ -16,6 +16,7 @@ import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
 import {FormFileComponent} from '@shared/ui/inputs/forms/form-file.component';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
 import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
+import {acceptedDocuments, documentFormat} from '../document-format';
 import {CustomerDocument} from '../customer-document.model';
 import {CustomerDocumentService} from '../customer-document.service';
 
@@ -40,7 +41,13 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
     title: string;
     document: Partial<CustomerDocument>;
     selectedEngagementLetter?: EngagementLetter;
+    readonly acceptedDocuments = acceptedDocuments;
     file?: File;
+
+    get invalidExtension(): boolean {
+        return !!this.file && !documentFormat(this.file.name);
+    }
+
     saving = false;
 
     constructor(
@@ -66,7 +73,7 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
 
     canSubmit(): boolean {
         return !this.saving && !!this.document.title?.trim() && !!this.document.summary?.trim()
-            && (!this.isCreate() || (!!this.document.customer?.id && !!this.file?.size));
+            && (!this.isCreate() || (!!this.document.customer?.id && !!this.file?.size && !this.invalidExtension));
     }
 
     create(): void {

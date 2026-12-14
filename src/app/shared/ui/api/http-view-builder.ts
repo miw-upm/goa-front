@@ -99,18 +99,39 @@ export class HttpViewBuilder {
     }
 
     openPdf(endpoint: string): Observable<void> {
+        return this.previewFile(endpoint, 'application/pdf');
+    }
+
+    openFile(endpoint: string, filename: string, previewType?: string): Observable<void> {
+        if (previewType) {
+            return this.previewFile(endpoint, previewType);
+        }
+        return this.builder.getBlob(endpoint, '*/*').pipe(
+            map(blob => {
+                if (!blob?.size) {
+                    this.showError('El documento no está disponible.');
+                    return;
+                }
+                this.downloadBlob(blob, filename);
+                this.notifySuccess();
+            }),
+            catchError(error => this.handleError(error))
+        );
+    }
+
+    private previewFile(endpoint: string, type: string): Observable<void> {
         return defer(() => {
             const tab = window.open('about:blank', '_blank');
             if (!tab) {
-                this.showError('Permite abrir pestañas para ver el PDF.');
+                this.showError('Permite abrir pestañas para ver el documento.');
                 return EMPTY;
             }
             tab.opener = null;
-            return this.builder.getBlob(endpoint).pipe(
+            return this.builder.getBlob(endpoint, type + ', application/json').pipe(
                 map(blob => {
-                    if (!blob?.size || blob.type.split(';')[0] !== 'application/pdf') {
+                    if (!blob?.size || blob.type.split(';')[0] !== type) {
                         tab.close();
-                        this.showError('El PDF no está disponible.');
+                        this.showError('El documento no está disponible.');
                         return;
                     }
                     const url = URL.createObjectURL(blob);

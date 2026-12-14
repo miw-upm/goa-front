@@ -10,6 +10,7 @@ import {CrudComponent} from '@shared/ui/crud/crud.component';
 import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
 import {FilterInputComponent} from '@shared/ui/inputs/filters/filter-input.component';
 import {TitleComponent} from '@shared/ui/title/title.component';
+import {documentFormat} from '../document-format';
 import {CustomerDocument} from '../customer-document.model';
 import {CustomerDocumentService} from '../customer-document.service';
 import {CustomerDocumentCreationUpdatingDialogComponent} from '../dialogs/customer-document-creation-updating-dialog.component';
@@ -108,8 +109,14 @@ export class CustomerDocumentsComponent {
         this.detail = of({...document, summary: displaySummary});
     }
 
-    print(document: CustomerDocument): void {
-        this.customerDocumentService.print(document.id).subscribe();
+    readonly fileAction = (document: CustomerDocument) => {
+        const format = documentFormat(document.fileReference);
+        const filename = document.fileReference.split('/').pop();
+        return {icon: format?.icon ?? 'attach_file', label: (format?.previewType ? 'Ver ' : 'Descargar ') + filename};
+    };
+
+    openContent(document: CustomerDocument): void {
+        this.customerDocumentService.openContent(document).subscribe();
     }
 
     delete(document: CustomerDocument): void {

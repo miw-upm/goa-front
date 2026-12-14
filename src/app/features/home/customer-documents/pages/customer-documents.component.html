@@ -7,5 +7,5 @@
 </div>
 <app-crud title="Documentos de cliente" [data]="documents" [item]="detail" [columns]="columns"
           [searchAction]="canSearch" (update)="update($event)" [deleteAction]="auth.isAdmin()" [secureDelete]="true"
-          [printAction]="true" (print)="print($event)"
+          [fileAction]="fileAction" (openFile)="openContent($event)"
           (searchAll)="search()" (create)="create()" (read)="read($event)" (delete)="delete($event)"/>

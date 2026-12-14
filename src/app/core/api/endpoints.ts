@@ -25,7 +25,7 @@ export const ENDPOINTS = {
     customerDocuments: {
         root: CUSTOMER_DOCUMENT_ROOT,
         byId: (id: string) => `${CUSTOMER_DOCUMENT_ROOT}/${enc(id)}`,
-        pdf: (id: string) => `${CUSTOMER_DOCUMENT_ROOT}/${enc(id)}/pdf`,
+        content: (id: string) => `${CUSTOMER_DOCUMENT_ROOT}/${enc(id)}/content`,
     },
     tasks: {
         root: `${environment.REST_CRM}/tasks`,
