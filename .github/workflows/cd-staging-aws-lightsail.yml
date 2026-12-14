@@ -35,20 +35,20 @@ jobs:
       - name: ☁️ Upload build to AWS
         uses: appleboy/scp-action@v0.1.4
         with:
-          host: ${{ secrets.AWS_LIGHTSAIL_IP_STAGING }}
-          username: ${{ secrets.AWS_LIGHTSAIL_USER_STAGING }}
+          host: 34.250.130.61
+          username: ubuntu
           port: 22 # SSH
-          key: ${{ secrets.AWS_LIGHTSAIL_SSH_KEY_STAGING }}
+          key: ${{ secrets.AWS_LIGHTSAIL_SSH_KEY }}
           source: "dist/goa-front/**"
           target: "~/goa-front-temp"
 
       - name: 🚀 Deploy frontend on Nginx (AWS Lightsail)
         uses: appleboy/ssh-action@v1.2.1
         with:
-          host: ${{ secrets.AWS_LIGHTSAIL_IP_STAGING }}
-          username: ${{ secrets.AWS_LIGHTSAIL_USER_STAGING }}
+          host: 34.250.130.61
+          username: ubuntu
           port: 22
-          key: ${{ secrets.AWS_LIGHTSAIL_SSH_KEY_STAGING }}
+          key: ${{ secrets.AWS_LIGHTSAIL_SSH_KEY }}
           script: |
             sudo mkdir -p /var/www/goa-front
             sudo rm -rf /var/www/goa-front/*
