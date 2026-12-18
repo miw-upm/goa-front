@@ -71,8 +71,6 @@ export class ExpenseCreationUpdatingDialogComponent {
     ) {
         const data = input && 'analysis' in input ? undefined : input as Expense;
         this.title = data?.id ? 'Editar gasto' : 'Crear gasto';
-        this.expenseService.categories()
-            .subscribe(categories => this.categories.next(categories));
         this.expense = data ? {
             ...data,
             supplier: {...data.supplier},
@@ -105,9 +103,17 @@ export class ExpenseCreationUpdatingDialogComponent {
             this.expense.description = analysis.description;
             this.expense.withholdingTax = analysis.withholdingTax ?? 0;
             this.lines = analysis.expenses.length
-                ? analysis.expenses.map(({baseAmount, vatRate}) => ({baseAmount, vatRate}))
+                ? analysis.expenses.map(({baseAmount, vatRate, taxCategory}) => ({baseAmount, vatRate, taxCategory}))
                 : [{}];
         }
+        this.expenseService.categories().subscribe(categories => {
+            if (this.analysis) {
+                for (const line of this.lines) {
+                    if (!categories.includes(line.taxCategory)) line.taxCategory = undefined;
+                }
+            }
+            this.categories.next(categories);
+        });
     }
 
     get issueDate(): Date | null {
@@ -228,7 +234,7 @@ export class ExpenseCreationUpdatingDialogComponent {
             && this.validDeductibleAmount()
             && !!this.expense.issueDate
             && !this.duplicateVat
-            && this.lines.every(line => !!line.taxCategory && this.isPositive(line.baseAmount)
+            && this.lines.every(line => this.categories.value.includes(line.taxCategory) && this.isPositive(line.baseAmount)
                 && Number.isInteger(line.vatRate) && line.vatRate >= 0)
             && this.isPositiveOrZero(this.expense.withholdingTax)
             && this.validNumber();
