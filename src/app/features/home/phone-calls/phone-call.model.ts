@@ -20,6 +20,8 @@ export const CALL_REASONS = {
     PAID_CONSULTATION: 'Consulta de pago',
     EXISTING_ENGAGEMENT: 'Encargo en curso',
     BETWEEN_LAWYERS: 'Entre Abogados',
+    COURT_REPRESENTATIVE: 'Procurador',
+    LEGAL_AID: 'Turno de oficio',
     PUBLIC_BODIES: 'Organismos Públicos',
     NOTARIES: 'Notarías',
     OTHER: 'Otro'
