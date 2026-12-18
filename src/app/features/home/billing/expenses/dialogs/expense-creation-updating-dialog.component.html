@@ -97,6 +97,9 @@
                         [required]="true"
                         [values]="categories"
                         label="Categoría fiscal"/>
+                @if (analysis && categories.value.length && !line.taxCategory) {
+                    <span>Selecciona la categoría fiscal de este gasto.</span>
+                }
 
                 <app-form-field
                     [(value)]="line.baseAmount"

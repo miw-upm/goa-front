@@ -6,7 +6,7 @@ export interface ExpenseAnalysis {
     invoiceNumber?: string;
     issueDate?: string;
     description?: string;
-    expenses: {baseAmount?: number; vatRate?: number; vatAmount?: number}[];
+    expenses: {baseAmount?: number; vatRate?: number; vatAmount?: number; taxCategory?: string | null}[];
     withholdingTax?: number;
     total?: number;
     balanced: boolean;
