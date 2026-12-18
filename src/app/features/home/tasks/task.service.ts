@@ -36,7 +36,14 @@ export class TaskService {
 
     detail(task: Task): Observable<object> {
         return this.calls.search(undefined, undefined, task.id).pipe(
-            map(calls => calls.length ? phoneCallDetail(calls[0]) : taskDetail(task))
+            map(calls => {
+                const linkedCall = calls.find(call => call.task?.id === task.id);
+                if (linkedCall) return phoneCallDetail(linkedCall);
+                const detail = taskDetail(task);
+                return task.type === 'Llamada telefónica'
+                    ? {...detail, Llamada: 'No hay una llamada vinculada disponible.'}
+                    : detail;
+            })
         );
     }
 
