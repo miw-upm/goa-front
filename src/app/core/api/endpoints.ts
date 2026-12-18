@@ -96,6 +96,8 @@ export const ENDPOINTS = {
     },
 
     expenses: {
+        analyze: `${environment.REST_SUPPORT}/expense-analyses`,
+        document: (id: string) => `${EXPENSE_ROOT}/${enc(id)}/document`,
         root: EXPENSE_ROOT,
         byId: (id: string) => `${EXPENSE_ROOT}/${enc(id)}`,
         categories: () => `${EXPENSE_ROOT}/categories`,

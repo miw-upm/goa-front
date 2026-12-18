@@ -1,5 +1,8 @@
 import {Component, Inject, Optional} from '@angular/core';
-import {FormsModule, NgModel} from '@angular/forms';
+import {AnalyzedInvoice, ExpenseAnalysis, ExpenseLine} from '../models/expense-analysis.model';
+import {acceptedDocuments, documentFormat} from '../../../customer-documents/document-format';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {FormsModule} from '@angular/forms';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {
     MAT_DIALOG_DATA,
@@ -11,7 +14,7 @@ import {
     MatDialogTitle
 } from '@angular/material/dialog';
 import {MatIcon} from '@angular/material/icon';
-import {BehaviorSubject, of} from 'rxjs';
+import {BehaviorSubject, firstValueFrom, of} from 'rxjs';
 
 import {EngagementLetter} from '../../../engagement-letter/engagement-letter/models/engagement-letter.model';
 import {ExpenseService} from '../expense.service';
@@ -45,6 +48,14 @@ import {SupplierCreationDialogComponent} from './supplier-creation-dialog.compon
 })
 export class ExpenseCreationUpdatingDialogComponent {
     title: string;
+    readonly acceptedDocuments = acceptedDocuments;
+    analysis?: ExpenseAnalysis;
+    file?: File;
+    lines: ExpenseLine[];
+    saving = false;
+    completed = 0;
+    pendingId?: string;
+    private batch?: Expense[];
     categories = new BehaviorSubject<string[]>([]);
     seriesOptions = of(this.createSeriesOptions());
     expense: Expense;
@@ -55,9 +66,11 @@ export class ExpenseCreationUpdatingDialogComponent {
         private readonly expenseService: ExpenseService,
         private readonly dialog: MatDialog,
         private readonly dialogRef: MatDialogRef<ExpenseCreationUpdatingDialogComponent>,
-        @Optional() @Inject(MAT_DIALOG_DATA) data?: Expense
+        private readonly snackBar: MatSnackBar,
+        @Optional() @Inject(MAT_DIALOG_DATA) input?: Expense | AnalyzedInvoice
     ) {
-        this.title = data?.id ? 'Edicion de Gasto' : 'Creacion de Gasto';
+        const data = input && 'analysis' in input ? undefined : input as Expense;
+        this.title = data?.id ? 'Editar gasto' : 'Crear gasto';
         this.expenseService.categories()
             .subscribe(categories => this.categories.next(categories));
         this.expense = data ? {
@@ -80,6 +93,21 @@ export class ExpenseCreationUpdatingDialogComponent {
         };
         this.selectedEngagementLetter = data?.engagement;
         this.issueDate = data?.issueDate;
+        this.lines = [this.expense];
+        if (input && 'analysis' in input) {
+            const {analysis, file} = input;
+            this.title = 'Revisar factura';
+            this.analysis = analysis;
+            this.file = file;
+            this.issueDate = analysis.issueDate;
+            this.expense.supplier = {name: analysis.supplier?.name ?? '', identity: analysis.supplier?.identity ?? ''};
+            this.expense.invoiceNumber = analysis.invoiceNumber;
+            this.expense.description = analysis.description;
+            this.expense.withholdingTax = analysis.withholdingTax ?? 0;
+            this.lines = analysis.expenses.length
+                ? analysis.expenses.map(({baseAmount, vatRate}) => ({baseAmount, vatRate}))
+                : [{}];
+        }
     }
 
     get issueDate(): Date | null {
@@ -114,43 +142,106 @@ export class ExpenseCreationUpdatingDialogComponent {
         this.expense.supplier = undefined;
     }
 
-    create(): void {
-        if (!this.isCreate() || !this.canSubmit()) {
+    selectFile(input: HTMLInputElement): void {
+        const file = input.files?.[0];
+        input.value = '';
+        if (!file) return;
+        if (!documentFormat(file.name) || !file.size || file.size > 25 * 1024 * 1024) {
+            this.snackBar.open('Selecciona un documento válido de hasta 25 MB.', 'Cerrar');
             return;
         }
-        this.expenseService.create(this.buildExpense())
-            .subscribe(() => this.dialogRef.close(this.selectedEngagementLetter?.id));
+        this.file = file;
     }
 
-    update(): void {
-        if (this.isCreate() || !this.expense.id || !this.canSubmit()) {
+    preview(): void {
+        if (!this.file) {
+            this.expenseService.openDocument(this.expense).subscribe({error: () => {}});
             return;
         }
-        const {id, recordedAt, documentPath, ...expense} = this.buildExpense();
-        this.expenseService.update(id, expense as Expense)
-            .subscribe(() => this.dialogRef.close(this.selectedEngagementLetter?.id));
+        const type = documentFormat(this.file.name)?.previewType;
+        const url = URL.createObjectURL(new Blob([this.file], {type: type ?? 'application/octet-stream'}));
+        const link = document.createElement('a');
+        link.href = url;
+        link.rel = 'noopener';
+        if (type) link.target = '_blank';
+        else link.download = this.file.name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    get total(): string {
+        const cents = this.lines.reduce((sum, line) => {
+            const base = Math.round(Number(line.baseAmount ?? 0) * 100);
+            return sum + base + Math.round(base * Number(line.vatRate ?? 0) / 100);
+        }, 0) - Math.round(Number(this.expense.withholdingTax ?? 0) * 100);
+        return (cents / 100).toLocaleString('es-ES', {style: 'currency', currency: 'EUR'});
+    }
+
+    get partial(): boolean {
+        return !!this.pendingId || this.completed > 0;
+    }
+
+    async save(onlyDocument = false): Promise<void> {
+        if (this.saving || (!this.partial && !onlyDocument && !this.canSubmit())) return;
+        this.saving = this.dialogRef.disableClose = true;
+        try {
+            if (onlyDocument) {
+                this.pendingId = this.expense.id;
+                this.batch = [this.expense];
+            } else if (!this.partial) {
+                this.batch = this.lines.map((line, index) => this.buildExpense(line, index));
+            }
+            while (this.completed < this.batch.length) {
+                const current = this.batch[this.completed];
+                if (!this.pendingId) {
+                    if (current.id) {
+                        await firstValueFrom(this.expenseService.update(current.id, current));
+                        this.pendingId = current.id;
+                    } else {
+                        this.pendingId = await firstValueFrom(this.expenseService.create(current));
+                    }
+                }
+                if (this.file) {
+                    await firstValueFrom(this.expenseService.attach(this.pendingId, this.file));
+                }
+                this.completed++;
+                this.pendingId = undefined;
+            }
+            this.snackBar.open(onlyDocument ? 'Documento adjuntado' : 'Datos guardados', 'Cerrar', {duration: 3000});
+            this.dialogRef.close(this.selectedEngagementLetter?.id);
+        } catch {
+            // HttpViewBuilder reports errors. Keep the saved id to retry only the attachment.
+        } finally {
+            this.saving = this.dialogRef.disableClose = false;
+        }
+    }
+
+    get duplicateVat(): boolean {
+        const rates = this.lines.map(line => line.vatRate).filter(rate => rate != null);
+        return new Set(rates).size !== rates.length;
     }
 
     canSubmit(): boolean {
         return !!this.expense.supplier?.name?.trim()
             && !!this.expense.supplier?.identity?.trim()
-            && !!this.expense.taxCategory
             && this.validDepreciationRate()
             && this.validDeductibleAmount()
             && !!this.expense.issueDate
-            && this.isPositive(this.expense.baseAmount)
-            && this.isPositiveOrZero(this.expense.vatRate)
+            && !this.duplicateVat
+            && this.lines.every(line => !!line.taxCategory && this.isPositive(line.baseAmount)
+                && Number.isInteger(line.vatRate) && line.vatRate >= 0)
             && this.isPositiveOrZero(this.expense.withholdingTax)
             && this.validNumber();
     }
 
-    formInvalid(...controls: NgModel[]): boolean {
-        return controls.some(control => control.invalid && (control.dirty || control.touched));
-    }
-
-    private buildExpense(): Expense {
+    private buildExpense(line: ExpenseLine, index: number): Expense {
+        const {documentPath, recordedAt, ...fields} = this.expense;
         return {
-            ...this.expense,
+            ...fields,
+            taxCategory: line.taxCategory,
+            vatRate: Number(line.vatRate),
+            baseAmount: Number(line.baseAmount),
+            invoiceNumber: fields.invoiceNumber?.trim() || undefined,
             engagement: this.selectedEngagementLetter?.id
                 ? {id: this.selectedEngagementLetter.id} as EngagementLetter
                 : undefined,
@@ -159,7 +250,7 @@ export class ExpenseCreationUpdatingDialogComponent {
             deductibleAmount: Number(this.expense.deductibleAmount),
             series: this.expense.series || undefined,
             number: this.expense.number ? Number(this.expense.number) : undefined,
-            withholdingTax: Number(this.expense.withholdingTax ?? 0)
+            withholdingTax: index === 0 ? Number(this.expense.withholdingTax ?? 0) : 0
         };
     }
 
@@ -178,12 +269,12 @@ export class ExpenseCreationUpdatingDialogComponent {
 
     private validDepreciationRate(): boolean {
         const value = Number(this.expense.depreciationRate);
-        return Number.isFinite(value) && value >= 1 && value <= 100;
+        return Number.isInteger(value) && value >= 1 && value <= 100;
     }
 
     private validDeductibleAmount(): boolean {
         const value = Number(this.expense.deductibleAmount);
-        return Number.isFinite(value) && value >= 0 && value <= 100;
+        return this.expense.deductibleAmount != null && Number.isFinite(value) && value >= 0 && value <= 100;
     }
 
     private isPositive(value: number | undefined): boolean {
@@ -198,7 +289,7 @@ export class ExpenseCreationUpdatingDialogComponent {
         if (!value) {
             return null;
         }
-        const date = new Date(value);
+        const date = new Date(typeof value === 'string' && value.length === 10 ? value + 'T00:00:00' : value);
         return Number.isNaN(date.getTime()) ? null : date;
     }
 
