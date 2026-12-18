@@ -12,7 +12,7 @@ export const EXPENSES_COLUMNS: CrudColumnConfig[] = [
     },
     {key: 'issueDate', label: 'FECHA EMISION ', format: 'date', dateFormat: 'dd/MM/yyyy'},
     {key: 'number', label: 'NUMERO / SERIE', fieldsTitle: ['number'], fields: ['series']},
-    {key: 'supplier', label: 'PROVEEDOR', fieldsTitle: ['supplier.name'], fields: ['supplier.identity']},
+    {key: 'supplier', label: 'PROVEEDOR', fieldsTitle: ['supplier.name'], fields: ['supplier.identity', 'invoiceNumber']},
     {
         key: 'amounts', label: ' (IVA) BASE / TOTAL',
         fieldsRef: ['vatRate'],

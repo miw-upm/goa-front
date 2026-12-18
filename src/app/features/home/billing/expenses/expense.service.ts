@@ -4,6 +4,8 @@ import {map} from 'rxjs/operators';
 
 import {ExpenseFindCriteria} from './models/expense-find-criteria.model';
 import {Expense} from './models/expense.model';
+import {ExpenseAnalysis} from './models/expense-analysis.model';
+import {documentFormat} from '../../customer-documents/document-format';
 import {SupplierInfo} from './models/supplier-info.model';
 import {HttpService} from "@shared/ui/api/http.service";
 import {ENDPOINTS} from "@core/api/endpoints";
@@ -13,10 +15,28 @@ export class ExpenseService {
     constructor(private readonly httpService: HttpService) {
     }
 
-    create(expense: Expense): Observable<void> {
-        return this.httpService.request()
-            .success()
-            .post<void>(ENDPOINTS.expenses.root, expense);
+    create(expense: Expense): Observable<string> {
+        return this.httpService.request().post<string>(ENDPOINTS.expenses.root, expense);
+    }
+
+    analyze(file: File): Observable<ExpenseAnalysis> {
+        return this.httpService.request().post<ExpenseAnalysis>(ENDPOINTS.expenses.analyze, this.form(file));
+    }
+
+    attach(id: string, file: File): Observable<void> {
+        return this.httpService.request().post<void>(ENDPOINTS.expenses.document(id), this.form(file));
+    }
+
+    openDocument(expense: Expense): Observable<void> {
+        const filename = expense.documentPath.split('/').pop();
+        return this.httpService.request().openFile(ENDPOINTS.expenses.document(expense.id), filename,
+            documentFormat(filename)?.previewType);
+    }
+
+    private form(file: File): FormData {
+        const body = new FormData();
+        body.set('file', file);
+        return body;
     }
 
     read(id: string): Observable<Expense> {

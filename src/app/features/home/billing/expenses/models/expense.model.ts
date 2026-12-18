@@ -5,6 +5,7 @@ export interface Expense {
     id?: string;
     series?: string;
     number?: number | string;
+    invoiceNumber?: string | null;
     recordedAt?: string;
     engagement?: EngagementLetter;
     issueDate: string;
@@ -17,5 +18,5 @@ export interface Expense {
     deductibleAmount: number | string;
     description?: string;
     withholdingTax?: number;
-    documentPath?: string;
+    documentPath?: string | null;
 }

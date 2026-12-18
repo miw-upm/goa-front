@@ -1,4 +1,10 @@
-<app-title (create)="create()" [createAction]="true" subtitle="Gestion" title="Gastos"></app-title>
+<app-title (create)="create()" [createAction]="true" subtitle="Gestión" title="Gastos"
+           [saveAction]="true" (save)="invoice.click()" [saveDisabled]="analyzing"
+           saveIcon="document_scanner" [saveLabel]="analyzing ? 'Analizando…' : 'Crear desde factura'"/>
+<input #invoice hidden type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="analyze(invoice)">
+@if (analyzing) {
+    <mat-progress-bar mode="indeterminate" aria-label="Analizando factura"/>
+}
 
 <div class="filters-card">
     <app-filter-input (enter)="search()" [(value)]="criteria.engagementId"
@@ -9,6 +15,8 @@
 </div>
 
 <app-crud
+        [fileAction]="fileAction"
+        (openFile)="openDocument($event)"
         (create)="create()"
         (read)="read($event)"
         (searchAll)="search()"

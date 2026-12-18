@@ -1,139 +1,199 @@
 <h4 mat-dialog-title>{{ title }}</h4>
 
 <mat-dialog-content>
-    <app-engagement-letter-selector [(letter)]="selectedEngagementLetter"/>
-
-    <div class="zone-card zone-card--column">
-        <div class="zone-row">
-            <span class="zone-title">Proveedor</span>
-            <app-search-by-supplier
-                    (supplierChange)="setSupplier($event)"
-                    title="Buscar proveedor">
-            </app-search-by-supplier>
-            <button (click)="createSupplier()" color="primary" mat-flat-button type="button">
-                Nuevo
-            </button>
+    @if (saving || partial) {
+        <div class="zone-card zone-card--column" role="status">
+            @if (saving) {
+                Guardando gasto {{ completed + 1 }} de {{ lines.length }}…
+            } @else {
+                <strong>Se han guardado {{ completed + (pendingId ? 1 : 0) }} de {{ lines.length }} gastos.</strong>
+                @if (pendingId) {
+                    Falta adjuntar el documento al último gasto. Puedes reintentar la subida o adjuntarlo después desde Editar.
+                } @else {
+                    Puedes continuar con los gastos pendientes.
+                }
+            }
+        </div>
+    } @else {
+        <div class="zone-card zone-card--column">
+            <div class="zone-row">
+                @if (!analysis && !expense.documentPath) {
+                    <input type="file" #attachment hidden [accept]="acceptedDocuments" (change)="selectFile(attachment)">
+                    <button mat-stroked-button (click)="attachment.click()">
+                        <mat-icon>attach_file</mat-icon>{{ file ? 'Cambiar archivo' : 'Adjuntar documento' }}
+                    </button>
+                }
+                @if (file || expense.documentPath) {
+                    <button mat-button (click)="preview()">
+                        <mat-icon>description</mat-icon>{{ file?.name || expense.documentPath.split('/').pop() }}
+                    </button>
+                }
+                @if (file && !analysis) {
+                    <button mat-icon-button aria-label="Quitar archivo" (click)="file = undefined"><mat-icon>close</mat-icon></button>
+                }
+            </div>
+            @if (analysis) {
+                <strong>Revisa los datos antes de crear {{ lines.length === 1 ? 'el gasto' : 'los gastos' }}.</strong>
+                @if (!analysis.balanced) {
+                    <span role="alert">No se ha podido cuadrar la factura. Comprueba los importes.</span>
+                }
+                @for (warning of analysis.warnings; track $index) {
+                    <span>• {{ warning }}</span>
+                }
+            }
+            <app-form-field [(value)]="expense.invoiceNumber" label="Número de factura del proveedor"/>
         </div>
 
-        @if (expense.supplier) {
-            <div class="item-card">
-                <span class="avatar avatar--primary">{{ expense.supplier.name.charAt(0) }}</span>
-                <div class="person-info">
-                    <span class="person-name">{{ expense.supplier.name }}</span>
-                    <span class="person-detail">{{ expense.supplier.identity }}</span>
-                </div>
-                <button (click)="removeSupplier()" aria-label="Quitar proveedor" mat-icon-button type="button">
-                    <mat-icon>close</mat-icon>
+        <app-engagement-letter-selector [(letter)]="selectedEngagementLetter"/>
+
+        <div class="zone-card zone-card--column">
+            <div class="zone-row">
+                <span class="zone-title">Proveedor</span>
+                <app-search-by-supplier
+                        (supplierChange)="setSupplier($event)"
+                        title="Buscar proveedor">
+                </app-search-by-supplier>
+                <button (click)="createSupplier()" color="primary" mat-flat-button type="button">
+                    Nuevo
                 </button>
             </div>
-        }
-    </div>
 
-    <div class="zone-card zone-card--column">
-        <span class="zone-title">Datos del gasto</span>
+            @if (expense.supplier) {
+                @if (analysis) {
+                    <app-form-field [(value)]="expense.supplier.name" label="Nombre del proveedor" [required]="true"/>
+                    <app-form-field [(value)]="expense.supplier.identity" label="NIF del proveedor" [required]="true"/>
+                } @else {
+                    <div class="item-card">
+                        <span class="avatar avatar--primary">{{ expense.supplier.name.charAt(0) }}</span>
+                        <div class="person-info">
+                            <span class="person-name">{{ expense.supplier.name }}</span>
+                            <span class="person-detail">{{ expense.supplier.identity }}</span>
+                        </div>
+                        <button (click)="removeSupplier()" aria-label="Quitar proveedor" mat-icon-button type="button">
+                            <mat-icon>close</mat-icon>
+                        </button>
+                    </div>
+                }
+            }
+        </div>
 
-        <app-form-date [(value)]="issueDate" label="Fecha de emision"/>
+        <div class="zone-card zone-card--column">
+            <span class="zone-title">Datos del gasto</span>
 
-        <app-form-select
-                [(selected)]="expense.taxCategory"
-                [capitalize]="true"
+            <app-form-date [(value)]="issueDate" label="Fecha de emisión"/>
+
+            @for (line of lines; track line; let i = $index) {
+                @if (lines.length > 1) {
+                    <div class="zone-row">
+                        <strong>Gasto {{ i + 1 }}</strong>
+                        <button mat-icon-button aria-label="Quitar gasto" (click)="lines.splice(i, 1)">
+                            <mat-icon>remove_circle_outline</mat-icon>
+                        </button>
+                    </div>
+                }
+                <app-form-select
+                        [(selected)]="line.taxCategory"
+                        [capitalize]="true"
+                        [required]="true"
+                        [values]="categories"
+                        label="Categoría fiscal"/>
+
+                <app-form-field
+                    [(value)]="line.baseAmount"
+                    [min]="0.01"
+                    [required]="true"
+                    [step]="0.01"
+                    errorMessage="Obligatorio y mayor que 0"
+                    label="Base imponible"
+                    type="number"/>
+
+                <app-form-field
+                    [(value)]="line.vatRate"
+                    [min]="0"
+                    [required]="true"
+                    [step]="1"
+                    errorMessage="Obligatorio y no negativo"
+                    label="IVA (%)"
+                    type="number"/>
+
+            }
+            @if (analysis) {
+                <button type="button" mat-button (click)="lines.push({})">Añadir tipo de IVA</button>
+                @if (duplicateVat) {
+                    <span role="alert">Agrupa las bases del mismo tipo de IVA en un único gasto.</span>
+                }
+            }
+            <app-form-field
+                [(value)]="expense.withholdingTax"
+                [min]="0"
+                [step]="0.01"
+                errorMessage="No puede ser negativo"
+                [label]="lines.length > 1 ? 'Retención total (se asigna al primer gasto)' : 'Retención'"
+                type="number"/>
+
+            @if (analysis) {
+                <strong>Total calculado {{ total }}</strong>
+                @if (analysis.total != null) {
+                    <span>Total leído en la factura {{ analysis.total }} €</span>
+                }
+            }
+
+            <app-form-field
+                    [(value)]="expense.description"
+                    label="Descripción"/>
+
+            @if (!analysis) {
+                <app-form-field
+                    [(value)]="expense.depreciationRate"
+                    [max]="100"
+                    [min]="1"
+                    [required]="true"
+                    [step]="1"
+                    errorMessage="Obligatorio entre 1 y 100"
+                    label="Corriente (100%) Inversión (1..99%)"
+                    type="number"/>
+
+            }
+            <app-form-field
+                [(value)]="expense.deductibleAmount"
+                [max]="100"
+                [min]="0"
                 [required]="true"
-                [values]="categories"
-                label="Categoria fiscal"/>
+                [step]="0.01"
+                errorMessage="Obligatorio entre 0 y 100"
+                label="Deducible (%)"
+                type="number"/>
 
-        <app-form-field
-            #baseAmountNg
-            [(value)]="expense.baseAmount"
-            [min]="0.01"
-            [required]="true"
-            [step]="0.01"
-            errorMessage="Obligatorio y mayor que 0"
-            label="Base imponible"
-            type="number"/>
+        </div>
 
-        <app-form-field
-            #vatRateNg
-            [(value)]="expense.vatRate"
-            [min]="0"
-            [required]="true"
-            [step]="1"
-            errorMessage="Obligatorio y no negativo"
-            label="IVA (%)"
-            type="number"/>
+        @if (!analysis && isCreate()) {
+            <div class="zone-card zone-card--column">
+                <span class="zone-title">Serie y número (solo para antiguos)</span>
 
-        <app-form-field
-            #withholdingTaxNg
-            [(value)]="expense.withholdingTax"
-            [min]="0"
-            [step]="0.01"
-            errorMessage="No puede ser negativo"
-            label="Retencion"
-            type="number"/>
+                <app-form-select
+                        [(selected)]="expense.series"
+                        [values]="seriesOptions"
+                        label="Serie"/>
 
-        <app-form-field
-                [(value)]="expense.description"
-                label="Descripcion"/>
-
-        <app-form-field
-            #depreciationRateNg
-            [(value)]="expense.depreciationRate"
-            [max]="100"
-            [min]="1"
-            [required]="true"
-            [step]="1"
-            errorMessage="Obligatorio entre 1 y 100"
-            label="Corriente (100%) Inversión (1..99%)"
-            type="number"/>
-
-        <app-form-field
-            #deductibleAmountNg
-            [(value)]="expense.deductibleAmount"
-            [max]="100"
-            [min]="0"
-            [required]="true"
-            [step]="0.01"
-            errorMessage="Obligatorio entre 0 y 100"
-            label="Deducible (%)"
-            type="number"/>
-
-    </div>
-
-    <div class="zone-card zone-card--column">
-        <span class="zone-title">Serie y número (solo para antiguos)</span>
-
-        <app-form-select
-                [(selected)]="expense.series"
-                [values]="seriesOptions"
-                label="Serie"/>
-
-        <app-form-field
-            #numberNg
-            [(value)]="expense.number"
-            [max]="10000"
-            [min]="1"
-            [step]="1"
-            errorMessage="Entero entre 1 y 10000"
-            label="Número"
-            type="number"/>
-    </div>
+                <app-form-field
+                    [(value)]="expense.number"
+                    [max]="10000"
+                    [min]="1"
+                    [step]="1"
+                    errorMessage="Entero entre 1 y 10000"
+                    label="Número"
+                    type="number"/>
+            </div>
+        }
+    }
 </mat-dialog-content>
 
 <mat-dialog-actions>
-    <button mat-dialog-close mat-raised-button>Cancelar</button>
-    @if (isCreate()) {
-        <button (click)="create()"
-                [disabled]="!canSubmit() || formInvalid(baseAmountNg.ngModel, vatRateNg.ngModel, depreciationRateNg.ngModel, deductibleAmountNg.ngModel, withholdingTaxNg.ngModel, numberNg.ngModel)"
-                color="primary"
-                mat-raised-button>
-            <mat-icon matButtonIcon>add</mat-icon>
-            Crear
-        </button>
-    } @else {
-        <button (click)="update()"
-                [disabled]="!canSubmit() || formInvalid(baseAmountNg.ngModel, vatRateNg.ngModel, depreciationRateNg.ngModel, deductibleAmountNg.ngModel, withholdingTaxNg.ngModel, numberNg.ngModel)"
-                color="primary"
-                mat-raised-button>
-            Guardar
-        </button>
+    <button mat-dialog-close mat-raised-button [disabled]="saving">{{ partial ? 'Cerrar' : 'Cancelar' }}</button>
+    @if (!isCreate() && file && !partial) {
+        <button mat-stroked-button [disabled]="saving" (click)="save(true)">Solo adjuntar documento</button>
     }
+    <button mat-raised-button color="primary" (click)="save()" [disabled]="saving || (!partial && !canSubmit())">
+        {{ partial ? 'Reintentar' : !isCreate() ? 'Guardar' : lines.length > 1 ? 'Crear ' + lines.length + ' gastos' : 'Crear gasto' }}
+    </button>
 </mat-dialog-actions>

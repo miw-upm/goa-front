@@ -1,0 +1,25 @@
+import {SupplierInfo} from './supplier-info.model';
+
+export interface ExpenseAnalysis {
+    documentType: 'INVOICE' | 'TICKET' | 'RECEIPT' | 'OTHER';
+    supplier?: Partial<SupplierInfo>;
+    invoiceNumber?: string;
+    issueDate?: string;
+    description?: string;
+    expenses: {baseAmount?: number; vatRate?: number; vatAmount?: number}[];
+    withholdingTax?: number;
+    total?: number;
+    balanced: boolean;
+    warnings: string[];
+}
+
+export interface AnalyzedInvoice {
+    file: File;
+    analysis: ExpenseAnalysis;
+}
+
+export interface ExpenseLine {
+    baseAmount?: number;
+    vatRate?: number;
+    taxCategory?: string;
+}

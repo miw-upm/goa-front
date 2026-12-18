@@ -1,6 +1,9 @@
 import {Component} from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
-import {Observable, of} from 'rxjs';
+import {finalize, Observable, of} from 'rxjs';
+import {MatProgressBar} from '@angular/material/progress-bar';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {documentFormat} from '../../../customer-documents/document-format';
 
 import {ExpenseCreationUpdatingDialogComponent} from '../dialogs/expense-creation-updating-dialog.component';
 import {ExpenseFindCriteria} from '../models/expense-find-criteria.model';
@@ -23,6 +26,7 @@ import {BillingPeriodService} from "../../shared/billing-period.service";
         FilterInputComponent,
         TitleComponent,
         CrudComponent,
+        MatProgressBar,
     ],
     templateUrl: 'expenses.component.html'
 })
@@ -32,9 +36,11 @@ export class ExpensesComponent {
     expense: Observable<Expense>;
     criteria: ExpenseFindCriteria;
     columns = EXPENSES_COLUMNS;
+    analyzing = false;
 
     constructor(
         private readonly dialog: MatDialog,
+        private readonly snackBar: MatSnackBar,
         private readonly expenseService: ExpenseService,
         private readonly billingPeriodService: BillingPeriodService,
         auth: AuthService
@@ -58,6 +64,35 @@ export class ExpensesComponent {
                     - (expense.withholdingTax ?? 0)
             })))
         );
+    }
+
+    analyze(input: HTMLInputElement): void {
+        const file = input.files?.[0];
+        input.value = '';
+        if (!file || this.analyzing) return;
+        const limit = /\.pdf$/i.test(file.name) ? 4_500_000 : 3_750_000;
+        if (!/\.(pdf|jpe?g|png)$/i.test(file.name) || !file.size || file.size > limit) {
+            this.snackBar.open('Selecciona un PDF de hasta 4,5 MB o una imagen JPEG o PNG de hasta 3,75 MB.', 'Cerrar');
+            return;
+        }
+        this.analyzing = true;
+        this.expenseService.analyze(file).pipe(finalize(() => this.analyzing = false)).subscribe({
+            next: analysis => this.dialog.open(ExpenseCreationUpdatingDialogComponent, {
+                width: '720px', data: {analysis, file}
+            }).afterClosed().subscribe(id => this.setEngagementIdAndSearch(id)),
+            error: () => {} // HttpViewBuilder displays the backend error.
+        });
+    }
+
+    readonly fileAction = (expense: Expense) => {
+        if (!expense.documentPath) return undefined;
+        const format = documentFormat(expense.documentPath);
+        return {icon: format?.icon ?? 'attach_file',
+            label: (format?.previewType ? 'Ver ' : 'Descargar ') + expense.documentPath.split('/').pop()};
+    };
+
+    openDocument(expense: Expense): void {
+        this.expenseService.openDocument(expense).subscribe({error: () => {}});
     }
 
     create(): void {
