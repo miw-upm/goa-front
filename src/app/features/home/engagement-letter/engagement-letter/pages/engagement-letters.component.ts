@@ -1,10 +1,12 @@
 import {Component, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {Observable, of} from 'rxjs';
+import {filter, finalize, Observable, of, switchMap} from 'rxjs';
+import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatDialog} from '@angular/material/dialog';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatButtonToggle, MatButtonToggleGroup} from '@angular/material/button-toggle';
 import {ChatbotComponent} from '../../../chatbot/pages/chatbot.component';
+import {documentFormat} from '../../../customer-documents/document-format';
 
 import {SharedEngagementLetterService} from '@features/shared/services/shared-engagement-letter.service';
 import {EngagementLetterService} from '../engagement-letter.service';
@@ -33,11 +35,14 @@ export class EngagementLettersComponent implements OnInit {
     createVisibility = false;
     updateVisibility = false;
     deleteVisibility = false;
+    private selectedLetter?: EngagementLetter;
+    private uploading = false;
     criteria: EngagementLetterFindCriteria = {opened: true};
 
     constructor(private readonly dialog: MatDialog, private readonly engagementLettersService: EngagementLetterService,
                 private readonly sharedEngagementLetterService: SharedEngagementLetterService,
-                private readonly router: Router, private readonly route: ActivatedRoute, auth: AuthService) {
+                private readonly router: Router, private readonly route: ActivatedRoute, auth: AuthService,
+                private readonly snackBar: MatSnackBar) {
         this.printVisibility = auth.untilOperator();
         this.createVisibility = auth.untilManager();
         this.updateVisibility = auth.untilManager();
@@ -91,6 +96,54 @@ export class EngagementLettersComponent implements OnInit {
 
     read(engagement: EngagementLetter): void {
         this.engagementLetter = this.sharedEngagementLetterService.read(engagement.id);
+    }
+
+    readonly fileAction = (letter: EngagementLetter) => {
+        if (letter.budgetOnly || !this.printVisibility) return undefined;
+        if (letter.fileReference) {
+            const format = documentFormat(letter.fileReference);
+            const filename = letter.fileReference.split('/').pop();
+            return {icon: format?.icon ?? 'attach_file', label: (format?.previewType ? 'Ver ' : 'Descargar ') + filename};
+        }
+        if (letter.signed && !this.uploading) {
+            return {icon: 'upload_file', label: 'Subir documento original'};
+        }
+        return undefined;
+    };
+
+    openFile(letter: EngagementLetter, input: HTMLInputElement): void {
+        if (!this.fileAction(letter)) return;
+        if (letter.fileReference) {
+            this.engagementLettersService.openContent(letter).subscribe();
+            return;
+        }
+        this.selectedLetter = letter;
+        input.value = '';
+        input.click();
+    }
+
+    uploadOriginal(input: HTMLInputElement): void {
+        const file = input.files?.[0];
+        const letter = this.selectedLetter;
+        this.selectedLetter = undefined;
+        if (!file || !letter || letter.fileReference || !this.fileAction(letter)) return;
+        if (!/\.pdf$/i.test(file.name) || !file.size || file.size > 25 * 1024 * 1024) {
+            this.snackBar.open('Selecciona un PDF de hasta 25 MB.', 'Cerrar');
+            return;
+        }
+        this.uploading = true;
+        const customer = [letter.owner?.firstName, letter.owner?.familyName].filter(Boolean).join(' ');
+        this.dialog.open(CancelYesDialogComponent, {
+            data: {
+                title: 'Subir documento original',
+                message: `¿Archivar «${file.name}» en la hoja de ${customer} (${letter.legalProcedures[0].title})? ` +
+                    'Una vez archivado, no se podrá sustituir.'
+            }
+        }).afterClosed().pipe(
+            filter(confirmed => confirmed === true),
+            switchMap(() => this.engagementLettersService.uploadOriginal(letter.id, file)),
+            finalize(() => this.uploading = false)
+        ).subscribe(() => this.search());
     }
 
     print(engagement: EngagementLetter): void {

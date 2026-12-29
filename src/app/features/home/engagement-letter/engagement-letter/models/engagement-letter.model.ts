@@ -18,4 +18,6 @@ export interface EngagementLetter {
     legalClause?: string;
     acceptanceEngagements?: AcceptanceEngagement[];
     wetSignature?: boolean;
+    signed?: boolean;
+    fileReference?: string | null;
 }

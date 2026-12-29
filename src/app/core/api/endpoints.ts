@@ -76,6 +76,7 @@ export const ENDPOINTS = {
         pendingSigners: (id: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(id)}/pending-signers`,
         accessLinks: (id: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(id)}/access-links`,
         view: (id: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(id)}/view`,
+        content: (id: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(id)}/content`,
         readDocument: (scope: string, urlId: string, token: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(scope)}/${enc(urlId)}/${enc(token)}`,
         readStatus: (scope: string, urlId: string, token: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(scope)}/${enc(urlId)}/${enc(token)}/read-status`,
         signerDocument: (scope: string, urlId: string, token: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(scope)}/${enc(urlId)}/${enc(token)}`,

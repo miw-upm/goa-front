@@ -3,6 +3,7 @@ import {filter, map, Observable, switchMap} from 'rxjs';
 
 
 import {EngagementLetter} from './models/engagement-letter.model';
+import {documentFormat} from '../../customer-documents/document-format';
 import {EngagementLetterFindCriteria} from './models/engagement-letter-find-criteria.model';
 
 import {SelectLetterLinkDialogComponent} from "./dialogs/select-letter-link-dialog.component";
@@ -41,6 +42,19 @@ export class EngagementLetterService {
         return this.httpService.request()
             .paramsFrom(criteria)
             .get(ENDPOINTS.engagementLetters.root);
+    }
+
+    openContent(letter: EngagementLetter): Observable<void> {
+        const filename = letter.fileReference.split('/').pop();
+        return this.httpService.request().openFile(ENDPOINTS.engagementLetters.content(letter.id), filename,
+            documentFormat(filename)?.previewType);
+    }
+
+    uploadOriginal(id: string, file: File): Observable<void> {
+        const form = new FormData();
+        form.set('file', file);
+        return this.httpService.request().success('Documento original archivado')
+            .post<void>(ENDPOINTS.engagementLetters.content(id), form);
     }
 
     print(id: string): Observable<void> {
