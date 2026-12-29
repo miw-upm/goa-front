@@ -5,7 +5,6 @@ import {RoleGuard} from "@core/auth/role.guard";
 import {Role} from "@core/auth/models/role.model";
 import {UserService} from "./users/users/user.service";
 import {AccessLinksComponent} from "./users/access-links/pages/access-links.component";
-import {AccessLinkService} from "./users/access-links/access-link.service";
 import {LegalTasksComponent} from "./engagement-letter/legal-tasks/pages/legal-tasks.component";
 import {LegalTaskService} from "./engagement-letter/legal-tasks/legal-task.service";
 import {
@@ -93,7 +92,6 @@ export const routes: Routes = [
                 component: AccessLinksComponent,
                 canActivate: [RoleGuard],
                 data: {roles: [Role.ADMIN, Role.MANAGER, Role.LAWYER, Role.OPERATOR]},
-                providers: [AccessLinkService],
             },
             {
                 path: 'legal-tasks',

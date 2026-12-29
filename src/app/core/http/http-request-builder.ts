@@ -41,8 +41,12 @@ export class HttpRequestBuilder {
     }
 
     delete(endpoint: string): Observable<void> {
-        return this.http.delete<void>(endpoint, this.jsonOptions())
+        return this.deleteWithResponse<void>(endpoint)
             .pipe(map(() => void 0));
+    }
+
+    deleteWithResponse<T>(endpoint: string): Observable<T> {
+        return this.http.delete<T>(endpoint, this.jsonOptions());
     }
 
     getBlob(endpoint: string, accept = 'application/pdf, application/json'): Observable<Blob> {

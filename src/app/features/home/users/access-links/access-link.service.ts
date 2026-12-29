@@ -1,5 +1,5 @@
 import {Injectable} from "@angular/core";
-import {Observable} from "rxjs";
+import {Observable, Subject, tap} from "rxjs";
 import {ENDPOINTS} from "@core/api/endpoints";
 import {HttpService} from "@shared/ui/api/http.service";
 import {SharedAccessLinkService} from "@features/shared/services/shared-access-link.service";
@@ -9,6 +9,9 @@ import {AccessLinkFindCriteria} from "./access-link-find-criteria.model";
 
 @Injectable({providedIn: 'root'})
 export class AccessLinkService {
+    private readonly expiredDeleted = new Subject<void>();
+    readonly expiredDeleted$ = this.expiredDeleted.asObservable();
+
     constructor(private readonly httpService: HttpService, private readonly sharedAccessLinkService: SharedAccessLinkService) {
     }
 
@@ -20,6 +23,11 @@ export class AccessLinkService {
         return this.httpService.request()
             .paramsFrom(criteria)
             .get<AccessLink[]>(ENDPOINTS.accessLink.root);
+    }
+
+    deleteExpired(): Observable<number> {
+        return this.httpService.request().deleteWithResponse<number>(ENDPOINTS.accessLink.expired)
+            .pipe(tap(() => this.expiredDeleted.next()));
     }
 
     delete(id: string) {

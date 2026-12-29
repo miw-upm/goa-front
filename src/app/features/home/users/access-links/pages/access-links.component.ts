@@ -1,6 +1,7 @@
 import {Component} from "@angular/core";
 import {FormsModule} from "@angular/forms";
 import {MatDialog} from "@angular/material/dialog";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {MatSlideToggle} from "@angular/material/slide-toggle";
 import {Observable, of} from "rxjs";
 
@@ -17,12 +18,10 @@ import {ACCESS_LINKS_COLUMNS} from "./access-links-columns.config";
 
 @Component({
     standalone: true,
-    providers: [AccessLinkService],
     imports: [FormsModule, MatSlideToggle, FilterInputComponent, TitleComponent, CrudComponent],
     templateUrl: 'access-links.component.html'
 })
 export class AccessLinksComponent {
-    visible: boolean = true;
     title = 'Access Links';
     criteria: AccessLinkFindCriteria;
 
@@ -30,9 +29,10 @@ export class AccessLinksComponent {
     accessLink: Observable<any>;
     columns = ACCESS_LINKS_COLUMNS;
 
-    constructor(private readonly dialog: MatDialog, private readonly accessLinkService: AccessLinkService, auth: AuthService) {
-        this.visible = auth.isAdmin();
+    constructor(private readonly dialog: MatDialog, private readonly accessLinkService: AccessLinkService,
+                readonly auth: AuthService) {
         this.resetSearch();
+        this.accessLinkService.expiredDeleted$.pipe(takeUntilDestroyed()).subscribe(() => this.search());
     }
 
     resetSearch(): void {

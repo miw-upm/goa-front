@@ -52,6 +52,18 @@
                 <mat-icon>download</mat-icon>
                 <span>Descargas</span>
             </button>
+            @if (isAdmin()) {
+                <button [matMenuTriggerFor]="administrationMenu" class="nav-btn" mat-button>
+                    <mat-icon>admin_panel_settings</mat-icon>
+                    <span>Administración</span>
+                </button>
+                <mat-menu #administrationMenu="matMenu">
+                    <button mat-menu-item (click)="deleteExpiredLinks()" [disabled]="cleaningLinks">
+                        <mat-icon>cleaning_services</mat-icon>
+                        <span>Limpieza de enlaces caducados</span>
+                    </button>
+                </mat-menu>
+            }
         </nav>
     }
 

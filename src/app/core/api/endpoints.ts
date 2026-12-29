@@ -66,6 +66,7 @@ export const ENDPOINTS = {
 
     accessLink: {
         root: ACCESS_LINK_ROOT,
+        expired: `${ACCESS_LINK_ROOT}/expired`,
         byId: (id: string) => `${ACCESS_LINK_ROOT}/${enc(id)}`,
     },
 
