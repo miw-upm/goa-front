@@ -1,7 +1,9 @@
-import {Component} from '@angular/core';
+import {Payment} from '../../payments/models/payment.model';
+import {Component, Inject} from '@angular/core';
 import {FormsModule, NgModel} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {
+    MAT_DIALOG_DATA,
     MatDialogActions,
     MatDialogClose,
     MatDialogContent,
@@ -38,12 +40,14 @@ import {User} from "@features/shared/models/user.model";
 })
 export class InvoiceCreationDialogComponent {
     invoice: Invoice;
+    amount?: number;
     selectedUser?: User;
     baseExpense?: string | number;
     vatExpense?: string | number;
     private operationDateValue: Date | null = null;
 
     constructor(
+        @Inject(MAT_DIALOG_DATA) readonly payment: Payment | null,
         private readonly invoiceService: InvoiceService,
         private readonly dialogRef: MatDialogRef<InvoiceCreationDialogComponent>
     ) {
@@ -51,10 +55,15 @@ export class InvoiceCreationDialogComponent {
             billingInfo: {
                 userId: undefined,
             },
-            concept: '',
             baseAmount: undefined,
+            concept: payment ? 'Consulta con letrada' : '',
             discounts: [],
         };
+        if (payment) {
+            this.selectedUser = {...payment.user, firstName: payment.user.firstName ?? ''};
+            this.operationDate = payment.date;
+            this.amount = Number(payment.amount);
+        }
     }
 
     get operationDate(): Date | null {
@@ -93,7 +102,7 @@ export class InvoiceCreationDialogComponent {
         return {
             userId: this.selectedUser!.id!,
             concept: this.invoice.concept,
-            baseAmount: Number(this.invoice.baseAmount),
+            ...(this.payment ? {totalAmount: Number(this.amount)} : {baseAmount: Number(this.amount)}),
             withholdingRate: this.optionalNumber(this.invoice.withholdingRate),
             baseExpense: this.optionalNumber(this.baseExpense),
             vatExpense: this.optionalNumber(this.vatExpense),
@@ -103,8 +112,8 @@ export class InvoiceCreationDialogComponent {
 
     private hasRequiredValues(): boolean {
         return !!this.invoice.concept?.trim()
-            && Number.isFinite(Number(this.invoice.baseAmount))
-            && Number(this.invoice.baseAmount) > 0
+            && Number.isFinite(Number(this.amount))
+            && Number(this.amount) > 0
             && this.validOptionalRate(this.invoice.withholdingRate)
             && this.validOptionalAmount(this.baseExpense)
             && this.validOptionalAmount(this.vatExpense);
@@ -130,11 +139,11 @@ export class InvoiceCreationDialogComponent {
         return value === undefined || value === '';
     }
 
-    private parseDate(value: Date | string | null | undefined): Date | null {
+    private parseDate(value: string | null | undefined): Date | null {
         if (!value) {
             return null;
         }
-        const date = new Date(value);
+        const date = new Date(value.length === 10 ? value + 'T00:00:00' : value);
         return Number.isNaN(date.getTime()) ? null : date;
     }
 
