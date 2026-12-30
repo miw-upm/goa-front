@@ -9,14 +9,22 @@ import {CustomerDocument} from './customer-document.model';
 export class CustomerDocumentService {
     constructor(private readonly http: HttpService) {}
 
-    find(customerId?: string, title?: string, summary?: string, engagementId?: string): Observable<CustomerDocument[]> {
-        return this.http.request().paramsFrom({customerId, engagementId, title: title?.trim() || undefined, summary: summary?.trim() || undefined})
-            .get(ENDPOINTS.customerDocuments.root);
+    findFolders(customerId: string): Observable<string[]> {
+        return this.http.request().param('customerId', customerId).get(ENDPOINTS.customerDocuments.folders);
     }
 
-    create(customerId: string, title: string, summary: string, file: File, engagementId?: string): Observable<CustomerDocument> {
+    find(customerId?: string, title?: string, summary?: string, engagementId?: string, folder?: string): Observable<CustomerDocument[]> {
+        return this.http.request().paramsFrom({
+            customerId, engagementId, title: title?.trim() || undefined,
+            summary: summary?.trim() || undefined, folder: folder?.trim() || undefined
+        }).get(ENDPOINTS.customerDocuments.root);
+    }
+
+    create(customerId: string, title: string, summary: string, file: File, engagementId?: string,
+           folder?: string): Observable<CustomerDocument> {
         const form = new FormData();
         if (engagementId) form.set('engagementId', engagementId);
+        if (folder?.trim()) form.set('folder', folder.trim());
         form.set('customerId', customerId);
         form.set('title', title.trim());
         form.set('summary', summary.trim());

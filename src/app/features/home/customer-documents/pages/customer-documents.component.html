@@ -2,6 +2,7 @@
 <div class="filters-card">
     <app-customer-selector class="customer-filter" [filter]="true" [customer]="customer" (customerChange)="select($event)"/>
     <app-engagement-letter-selector class="customer-filter" [(letter)]="selectedEngagementLetter" [budgetOnly]="false" [filter]="true"/>
+    <app-filter-input [(value)]="folder" (enter)="search()" title="Carpeta"/>
     <app-filter-input [(value)]="title" (enter)="search()" title="Título"/>
     <app-filter-input [(value)]="summary" (enter)="search()" title="Resumen"/>
 </div>

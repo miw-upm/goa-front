@@ -34,6 +34,7 @@ import {CustomerDocumentCreationUpdatingDialogComponent} from '../dialogs/custom
 export class CustomerDocumentsComponent {
     customer?: User;
     selectedEngagementLetter?: EngagementLetter;
+    folder = '';
     title = '';
     summary = '';
     documents: Observable<CustomerDocument[]> = of([]);
@@ -46,6 +47,7 @@ export class CustomerDocumentsComponent {
             fieldsTitle: ['engagement.owner.firstName', 'engagement.owner.familyName'],
             fields: ['displayProcedures']
         },
+        {key: 'displayFolder', label: 'Carpeta'},
         {key: 'title', label: 'Título'},
         {key: 'displaySummary', label: 'Resumen'}
     ];
@@ -58,12 +60,16 @@ export class CustomerDocumentsComponent {
     }
 
     select(customer?: User): void {
+        if (this.customer?.id !== customer?.id) {
+            this.folder = '';
+        }
         this.customer = customer;
         this.documents = of([]);
     }
 
     get canSearch(): boolean {
-        return !!(this.customer?.id || this.selectedEngagementLetter?.id || this.title?.trim() || this.summary?.trim());
+        return !!(this.customer?.id || this.selectedEngagementLetter?.id || this.folder?.trim()
+            || this.title?.trim() || this.summary?.trim());
     }
 
     search(): void {
@@ -71,9 +77,11 @@ export class CustomerDocumentsComponent {
             this.documents = of([]);
             return;
         }
-        this.documents = this.customerDocumentService.find(this.customer?.id, this.title, this.summary, this.selectedEngagementLetter?.id).pipe(
+        this.documents = this.customerDocumentService.find(this.customer?.id, this.title, this.summary,
+            this.selectedEngagementLetter?.id, this.folder).pipe(
             map(documents => documents.map(document => ({
                 ...document,
+                displayFolder: document.folder ?? 'Raíz',
                 displayProcedures: document.engagement?.procedureTitles?.join(' · '),
                 displaySummary: document.summary.replace(/\*\*(.+?)\*\*/gs, '$1')
             })))
@@ -91,6 +99,9 @@ export class CustomerDocumentsComponent {
                 this.selectedEngagementLetter = undefined;
             }
             this.select(saved.customer);
+            if (this.folder?.trim()) {
+                this.folder = saved.folder ?? '';
+            }
             this.search();
         });
     }
@@ -105,7 +116,9 @@ export class CustomerDocumentsComponent {
         });
     }
 
-    read({displaySummary, displayProcedures, ...document}: CustomerDocument & {displaySummary: string; displayProcedures?: string}): void {
+    read({displaySummary, displayProcedures, displayFolder, ...document}: CustomerDocument & {
+        displaySummary: string; displayProcedures?: string; displayFolder: string
+    }): void {
         this.detail = of({...document, summary: displaySummary});
     }
 

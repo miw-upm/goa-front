@@ -1,4 +1,9 @@
 import {Component, Inject, Optional} from '@angular/core';
+import {AsyncPipe} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {Observable, of} from 'rxjs';
 import {MatButton} from '@angular/material/button';
 import {
     MAT_DIALOG_DATA,
@@ -11,6 +16,7 @@ import {
 import {MatIcon} from '@angular/material/icon';
 
 import {CustomerSelectorComponent} from '@features/shared/ui/customer-selector.component';
+import {User} from '@features/shared/models/user.model';
 import {EngagementLetterSelectorComponent} from '@features/shared/ui/engagement-letter-selector.component';
 import {FormFieldComponent} from '@shared/ui/inputs/forms/form-field.component';
 import {FormFileComponent} from '@shared/ui/inputs/forms/form-file.component';
@@ -23,6 +29,10 @@ import {CustomerDocumentService} from '../customer-document.service';
 @Component({
     standalone: true,
     imports: [
+        AsyncPipe,
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
         MatDialogTitle,
         MatDialogContent,
         MatDialogActions,
@@ -41,6 +51,7 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
     title: string;
     document: Partial<CustomerDocument>;
     selectedEngagementLetter?: EngagementLetter;
+    folders: Observable<string[]> = of([]);
     readonly acceptedDocuments = acceptedDocuments;
     file?: File;
 
@@ -57,6 +68,9 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
     ) {
         this.title = data?.id ? 'Editar documento' : 'Nuevo documento';
         this.document = {title: '', summary: '', ...data};
+        if (this.isCreate() && data?.customer?.id) {
+            this.folders = this.customerDocumentService.findFolders(data.customer.id);
+        }
         const engagement = data?.engagement;
         if (engagement) {
             this.selectedEngagementLetter = {
@@ -65,6 +79,20 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
                 legalProcedures: engagement.procedureTitles.map(title => ({title}))
             };
         }
+    }
+
+    selectCustomer(customer?: User): void {
+        this.document.customer = customer;
+        this.document.folder = undefined;
+        this.selectedEngagementLetter = undefined;
+        this.folders = customer?.id ? this.customerDocumentService.findFolders(customer.id) : of([]);
+    }
+
+    selectEngagementLetter(letter?: EngagementLetter): void {
+        if (this.isCreate() && !this.document.customer && letter?.owner) {
+            this.selectCustomer(letter.owner);
+        }
+        this.selectedEngagementLetter = letter;
     }
 
     isCreate(): boolean {
@@ -81,8 +109,8 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
             return;
         }
         this.saving = true;
-        const {customer, title, summary} = this.document;
-        this.customerDocumentService.create(customer.id, title, summary, this.file, this.selectedEngagementLetter?.id)
+        const {customer, title, summary, folder} = this.document;
+        this.customerDocumentService.create(customer.id, title, summary, this.file, this.selectedEngagementLetter?.id, folder)
             .subscribe({
                 next: saved => this.dialogRef.close(saved),
                 error: () => this.saving = false

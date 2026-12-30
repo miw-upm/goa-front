@@ -6,16 +6,29 @@
             title=""
             [customer]="document.customer"
             [confirmRemoval]="false"
-            (customerChange)="document.customer = $event; selectedEngagementLetter = undefined"/>
+            (customerChange)="selectCustomer($event)"/>
     }
 
     <app-engagement-letter-selector
         title="Hoja de encargo (opcional)"
         [budgetOnly]="false"
         [letter]="selectedEngagementLetter"
-        (letterChange)="selectedEngagementLetter = $event; document.customer = document.customer || $event?.owner"/>
+        (letterChange)="selectEngagementLetter($event)"/>
 
     <div class="zone-card zone-card--column">
+        @if (isCreate()) {
+            <mat-form-field class="full-width">
+                <mat-label>Carpeta (opcional)</mat-label>
+                <input matInput [(ngModel)]="document.folder" list="customer-document-folders"
+                       [disabled]="!document.customer?.id" placeholder="Elige una carpeta o escribe una nueva"/>
+                <datalist id="customer-document-folders">
+                    @for (folder of folders | async; track folder) {
+                        <option [value]="folder"></option>
+                    }
+                </datalist>
+                <mat-hint>Déjalo vacío para guardar en la raíz del cliente.</mat-hint>
+            </mat-form-field>
+        }
         <app-form-field [(value)]="document.title" [required]="true" label="Título"/>
         <app-form-textarea [(value)]="document.summary" [required]="true" [rows]="7" label="Resumen"/>
         @if (isCreate()) {

@@ -10,6 +10,7 @@ export interface CustomerDocument {
     };
     title: string;
     summary: string;
+    folder?: string | null;
     fileReference: string;
     createdAt: string;
     createdBy: User;
