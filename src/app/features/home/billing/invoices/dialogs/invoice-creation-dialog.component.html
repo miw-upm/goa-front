@@ -1,4 +1,4 @@
-<h4 mat-dialog-title>{{ payment ? 'Generar proforma' : 'Creación manual de factura' }}</h4>
+<h4 mat-dialog-title>{{ draft ? 'Generar proforma' : 'Creación manual de factura' }}</h4>
 
 <mat-dialog-content>
     <app-customer-selector title="Cliente de facturacion" [(customer)]="selectedUser"/>
@@ -19,7 +19,7 @@
             [required]="true"
             [step]="0.01"
             errorMessage="Obligatorio y mayor que 0"
-            [label]="payment ? 'Importe con IVA' : 'Base imponible'"
+            [label]="draft ? 'Importe con IVA' : 'Base imponible'"
             type="number"/>
 
         <app-form-field

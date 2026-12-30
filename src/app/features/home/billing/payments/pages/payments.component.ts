@@ -41,13 +41,13 @@ export class PaymentsComponent {
     }
 
     readonly proformaAction = (payment: Payment) =>
-        payment.user?.id && !payment.engagement?.id && payment.invoiced === false
+        payment.proforma
             ? {icon: 'receipt_long', label: 'Generar proforma'}
             : null;
 
     generateProforma(payment: Payment): void {
         if (this.proformaAction(payment)) {
-            this.dialog.open(InvoiceCreationDialogComponent, {width: '720px', data: payment});
+            this.dialog.open(InvoiceCreationDialogComponent, {width: '720px', data: {...payment.proforma, paymentId: payment.id, user: payment.user}});
         }
     }
 

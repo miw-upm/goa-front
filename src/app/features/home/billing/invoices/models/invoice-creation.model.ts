@@ -1,5 +1,6 @@
 export interface InvoiceCreation {
     userId: string;
+    paymentId?: string;
     concept: string;
     baseAmount?: number;
     totalAmount?: number;

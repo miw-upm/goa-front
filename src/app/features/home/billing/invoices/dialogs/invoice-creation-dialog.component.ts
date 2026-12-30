@@ -1,4 +1,3 @@
-import {Payment} from '../../payments/models/payment.model';
 import {Component, Inject} from '@angular/core';
 import {FormsModule, NgModel} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -47,7 +46,7 @@ export class InvoiceCreationDialogComponent {
     private operationDateValue: Date | null = null;
 
     constructor(
-        @Inject(MAT_DIALOG_DATA) readonly payment: Payment | null,
+        @Inject(MAT_DIALOG_DATA) readonly draft: {user: User; paymentId: string; concept: string; operationDate: string; totalAmount: number} | null,
         private readonly invoiceService: InvoiceService,
         private readonly dialogRef: MatDialogRef<InvoiceCreationDialogComponent>
     ) {
@@ -56,14 +55,12 @@ export class InvoiceCreationDialogComponent {
                 userId: undefined,
             },
             baseAmount: undefined,
-            concept: payment ? 'Consulta con letrada' : '',
+            concept: draft?.concept ?? '',
             discounts: [],
         };
-        if (payment) {
-            this.selectedUser = {...payment.user, firstName: payment.user.firstName ?? ''};
-            this.operationDate = payment.date;
-            this.amount = Number(payment.amount);
-        }
+        this.selectedUser = draft?.user;
+        this.operationDate = draft?.operationDate;
+        this.amount = draft?.totalAmount;
     }
 
     get operationDate(): Date | null {
@@ -102,7 +99,7 @@ export class InvoiceCreationDialogComponent {
         return {
             userId: this.selectedUser!.id!,
             concept: this.invoice.concept,
-            ...(this.payment ? {totalAmount: Number(this.amount)} : {baseAmount: Number(this.amount)}),
+            ...(this.draft ? {paymentId: this.draft.paymentId, totalAmount: Number(this.amount)} : {baseAmount: Number(this.amount)}),
             withholdingRate: this.optionalNumber(this.invoice.withholdingRate),
             baseExpense: this.optionalNumber(this.baseExpense),
             vatExpense: this.optionalNumber(this.vatExpense),
