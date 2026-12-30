@@ -15,7 +15,6 @@ export interface NetIncomeBreakdown {
     investmentAmortization: number;
     withholdings: number;
     nonInvoiceIncome: number;
-    expenseWithholdings: number;
     netIncome: number;
 }
 

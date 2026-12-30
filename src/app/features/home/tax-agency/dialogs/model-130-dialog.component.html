@@ -26,10 +26,6 @@
             <td align="right">{{ amount(summary.netIncomeBreakdown.investmentAmortization) | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
         </tr>
         <tr>
-            <td>Retenciones en gastos</td>
-            <td align="right">{{ summary.netIncomeBreakdown.expenseWithholdings | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
-        </tr>
-        <tr>
             <td>Retenciones soportadas en ingresos sin facturación</td>
             <td align="right">{{ amount(summary.netIncomeBreakdown.withholdings) | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
         </tr>
