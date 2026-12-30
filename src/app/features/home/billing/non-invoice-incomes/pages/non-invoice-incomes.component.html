@@ -1,0 +1,9 @@
+<app-title title="Ingresos sin factura" subtitle="Gestión" [createAction]="true" (create)="edit()"/>
+<div class="filters-card">
+    <app-filter-input title="Pagador o NIF" [(value)]="payer" (enter)="search()"/>
+    <app-filter-date title="Desde" [(date)]="fromDate" (enter)="search()"/>
+</div>
+<app-crud title="Ingresos sin factura" [columns]="columns" [data]="incomes" [item]="item"
+          (searchAll)="search()" (create)="edit()" (update)="edit($event)" (read)="item = service.read($event.id)"
+          [deleteAction]="canDelete" [secureDelete]="true" (delete)="delete($event)"
+          [fileAction]="fileAction" (openFile)="service.open($event)"/>

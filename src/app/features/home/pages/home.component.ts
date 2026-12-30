@@ -30,7 +30,7 @@ import {
 import {Model130DialogComponent} from '../tax-agency/dialogs/model-130-dialog.component';
 import {Model303DialogComponent} from '../tax-agency/dialogs/model-303-dialog.component';
 import {TaxAgencyService} from '../tax-agency/tax-agency.service';
-import {Model130} from '../tax-agency/models/model-130.model';
+import {Model100, Model130} from '../tax-agency/models/model-130.model';
 import {Model303} from '../tax-agency/models/model-303.model';
 
 @Component({
@@ -150,10 +150,16 @@ export class HomeComponent {
             .subscribe(model303 => this.showModel303(model303));
     }
 
+    openModel100(): void {
+        this.requestTaxAgencyPeriod('Modelo 100 · Resumen anual', 'Consultar', 'summarize', {annual: true})
+            .pipe(switchMap(result => this.taxAgencyService.model100(result.year)))
+            .subscribe(summary => this.showIncomeSummary(summary));
+    }
+
     openModel130(): void {
         this.requestTaxAgencyPeriod('Modelo 130', 'Enviar', 'send', {showTo: true})
             .pipe(switchMap(result => this.taxAgencyService.model130(result.year, result.quarter, result.to!)))
-            .subscribe(model130 => this.showModel130(model130));
+            .subscribe(model130 => this.showIncomeSummary(model130));
     }
 
     isAuthenticated(): boolean {
@@ -196,7 +202,7 @@ export class HomeComponent {
         title: string,
         submitLabel = 'Descargar CSV',
         submitIcon = 'download',
-        options?: Pick<InvoiceIssuedBookDialogData, 'showRange' | 'showTo'>
+        options?: Pick<InvoiceIssuedBookDialogData, 'showRange' | 'showTo' | 'annual'>
     ): Observable<InvoiceIssuedBookDialogResult> {
         return this.dialog.open<InvoiceIssuedBookDialogComponent, InvoiceIssuedBookDialogData, InvoiceIssuedBookDialogResult>(
             InvoiceIssuedBookDialogComponent,
@@ -215,10 +221,10 @@ export class HomeComponent {
         });
     }
 
-    private showModel130(model130: Model130): void {
+    private showIncomeSummary(summary: Model100 | Model130): void {
         this.dialog.open(Model130DialogComponent, {
             width: '560px',
-            data: model130
+            data: summary
         });
     }
 

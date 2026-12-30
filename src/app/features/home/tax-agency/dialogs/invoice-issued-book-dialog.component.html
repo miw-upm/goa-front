@@ -10,12 +10,14 @@
         errorMessage="Introduce un a&ntilde;o v&aacute;lido"
         label="A&ntilde;o"
         type="number"/>
-    <app-form-select
+    @if (!annual) {
+        <app-form-select
             [(selected)]="quarter"
             [labels]="quarterLabels"
             [required]="true"
             [values]="quarters"
             label="Trimestre"/>
+    }
     @if (showRange) {
         <app-form-field
                 [(value)]="from"

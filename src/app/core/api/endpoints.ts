@@ -12,6 +12,7 @@ const AUTHORIZATION_PURPOSE_TEMPLATE_ROOT = `${environment.REST_ENGAGEMENT}/auth
 const EXPENSE_ROOT = `${environment.REST_BILLING}/expenses`;
 const INCOME_ROOT = `${environment.REST_BILLING}/incomes`;
 const INVOICE_ROOT = `${environment.REST_BILLING}/invoices`;
+const NON_INVOICE_ROOT = `${environment.REST_BILLING}/non-invoice-incomes`;
 const PAYMENT_ROOT = `${environment.REST_BILLING}/payments`;
 const TAX_AGENCY_ROOT = `${environment.REST_BILLING}/tax-agency`;
 const ADMINISTRATIVE_AUTHORIZATION_ROOT = `${environment.REST_ENGAGEMENT}/administrative-authorizations`;
@@ -129,6 +130,14 @@ export const ENDPOINTS = {
         manualRectification: () => `${INVOICE_ROOT}/rectification/manual`,
     },
 
+    nonInvoiceIncomes: {
+        root: NON_INVOICE_ROOT,
+        netAmount: `${NON_INVOICE_ROOT}/net-amount`,
+        byId: (id: string) => `${NON_INVOICE_ROOT}/${enc(id)}`,
+        content: (id: string) => `${NON_INVOICE_ROOT}/${enc(id)}/content`,
+        payers: `${NON_INVOICE_ROOT}/payers`,
+    },
+
     payments: {
         root: PAYMENT_ROOT,
         byId: (id: string) => `${PAYMENT_ROOT}/${enc(id)}`,
@@ -139,6 +148,7 @@ export const ENDPOINTS = {
         receivedBook: () => `${TAX_AGENCY_ROOT}/received-book`,
         receivedBookZeroVat: () => `${TAX_AGENCY_ROOT}/received-book-zero-vat`,
         model303: () => `${TAX_AGENCY_ROOT}/models/303`,
+        model100: () => `${TAX_AGENCY_ROOT}/models/100`,
         model130: () => `${TAX_AGENCY_ROOT}/models/130`,
     },
 

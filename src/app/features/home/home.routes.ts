@@ -166,6 +166,13 @@ export const routes: Routes = [
                 providers: [ExpenseService],
             },
             {
+                path: 'non-invoice-incomes',
+                loadComponent: () => import('./billing/non-invoice-incomes/pages/non-invoice-incomes.component')
+                    .then(module => module.NonInvoiceIncomesComponent),
+                canActivate: [RoleGuard],
+                data: {roles: [Role.ADMIN, Role.MANAGER, Role.OPERATOR]},
+            },
+            {
                 path: 'payments',
                 component: PaymentsComponent,
                 canActivate: [RoleGuard],

@@ -68,7 +68,7 @@ export class PaymentCreationUpdatingDialogComponent {
         private readonly dialogRef: MatDialogRef<PaymentCreationUpdatingDialogComponent>,
         @Optional() @Inject(MAT_DIALOG_DATA) data?: Payment
     ) {
-        this.title = data?.id ? 'Edicion de Ingreso' : 'Creacion de Ingreso';
+        this.title = data?.id ? 'Editar ingreso de cliente' : 'Nuevo ingreso de cliente';
         this.payment = {
             id: data?.id,
             date: data?.date,

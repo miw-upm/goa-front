@@ -29,6 +29,7 @@ export type InvoiceIssuedBookDialogData = {
     submitIcon?: string;
     showRange?: boolean;
     showTo?: boolean;
+    annual?: boolean;
 };
 
 @Component({
@@ -51,6 +52,7 @@ export class InvoiceIssuedBookDialogComponent {
     readonly submitIcon: string;
     readonly showRange: boolean;
     readonly showTo: boolean;
+    readonly annual: boolean;
     readonly quarters: Observable<string[]> = of(['T1', 'T2', 'T3', 'T4']);
     readonly quarterLabels: Record<string, string> = {
         T1: 'T1 (enero - marzo)',
@@ -70,6 +72,7 @@ export class InvoiceIssuedBookDialogComponent {
         this.title = data?.title ?? 'Libro de facturas expedidas';
         this.submitLabel = data?.submitLabel ?? 'Descargar CSV';
         this.submitIcon = data?.submitIcon ?? 'download';
+        this.annual = !!data?.annual;
         this.showRange = data?.showRange ?? false;
         this.showTo = this.showRange || (data?.showTo ?? false);
     }

@@ -154,7 +154,11 @@
     @if (isAuthorized()) {
         <button mat-menu-item routerLink="/home/payments">
             <mat-icon>trending_up</mat-icon>
-            <span>Ingresos</span>
+            <span>Ingresos de clientes</span>
+        </button>
+        <button mat-menu-item routerLink="/home/non-invoice-incomes">
+            <mat-icon>trending_up</mat-icon>
+            <span>Ingresos sin factura</span>
         </button>
         <button mat-menu-item routerLink="/home/invoices">
             <mat-icon>document_scanner</mat-icon>
@@ -188,6 +192,10 @@
     <button (click)="openModel303()" mat-menu-item>
         <mat-icon>fact_check</mat-icon>
         <span>Modelo 303</span>
+    </button>
+    <button (click)="openModel100()" mat-menu-item>
+        <mat-icon>summarize</mat-icon>
+        <span>Modelo 100 · Resumen anual</span>
     </button>
     <button (click)="openModel130()" mat-menu-item>
         <mat-icon>calculate</mat-icon>

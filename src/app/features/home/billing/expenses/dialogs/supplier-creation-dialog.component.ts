@@ -1,7 +1,8 @@
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {NgModel} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {
+    MAT_DIALOG_DATA,
     MatDialogActions,
     MatDialogClose,
     MatDialogContent,
@@ -27,6 +28,9 @@ import {SupplierInfo} from '../models/supplier-info.model';
     templateUrl: 'supplier-creation-dialog.component.html'
 })
 export class SupplierCreationDialogComponent {
+    readonly labels: {title: string; name: string; identity: string} = inject(MAT_DIALOG_DATA, {optional: true})
+        ?? {title: 'Crear proveedor', name: 'Nombre', identity: 'Identificacion'};
+
     supplier: SupplierInfo = {
         name: '',
         identity: ''

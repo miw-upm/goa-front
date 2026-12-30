@@ -1,4 +1,4 @@
-<h4 mat-dialog-title>Crear proveedor</h4>
+<h4 mat-dialog-title>{{ labels.title }}</h4>
 
 <mat-dialog-content>
     <app-form-field
@@ -6,13 +6,13 @@
         [(value)]="supplier.name"
         [required]="true"
         errorMessage="Obligatorio"
-        label="Nombre"/>
+        [label]="labels.name"/>
     <app-form-field
         #identityNg
         [(value)]="supplier.identity"
         [required]="true"
         errorMessage="Obligatorio"
-        label="Identificacion"/>
+        [label]="labels.identity"/>
 </mat-dialog-content>
 
 <mat-dialog-actions>
