@@ -49,6 +49,7 @@ import {CustomerDocumentService} from '../customer-document.service';
 })
 export class CustomerDocumentCreationUpdatingDialogComponent {
     title: string;
+    readonly fixedFolder: boolean;
     document: Partial<CustomerDocument>;
     selectedEngagementLetter?: EngagementLetter;
     folders: Observable<string[]> = of([]);
@@ -68,7 +69,8 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
     ) {
         this.title = data?.id ? 'Editar documento' : 'Nuevo documento';
         this.document = {title: '', summary: '', ...data};
-        if (this.isCreate() && data?.customer?.id) {
+        this.fixedFolder = this.isCreate() && !!data?.folder;
+        if (this.isCreate() && !this.fixedFolder && data?.customer?.id) {
             this.folders = this.customerDocumentService.findFolders(data.customer.id);
         }
         const engagement = data?.engagement;
@@ -76,7 +78,7 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
             this.selectedEngagementLetter = {
                 id: engagement.id,
                 owner: engagement.owner,
-                legalProcedures: engagement.procedureTitles.map(title => ({title}))
+                legalProcedures: engagement.procedureTitles?.map(title => ({title}))
             };
         }
     }

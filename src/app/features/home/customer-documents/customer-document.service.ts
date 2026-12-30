@@ -13,10 +13,11 @@ export class CustomerDocumentService {
         return this.http.request().param('customerId', customerId).get(ENDPOINTS.customerDocuments.folders);
     }
 
-    find(customerId?: string, title?: string, summary?: string, engagementId?: string, folder?: string): Observable<CustomerDocument[]> {
+    find(customerId?: string, title?: string, summary?: string, engagementId?: string, folder?: string,
+         exactFolder?: boolean): Observable<CustomerDocument[]> {
         return this.http.request().paramsFrom({
             customerId, engagementId, title: title?.trim() || undefined,
-            summary: summary?.trim() || undefined, folder: folder?.trim() || undefined
+            summary: summary?.trim() || undefined, folder: folder?.trim() || undefined, exactFolder
         }).get(ENDPOINTS.customerDocuments.root);
     }
 

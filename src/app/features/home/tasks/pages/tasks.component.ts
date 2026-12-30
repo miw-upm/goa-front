@@ -13,6 +13,7 @@ import {FilterInputComponent} from '@shared/ui/inputs/filters/filter-input.compo
 import {TitleComponent} from '@shared/ui/title/title.component';
 import {TaskService} from '../task.service';
 import {priorityLabels, Task, TaskStatus} from '../task.model';
+import {CustomerDocumentsComponent} from '../../customer-documents/pages/customer-documents.component';
 import {CallUser} from '../../phone-calls/phone-call.model';
 
 @Component({
@@ -79,6 +80,15 @@ export class TasksComponent {
         this.dialog.open(TaskCreationDialogComponent, {data: row, width: '680px', maxWidth: '96vw', disableClose: true})
             .afterClosed().subscribe(saved => {
             if (saved) this.refresh();
+        });
+    }
+
+    readonly fileAction = (task: Task) => task.customer?.id && task.folder
+        ? {icon: 'folder', label: 'Ver documentos de ' + task.folder} : undefined;
+
+    openDocuments({customer, engagement, folder}: Task): void {
+        this.dialog.open(CustomerDocumentsComponent, {
+            data: {customer, engagement, folder}, width: '1000px', maxWidth: '96vw'
         });
     }
 

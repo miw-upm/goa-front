@@ -19,6 +19,7 @@ export function phoneCallDetail(call: PhoneCall): object {
         Procedimientos: call.engagement?.procedureTitles?.join(', '),
         ...(task && {
             Tipo: task.type,
+            Carpeta: task.folder,
             Tarea: task.description,
             Prioridad: priorityLabels[task.priority],
             'Fecha de creación': formatDate(task.createdAt, 'dd/MM/yyyy HH:mm', 'en-US'),

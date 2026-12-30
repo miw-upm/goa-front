@@ -1,5 +1,6 @@
-import {Component} from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
+import {Component, inject} from '@angular/core';
+import {MatButton} from '@angular/material/button';
+import {MAT_DIALOG_DATA, MatDialog, MatDialogModule} from '@angular/material/dialog';
 import {map, Observable, of} from 'rxjs';
 import {AuthService} from '@core/auth/auth.service';
 import {User} from '@features/shared/models/user.model';
@@ -17,7 +18,8 @@ import {CustomerDocumentCreationUpdatingDialogComponent} from '../dialogs/custom
 
 @Component({
     standalone: true,
-    imports: [TitleComponent, CustomerSelectorComponent, EngagementLetterSelectorComponent, FilterInputComponent, CrudComponent],
+    imports: [TitleComponent, CustomerSelectorComponent, EngagementLetterSelectorComponent, FilterInputComponent,
+        CrudComponent, MatDialogModule, MatButton],
     templateUrl: './customer-documents.component.html',
     styles: [`
         :host ::ng-deep .mat-column-displaySummary {
@@ -32,6 +34,7 @@ import {CustomerDocumentCreationUpdatingDialogComponent} from '../dialogs/custom
     `]
 })
 export class CustomerDocumentsComponent {
+    readonly context = inject<Pick<CustomerDocument, 'customer' | 'engagement' | 'folder'>>(MAT_DIALOG_DATA, {optional: true});
     customer?: User;
     selectedEngagementLetter?: EngagementLetter;
     folder = '';
@@ -57,6 +60,12 @@ export class CustomerDocumentsComponent {
         private readonly dialog: MatDialog,
         readonly auth: AuthService
     ) {
+        if (this.context) {
+            this.columns = this.columns.filter(column => column.key !== 'customer' && column.key !== 'displayFolder');
+            this.customer = this.context.customer;
+            this.folder = this.context.folder;
+            this.search();
+        }
     }
 
     select(customer?: User): void {
@@ -78,7 +87,7 @@ export class CustomerDocumentsComponent {
             return;
         }
         this.documents = this.customerDocumentService.find(this.customer?.id, this.title, this.summary,
-            this.selectedEngagementLetter?.id, this.folder).pipe(
+            this.selectedEngagementLetter?.id, this.folder, this.context ? true : undefined).pipe(
             map(documents => documents.map(document => ({
                 ...document,
                 displayFolder: document.folder ?? 'Raíz',
@@ -90,9 +99,13 @@ export class CustomerDocumentsComponent {
 
     create(): void {
         this.dialog.open(CustomerDocumentCreationUpdatingDialogComponent, {
-            width: '650px', disableClose: true, data: {customer: this.customer}
+            width: '650px', disableClose: true, data: this.context ?? {customer: this.customer}
         }).afterClosed().subscribe((saved?: CustomerDocument) => {
             if (!saved) {
+                return;
+            }
+            if (this.context) {
+                this.search();
                 return;
             }
             if (this.selectedEngagementLetter?.id !== saved.engagement?.id) {

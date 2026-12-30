@@ -1,22 +1,29 @@
 <h4 mat-dialog-title>{{ title }}</h4>
 
 <mat-dialog-content>
-    @if (isCreate()) {
-        <app-customer-selector
-            title=""
-            [customer]="document.customer"
-            [confirmRemoval]="false"
-            (customerChange)="selectCustomer($event)"/>
+    @if (fixedFolder) {
+        <p>{{ document.customer.firstName }} {{ document.customer.familyName }} · {{ document.folder }}</p>
+        @if (document.engagement) {
+            <p>Hoja de encargo: {{ document.engagement.procedureTitles?.join(' · ') || document.engagement.id }}</p>
+        }
+    } @else {
+        @if (isCreate()) {
+            <app-customer-selector
+                title=""
+                [customer]="document.customer"
+                [confirmRemoval]="false"
+                (customerChange)="selectCustomer($event)"/>
+        }
+
+        <app-engagement-letter-selector
+            title="Hoja de encargo (opcional)"
+            [budgetOnly]="false"
+            [letter]="selectedEngagementLetter"
+            (letterChange)="selectEngagementLetter($event)"/>
     }
 
-    <app-engagement-letter-selector
-        title="Hoja de encargo (opcional)"
-        [budgetOnly]="false"
-        [letter]="selectedEngagementLetter"
-        (letterChange)="selectEngagementLetter($event)"/>
-
     <div class="zone-card zone-card--column">
-        @if (isCreate()) {
+        @if (isCreate() && !fixedFolder) {
             <mat-form-field class="full-width">
                 <mat-label>Carpeta (opcional)</mat-label>
                 <input matInput [(ngModel)]="document.folder" list="customer-document-folders"

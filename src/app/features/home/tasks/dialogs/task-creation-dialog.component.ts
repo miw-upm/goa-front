@@ -1,6 +1,7 @@
 import {Component, inject} from '@angular/core';
 import {AsyncPipe, formatDate} from '@angular/common';
-import {Observable} from 'rxjs';
+import {Observable, of} from 'rxjs';
+import {CustomerDocumentService} from '../../customer-documents/customer-document.service';
 import {FormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
@@ -35,6 +36,9 @@ export class TaskCreationDialogComponent {
             legalProcedures: this.original.engagement.procedureTitles?.map(title => ({title}))
         } : undefined;
     type = this.original?.type ?? '';
+    private readonly documents = inject(CustomerDocumentService);
+    folder = this.original ? this.original.folder ?? '' : undefined;
+    folders = this.customerId ? this.documents.findFolders(this.customerId) : of([]);
     task = this.original?.description ?? '';
     reviewDate = this.original?.reviewDate ? new Date(this.original.reviewDate + 'T00:00:00') : null;
     dueDate = this.original?.dueDate ? new Date(this.original.dueDate + 'T00:00:00') : null;
@@ -71,16 +75,32 @@ export class TaskCreationDialogComponent {
         return !!employees?.some(employee => employee.mobile === this.original?.assignee.mobile);
     }
 
-    clearAssociation(): void {
-        this.letter = undefined;
+    get customerId(): string | undefined {
+        return this.letter?.owner?.id ?? this.retainedCustomer?.id;
+    }
+
+    get suggestedFolder(): string {
+        const name = this.type.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase()
+            .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+        return name === 'engagement-letters' ? '' : name;
+    }
+
+    selectLetter(letter?: EngagementLetter): void {
+        const previous = this.customerId;
+        this.letter = letter;
         this.retainedCustomer = undefined;
+        if (previous !== this.customerId) {
+            this.folder = undefined;
+            this.folders = this.customerId ? this.documents.findFolders(this.customerId) : of([]);
+        }
     }
 
     save(): void {
         if (!this.valid) return;
         this.saving = true;
         const fields = {
-            customerId: this.letter?.owner?.id ?? this.retainedCustomer?.id,
+            customerId: this.customerId,
+            folder: this.customerId ? (this.folder ?? this.suggestedFolder).trim() || null : null,
             engagementId: this.letter?.id,
             type: this.type.trim(),
             description: this.task.trim(),

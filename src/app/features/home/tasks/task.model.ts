@@ -10,6 +10,7 @@ export interface TaskCreation {
     type: string;
     customerId?: string;
     engagementId?: string;
+    folder?: string | null;
     priority?: Priority;
     description: string;
     assigneeMobile?: string;
@@ -23,6 +24,7 @@ export interface Task {
     createdAt: string;
     customer?: CallUser;
     engagement?: CallEngagement;
+    folder?: string | null;
     priority: Priority;
     daysUntilReview?: number;
     description: string;

@@ -5,6 +5,7 @@ export function taskDetail(request: Task): object {
     const {customer, engagement} = request;
     return {
         Tipo: request.type,
+        Carpeta: request.folder,
         Prioridad: priorityLabels[request.priority],
         Cliente: [customer?.firstName, customer?.familyName].filter(Boolean).join(' '),
         Móvil: customer?.mobile,
