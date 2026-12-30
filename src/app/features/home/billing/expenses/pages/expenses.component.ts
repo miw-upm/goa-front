@@ -47,7 +47,7 @@ export class ExpensesComponent {
     ) {
         this.deleteVisibility = auth.isAdmin();
         this.criteria = {
-            fromDate: this.billingPeriodService.currentQuarterStartDate()
+            fromDate: this.billingPeriodService.currentYearStartDate()
         };
     }
 

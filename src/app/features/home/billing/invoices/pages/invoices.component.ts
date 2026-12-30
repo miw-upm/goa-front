@@ -60,7 +60,7 @@ export class InvoicesComponent {
     ) {
         this.criteria = {
             issued: null,
-            fromDate: this.billingPeriodService.currentQuarterStartDate()
+            fromDate: this.billingPeriodService.currentYearStartDate()
         };
     }
 

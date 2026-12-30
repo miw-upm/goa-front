@@ -2,9 +2,8 @@ import {Injectable} from '@angular/core';
 
 @Injectable({providedIn: 'root'})
 export class BillingPeriodService {
-    currentQuarterStartDate(reference = new Date()): Date {
-        const quarterStartMonth = Math.floor(reference.getMonth() / 3) * 3;
-        return new Date(reference.getFullYear(), quarterStartMonth, 1);
+    currentYearStartDate(reference = new Date()): Date {
+        return new Date(reference.getFullYear(), 0, 1);
     }
 
     formatDateValue(value: Date | string | undefined): string | undefined {

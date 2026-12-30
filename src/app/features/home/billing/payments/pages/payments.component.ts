@@ -81,7 +81,7 @@ export class PaymentsComponent {
     private initialCriteria(): PaymentFindCriteria {
         return {
             invoiced: null,
-            fromDate: this.billingPeriodService.currentQuarterStartDate()
+            fromDate: this.billingPeriodService.currentYearStartDate()
         };
     }
 }
