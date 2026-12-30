@@ -24,12 +24,12 @@ export class ExpenseService {
     }
 
     attach(id: string, file: File): Observable<void> {
-        return this.httpService.request().post<void>(ENDPOINTS.expenses.document(id), this.form(file));
+        return this.httpService.request().post<void>(ENDPOINTS.expenses.content(id), this.form(file));
     }
 
     openDocument(expense: Expense): Observable<void> {
-        const filename = expense.documentPath.split('/').pop();
-        return this.httpService.request().openFile(ENDPOINTS.expenses.document(expense.id), filename,
+        const filename = expense.fileReference.split('/').pop();
+        return this.httpService.request().openFile(ENDPOINTS.expenses.content(expense.id), filename,
             documentFormat(filename)?.previewType);
     }
 

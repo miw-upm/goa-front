@@ -28,7 +28,7 @@ export interface Invoice {
     legalProcedures?: LegalProcedure[];
     payments?: Payment[];
     discounts?: number[];
-    pdfPath?: string;
+    fileReference?: string | null;
     originalInvoice?: OriginalInvoice;
     rectification?: boolean;
     issued?: boolean;

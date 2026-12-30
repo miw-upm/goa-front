@@ -241,7 +241,7 @@ export class ExpenseCreationUpdatingDialogComponent {
     }
 
     private buildExpense(line: ExpenseLine, index: number): Expense {
-        const {documentPath, recordedAt, ...fields} = this.expense;
+        const {fileReference, recordedAt, ...fields} = this.expense;
         return {
             ...fields,
             taxCategory: line.taxCategory,

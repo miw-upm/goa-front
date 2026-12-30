@@ -99,7 +99,7 @@ export const ENDPOINTS = {
 
     expenses: {
         analyze: `${environment.REST_SUPPORT}/expense-analyses`,
-        document: (id: string) => `${EXPENSE_ROOT}/${enc(id)}/document`,
+        content: (id: string) => `${EXPENSE_ROOT}/${enc(id)}/content`,
         root: EXPENSE_ROOT,
         byId: (id: string) => `${EXPENSE_ROOT}/${enc(id)}`,
         categories: () => `${EXPENSE_ROOT}/categories`,
@@ -114,6 +114,7 @@ export const ENDPOINTS = {
     invoices: {
         root: INVOICE_ROOT,
         byId: (id: string) => `${INVOICE_ROOT}/${enc(id)}`,
+        content: (id: string) => `${INVOICE_ROOT}/${enc(id)}/content`,
         breakdown: (id: string) => `${INVOICE_ROOT}/${enc(id)}/breakdown`,
         emission: (id: string) => `${INVOICE_ROOT}/${enc(id)}/emission`,
         view: (id: string) => `${INVOICE_ROOT}/${enc(id)}/view`,

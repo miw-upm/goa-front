@@ -18,5 +18,5 @@ export interface Expense {
     deductibleAmount: number | string;
     description?: string;
     withholdingTax?: number;
-    documentPath?: string | null;
+    fileReference?: string | null;
 }

@@ -17,15 +17,15 @@
     } @else {
         <div class="zone-card zone-card--column">
             <div class="zone-row">
-                @if (!analysis && !expense.documentPath) {
+                @if (!analysis && !expense.fileReference) {
                     <input type="file" #attachment hidden [accept]="acceptedDocuments" (change)="selectFile(attachment)">
                     <button mat-stroked-button (click)="attachment.click()">
                         <mat-icon>attach_file</mat-icon>{{ file ? 'Cambiar archivo' : 'Adjuntar documento' }}
                     </button>
                 }
-                @if (file || expense.documentPath) {
+                @if (file || expense.fileReference) {
                     <button mat-button (click)="preview()">
-                        <mat-icon>description</mat-icon>{{ file?.name || expense.documentPath.split('/').pop() }}
+                        <mat-icon>description</mat-icon>{{ file?.name || expense.fileReference.split('/').pop() }}
                     </button>
                 }
                 @if (file && !analysis) {

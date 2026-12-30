@@ -8,6 +8,7 @@ import {InvoiceCreationManualRectification} from './models/invoice-creation-manu
 import {InvoiceCreationRectification} from './models/invoice-creation-rectification.model';
 import {InvoiceFindCriteria} from './models/invoice-find-criteria.model';
 import {Invoice} from './models/invoice.model';
+import {documentFormat} from '../../customer-documents/document-format';
 import {HttpService} from "@shared/ui/api/http.service";
 import {ENDPOINTS} from "@core/api/endpoints";
 
@@ -67,6 +68,19 @@ export class InvoiceService {
         return this.httpService.request()
             .success()
             .post<void>(ENDPOINTS.invoices.emission(id));
+    }
+
+    openContent(invoice: Invoice): Observable<void> {
+        const filename = invoice.fileReference.split('/').pop();
+        return this.httpService.request().openFile(ENDPOINTS.invoices.content(invoice.id), filename,
+            documentFormat(filename)?.previewType);
+    }
+
+    uploadOriginal(id: string, file: File): Observable<void> {
+        const form = new FormData();
+        form.set('file', file);
+        return this.httpService.request().success('Documento original archivado')
+            .post<void>(ENDPOINTS.invoices.content(id), form);
     }
 
     print(id: string): Observable<void> {
