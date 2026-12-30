@@ -42,6 +42,9 @@
             <span>Total: {{ billingPercentageTotal() }}%</span>
         </div>
 
+        @if (distributionChanged) {
+            <span role="alert">Han cambiado los clientes. Vuelve a seleccionar la hoja de encargo.</span>
+        }
         @for (item of billingPercentages; track item.user.id ?? item.user.mobile) {
             <div class="item-card">
                 <span class="avatar avatar--primary">

@@ -64,6 +64,7 @@ export class InvoiceFromEngagementDialogComponent {
     concept = '';
     legalProcedures: LegalProcedure[] = [];
     billingPercentages: CustomerBillingPercentage[] = [];
+    distributionChanged = false;
 
     constructor(
         private readonly invoiceService: InvoiceService,
@@ -73,12 +74,26 @@ export class InvoiceFromEngagementDialogComponent {
     }
 
     setEngagementLetter(engagementLetter: EngagementLetter): void {
+        this.distributionChanged = false;
         this.selectedEngagementLetter = engagementLetter;
         this.legalProcedures = (engagementLetter.legalProcedures ?? []).map(procedure => ({
             ...procedure,
             legalTasks: [...(procedure.legalTasks ?? [])]
         }));
-        this.billingPercentages = this.createBillingPercentages(engagementLetter);
+        this.billingPercentages = [];
+        const users = [engagementLetter.owner, ...(engagementLetter.attachments ?? [])];
+        this.invoiceService.distribution(engagementLetter.id).subscribe(shares => {
+            if (this.selectedEngagementLetter !== engagementLetter) return;
+            const rows = shares.map(share => ({
+                user: users.find(user => user?.id === share.userId),
+                percentage: share.percentage
+            }));
+            if (rows.some(row => !row.user)) {
+                this.distributionChanged = true;
+                return;
+            }
+            this.billingPercentages = rows;
+        });
     }
 
     removeEngagementLetter(): void {
@@ -148,31 +163,6 @@ export class InvoiceFromEngagementDialogComponent {
         }).subscribe(() => this.dialogRef.close(this.selectedEngagementLetter?.reference));
     }
 
-    private createBillingPercentages(engagementLetter: EngagementLetter): CustomerBillingPercentage[] {
-        const clients = [engagementLetter.owner, ...(engagementLetter.attachments ?? [])]
-            .filter((user): user is User => !!user)
-            .filter((user, index, all) => all.findIndex(other => this.sameUser(other, user)) === index);
-
-        const percentages = this.distributePercentages(clients.length);
-        return clients.map((user, index) => ({
-            user,
-            percentage: percentages[index]
-        }));
-    }
-
-    private distributePercentages(count: number): number[] {
-        if (count <= 0) {
-            return [];
-        }
-        const percentage = Number((100 / count).toFixed(4));
-        const percentages = Array(count).fill(percentage);
-        const accumulated = percentages
-            .slice(0, count - 1)
-            .reduce((total, value) => total + value, 0);
-        percentages[count - 1] = Number((100 - accumulated).toFixed(4));
-        return percentages;
-    }
-
     private validBillingPercentages(): boolean {
         return this.billingPercentages.length > 0
             && this.billingPercentages.every(item => !!item.user.id
@@ -180,10 +170,6 @@ export class InvoiceFromEngagementDialogComponent {
                 && Number(item.percentage) >= 0
                 && Number(item.percentage) <= 100)
             && Math.abs(this.billingPercentageTotal() - 100) < 0.000001;
-    }
-
-    private sameUser(first: User, second: User): boolean {
-        return first.id && second.id ? first.id === second.id : first.mobile === second.mobile;
     }
 
     private formatDate(date: Date | string | null | undefined): string | undefined {

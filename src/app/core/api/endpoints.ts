@@ -121,6 +121,7 @@ export const ENDPOINTS = {
         emission: (id: string) => `${INVOICE_ROOT}/${enc(id)}/emission`,
         view: (id: string) => `${INVOICE_ROOT}/${enc(id)}/view`,
         fromPayments: () => `${INVOICE_ROOT}/from-payments`,
+        distribution: (id: string) => `${INVOICE_ROOT}/from-engagement/${enc(id)}/distribution`,
         fromEngagement: () => `${INVOICE_ROOT}/from-engagement`,
         rectification: () => `${INVOICE_ROOT}/rectification`,
         manualRectification: () => `${INVOICE_ROOT}/rectification/manual`,

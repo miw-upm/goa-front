@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 
 import {InvoiceCreation} from './models/invoice-creation.model';
-import {InvoiceCreationFromEngagement} from './models/invoice-creation-from-engagement.model';
+import {InvoiceBillingPercentage, InvoiceCreationFromEngagement} from './models/invoice-creation-from-engagement.model';
 import {InvoiceCreationFromPayments} from './models/invoice-creation-from-payments.model';
 import {InvoiceCreationManualRectification} from './models/invoice-creation-manual-rectification.model';
 import {InvoiceCreationRectification} from './models/invoice-creation-rectification.model';
@@ -27,6 +27,10 @@ export class InvoiceService {
         return this.httpService.request()
             .success()
             .post<void>(ENDPOINTS.invoices.fromPayments(), creation);
+    }
+
+    distribution(id: string): Observable<InvoiceBillingPercentage[]> {
+        return this.httpService.request().get(ENDPOINTS.invoices.distribution(id));
     }
 
     createFromEngagement(creation: InvoiceCreationFromEngagement): Observable<void> {
