@@ -1,9 +1,5 @@
 import {Component, Inject, Optional} from '@angular/core';
-import {AsyncPipe} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
-import {Observable, of} from 'rxjs';
+import {CustomerFolderSelectorComponent} from '../customer-folder-selector.component';
 import {MatButton} from '@angular/material/button';
 import {
     MAT_DIALOG_DATA,
@@ -23,16 +19,15 @@ import {FormFileComponent} from '@shared/ui/inputs/forms/form-file.component';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
 import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
 import {acceptedDocuments, documentFormat} from '../document-format';
-import {CustomerDocument} from '../customer-document.model';
+import {DocumentAnalysisComponent} from '../document-analysis.component';
+import {AnalyzedDocument, CustomerDocument} from '../customer-document.model';
 import {CustomerDocumentService} from '../customer-document.service';
 
 @Component({
     standalone: true,
     imports: [
-        AsyncPipe,
-        FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
+        CustomerFolderSelectorComponent,
+        DocumentAnalysisComponent,
         MatDialogTitle,
         MatDialogContent,
         MatDialogActions,
@@ -52,7 +47,7 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
     readonly fixedFolder: boolean;
     document: Partial<CustomerDocument>;
     selectedEngagementLetter?: EngagementLetter;
-    folders: Observable<string[]> = of([]);
+    readonly requireFolder: boolean;
     readonly acceptedDocuments = acceptedDocuments;
     file?: File;
 
@@ -65,14 +60,19 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
     constructor(
         private readonly customerDocumentService: CustomerDocumentService,
         private readonly dialogRef: MatDialogRef<CustomerDocumentCreationUpdatingDialogComponent>,
-        @Optional() @Inject(MAT_DIALOG_DATA) data?: Partial<CustomerDocument>
+        @Optional() @Inject(MAT_DIALOG_DATA) data?: Partial<CustomerDocument> & {
+            requireFolder?: boolean;
+            preview?: AnalyzedDocument;
+            letter?: EngagementLetter;
+        }
     ) {
         this.title = data?.id ? 'Editar documento' : 'Nuevo documento';
-        this.document = {title: '', summary: '', ...data};
-        this.fixedFolder = this.isCreate() && !!data?.folder;
-        if (this.isCreate() && !this.fixedFolder && data?.customer?.id) {
-            this.folders = this.customerDocumentService.findFolders(data.customer.id);
-        }
+        const {preview, letter, requireFolder, ...document} = data ?? {};
+        this.document = {title: '', summary: '', ...document};
+        this.selectedEngagementLetter = letter;
+        this.requireFolder = !!requireFolder;
+        if (preview) this.prefill(preview);
+        this.fixedFolder = this.isCreate() && !!data?.folder && !this.requireFolder;
         const engagement = data?.engagement;
         if (engagement) {
             this.selectedEngagementLetter = {
@@ -83,11 +83,16 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
         }
     }
 
+    prefill({analysis, file}: AnalyzedDocument): void {
+        this.document.title = analysis.title;
+        this.document.summary = analysis.summary;
+        this.file = file;
+    }
+
     selectCustomer(customer?: User): void {
         this.document.customer = customer;
         this.document.folder = undefined;
         this.selectedEngagementLetter = undefined;
-        this.folders = customer?.id ? this.customerDocumentService.findFolders(customer.id) : of([]);
     }
 
     selectEngagementLetter(letter?: EngagementLetter): void {
@@ -103,6 +108,7 @@ export class CustomerDocumentCreationUpdatingDialogComponent {
 
     canSubmit(): boolean {
         return !this.saving && !!this.document.title?.trim() && !!this.document.summary?.trim()
+            && (!this.requireFolder || !!this.document.folder?.trim())
             && (!this.isCreate() || (!!this.document.customer?.id && !!this.file?.size && !this.invalidExtension));
     }
 

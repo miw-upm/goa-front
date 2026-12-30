@@ -12,14 +12,15 @@ import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
 import {FilterInputComponent} from '@shared/ui/inputs/filters/filter-input.component';
 import {TitleComponent} from '@shared/ui/title/title.component';
 import {documentFormat} from '../document-format';
-import {CustomerDocument} from '../customer-document.model';
+import {DocumentAnalysisComponent} from '../document-analysis.component';
+import {AnalyzedDocument, CustomerDocument} from '../customer-document.model';
 import {CustomerDocumentService} from '../customer-document.service';
 import {CustomerDocumentCreationUpdatingDialogComponent} from '../dialogs/customer-document-creation-updating-dialog.component';
 
 @Component({
     standalone: true,
     imports: [TitleComponent, CustomerSelectorComponent, EngagementLetterSelectorComponent, FilterInputComponent,
-        CrudComponent, MatDialogModule, MatButton],
+        CrudComponent, MatDialogModule, MatButton, DocumentAnalysisComponent],
     templateUrl: './customer-documents.component.html',
     styles: [`
         :host ::ng-deep .mat-column-displaySummary {
@@ -97,9 +98,13 @@ export class CustomerDocumentsComponent {
         );
     }
 
-    create(): void {
+    create(preview?: AnalyzedDocument): void {
+        const data = this.context ?? (preview ? {
+            customer: this.customer ?? this.selectedEngagementLetter?.owner,
+            letter: this.selectedEngagementLetter
+        } : {customer: this.customer});
         this.dialog.open(CustomerDocumentCreationUpdatingDialogComponent, {
-            width: '650px', disableClose: true, data: this.context ?? {customer: this.customer}
+            width: '650px', disableClose: true, data: {...data, preview}
         }).afterClosed().subscribe((saved?: CustomerDocument) => {
             if (!saved) {
                 return;

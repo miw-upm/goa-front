@@ -24,6 +24,7 @@ const enc = encodeURIComponent;
 export const ENDPOINTS = {
     customerDocuments: {
         root: CUSTOMER_DOCUMENT_ROOT,
+        analyze: `${environment.REST_SUPPORT}/document-analyses`,
         folders: `${CUSTOMER_DOCUMENT_ROOT}/folders`,
         byId: (id: string) => `${CUSTOMER_DOCUMENT_ROOT}/${enc(id)}`,
         content: (id: string) => `${CUSTOMER_DOCUMENT_ROOT}/${enc(id)}/content`,

@@ -15,17 +15,9 @@
             </datalist>
         </mat-form-field>
         @if (customerId) {
-            <mat-form-field class="full-width">
-                <mat-label>Carpeta de documentos (opcional)</mat-label>
-                <input [ngModel]="folder ?? suggestedFolder" (ngModelChange)="folder = $event"
-                       list="task-folders" matInput/>
-                <datalist id="task-folders">
-                    @for (name of folders | async; track name) {
-                        <option [value]="name"></option>
-                    }
-                </datalist>
-                <mat-hint>Elige una carpeta del cliente, escribe una nueva o deja el campo vacío.</mat-hint>
-            </mat-form-field>
+            <app-customer-folder-selector [customerId]="customerId" [value]="selectedFolder"
+                                          (valueChange)="folder = $event"
+                                          hint="Elige una carpeta, escribe una nueva o deja el campo vacío."/>
         }
         <mat-form-field class="full-width">
             <mat-label>Responsable</mat-label>

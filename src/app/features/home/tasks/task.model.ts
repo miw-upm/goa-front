@@ -33,3 +33,9 @@ export interface Task {
     dueDate?: string;
     resolvedAt?: string;
 }
+
+export function suggestedFolder(type: string): string {
+    const name = type.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+    return name === 'engagement-letters' ? '' : name;
+}

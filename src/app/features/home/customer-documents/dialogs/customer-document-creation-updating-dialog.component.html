@@ -1,8 +1,13 @@
 <h4 mat-dialog-title>{{ title }}</h4>
 
 <mat-dialog-content>
-    @if (fixedFolder) {
-        <p>{{ document.customer.firstName }} {{ document.customer.familyName }} · {{ document.folder }}</p>
+    @if (fixedFolder || requireFolder) {
+        <p>
+            {{ document.customer.firstName }} {{ document.customer.familyName }}
+            @if (fixedFolder) {
+                · {{ document.folder }}
+            }
+        </p>
         @if (document.engagement) {
             <p>Hoja de encargo: {{ document.engagement.procedureTitles?.join(' · ') || document.engagement.id }}</p>
         }
@@ -24,17 +29,12 @@
 
     <div class="zone-card zone-card--column">
         @if (isCreate() && !fixedFolder) {
-            <mat-form-field class="full-width">
-                <mat-label>Carpeta (opcional)</mat-label>
-                <input matInput [(ngModel)]="document.folder" list="customer-document-folders"
-                       [disabled]="!document.customer?.id" placeholder="Elige una carpeta o escribe una nueva"/>
-                <datalist id="customer-document-folders">
-                    @for (folder of folders | async; track folder) {
-                        <option [value]="folder"></option>
-                    }
-                </datalist>
-                <mat-hint>Déjalo vacío para guardar en la raíz del cliente.</mat-hint>
-            </mat-form-field>
+            <app-customer-folder-selector [customerId]="document.customer?.id" [(value)]="document.folder"
+                                          [required]="requireFolder"
+                                          [hint]="requireFolder ? 'Se asociará esta carpeta a la tarea.' : 'Déjalo vacío para guardar en la raíz del cliente.'"/>
+        }
+        @if (requireFolder && !file && !document.title && !document.summary) {
+            <app-document-analysis (analyzed)="prefill($event)"/>
         }
         <app-form-field [(value)]="document.title" [required]="true" label="Título"/>
         <app-form-textarea [(value)]="document.summary" [required]="true" [rows]="7" label="Resumen"/>

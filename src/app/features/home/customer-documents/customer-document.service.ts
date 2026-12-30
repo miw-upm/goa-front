@@ -3,11 +3,17 @@ import {Observable} from 'rxjs';
 import {ENDPOINTS} from '@core/api/endpoints';
 import {HttpService} from '@shared/ui/api/http.service';
 import {documentFormat} from './document-format';
-import {CustomerDocument} from './customer-document.model';
+import {CustomerDocument, DocumentAnalysis} from './customer-document.model';
 
 @Injectable({providedIn: 'root'})
 export class CustomerDocumentService {
     constructor(private readonly http: HttpService) {}
+
+    analyze(file: File): Observable<DocumentAnalysis> {
+        const form = new FormData();
+        form.set('file', file);
+        return this.http.request().post<DocumentAnalysis>(ENDPOINTS.customerDocuments.analyze, form);
+    }
 
     findFolders(customerId: string): Observable<string[]> {
         return this.http.request().param('customerId', customerId).get(ENDPOINTS.customerDocuments.folders);

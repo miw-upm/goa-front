@@ -1,7 +1,7 @@
 import {Component, inject} from '@angular/core';
 import {AsyncPipe, formatDate} from '@angular/common';
-import {Observable, of} from 'rxjs';
-import {CustomerDocumentService} from '../../customer-documents/customer-document.service';
+import {Observable} from 'rxjs';
+import {CustomerFolderSelectorComponent} from '../../customer-documents/customer-folder-selector.component';
 import {FormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
@@ -12,14 +12,14 @@ import {MatInputModule} from '@angular/material/input';
 import {FormTextareaComponent} from '@shared/ui/inputs/forms/form-textarea.component';
 import {AppDateFieldComponent} from '@shared/ui/inputs/forms/data.component';
 import {EngagementLetter} from '../../engagement-letter/engagement-letter/models/engagement-letter.model';
-import {priorities, Priority, priorityLabels, Task} from '../task.model';
+import {priorities, Priority, priorityLabels, suggestedFolder, Task} from '../task.model';
 import {followUpAssignees} from '../follow-up-assignees';
 import {TaskService} from '../task.service';
 
 @Component({
     standalone: true,
     imports: [AsyncPipe, FormsModule, MatButton, MatDialogModule, MatFormFieldModule, MatSelectModule,
-        EngagementLetterSelectorComponent, MatInputModule, FormTextareaComponent, AppDateFieldComponent],
+        CustomerFolderSelectorComponent, EngagementLetterSelectorComponent, MatInputModule, FormTextareaComponent, AppDateFieldComponent],
     templateUrl: './task-creation-dialog.component.html'
 })
 export class TaskCreationDialogComponent {
@@ -36,9 +36,7 @@ export class TaskCreationDialogComponent {
             legalProcedures: this.original.engagement.procedureTitles?.map(title => ({title}))
         } : undefined;
     type = this.original?.type ?? '';
-    private readonly documents = inject(CustomerDocumentService);
     folder = this.original ? this.original.folder ?? '' : undefined;
-    folders = this.customerId ? this.documents.findFolders(this.customerId) : of([]);
     task = this.original?.description ?? '';
     reviewDate = this.original?.reviewDate ? new Date(this.original.reviewDate + 'T00:00:00') : null;
     dueDate = this.original?.dueDate ? new Date(this.original.dueDate + 'T00:00:00') : null;
@@ -79,10 +77,8 @@ export class TaskCreationDialogComponent {
         return this.letter?.owner?.id ?? this.retainedCustomer?.id;
     }
 
-    get suggestedFolder(): string {
-        const name = this.type.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase()
-            .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
-        return name === 'engagement-letters' ? '' : name;
+    get selectedFolder(): string {
+        return this.folder ?? suggestedFolder(this.type);
     }
 
     selectLetter(letter?: EngagementLetter): void {
@@ -91,7 +87,6 @@ export class TaskCreationDialogComponent {
         this.retainedCustomer = undefined;
         if (previous !== this.customerId) {
             this.folder = undefined;
-            this.folders = this.customerId ? this.documents.findFolders(this.customerId) : of([]);
         }
     }
 
@@ -100,7 +95,7 @@ export class TaskCreationDialogComponent {
         this.saving = true;
         const fields = {
             customerId: this.customerId,
-            folder: this.customerId ? (this.folder ?? this.suggestedFolder).trim() || null : null,
+            folder: this.customerId ? this.selectedFolder.trim() || null : null,
             engagementId: this.letter?.id,
             type: this.type.trim(),
             description: this.task.trim(),
