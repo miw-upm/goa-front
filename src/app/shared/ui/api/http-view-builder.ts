@@ -90,6 +90,14 @@ export class HttpViewBuilder {
             );
     }
 
+    deleteWithResponse<T>(endpoint: string): Observable<T> {
+        return this.builder.deleteWithResponse<T>(endpoint)
+            .pipe(
+                tap(() => this.notifySuccess()),
+                catchError(error => this.handleError(error))
+            );
+    }
+
     delete(endpoint: string): Observable<void> {
         return this.builder.delete(endpoint)
             .pipe(

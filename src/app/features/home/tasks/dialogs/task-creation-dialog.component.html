@@ -2,7 +2,7 @@
 <mat-dialog-content>
     <app-engagement-letter-selector title="Hoja de encargo (opcional)" [budgetOnly]="false"
                                   [letter]="letter" [customer]="retainedCustomer"
-                                  (letterChange)="$event ? letter = $event : clearAssociation()"/>
+                                  (letterChange)="selectLetter($event)"/>
 
     <div class="dialog-form">
         <mat-form-field class="full-width">
@@ -14,6 +14,11 @@
                 }
             </datalist>
         </mat-form-field>
+        @if (customerId) {
+            <app-customer-folder-selector [customerId]="customerId" [value]="selectedFolder"
+                                          (valueChange)="folder = $event"
+                                          hint="Elige una carpeta, escribe una nueva o deja el campo vacío."/>
+        }
         <mat-form-field class="full-width">
             <mat-label>Responsable</mat-label>
             <mat-select [(ngModel)]="assigneeMobile">

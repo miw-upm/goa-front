@@ -1,5 +1,5 @@
 import {inject, Injectable} from '@angular/core';
-import {map, Observable} from 'rxjs';
+import {map, Observable, switchMap, throwError} from 'rxjs';
 import {ENDPOINTS} from '@core/api/endpoints';
 import {AuthService} from '@core/auth/auth.service';
 import {HttpService} from '@shared/ui/api/http.service';
@@ -55,6 +55,20 @@ export class TaskService {
         const url = this.auth.untilManager() ? ENDPOINTS.tasks.updateTeam(id) : ENDPOINTS.tasks.update(id);
         return this.http.request().success('Tarea actualizada')
             .put(url, {fields, resolvedAt});
+    }
+
+    assignFolder(task: Task, folder: string): Observable<void> {
+        return this.read(task.id).pipe(switchMap(current => {
+            if (current.folder || current.customer?.id !== task.customer?.id || current.engagement?.id !== task.engagement?.id) {
+                return throwError(() => new Error('La tarea ha cambiado.'));
+            }
+            const {type, description, priority, reviewDate, dueDate} = current;
+            return this.update(current.id, {
+                type, description, priority, reviewDate, dueDate, folder,
+                customerId: current.customer.id, engagementId: current.engagement?.id,
+                assigneeMobile: current.assignee.mobile
+            }, current.resolvedAt);
+        }));
     }
 
     reassign(id: string, mobile: string): Observable<void> {

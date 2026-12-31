@@ -1,5 +1,6 @@
-import {Component} from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
+import {Component, inject} from '@angular/core';
+import {MatButton} from '@angular/material/button';
+import {MAT_DIALOG_DATA, MatDialog, MatDialogModule} from '@angular/material/dialog';
 import {map, Observable, of} from 'rxjs';
 import {AuthService} from '@core/auth/auth.service';
 import {User} from '@features/shared/models/user.model';
@@ -11,13 +12,15 @@ import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
 import {FilterInputComponent} from '@shared/ui/inputs/filters/filter-input.component';
 import {TitleComponent} from '@shared/ui/title/title.component';
 import {documentFormat} from '../document-format';
-import {CustomerDocument} from '../customer-document.model';
+import {DocumentAnalysisComponent} from '../document-analysis.component';
+import {AnalyzedDocument, CustomerDocument} from '../customer-document.model';
 import {CustomerDocumentService} from '../customer-document.service';
 import {CustomerDocumentCreationUpdatingDialogComponent} from '../dialogs/customer-document-creation-updating-dialog.component';
 
 @Component({
     standalone: true,
-    imports: [TitleComponent, CustomerSelectorComponent, EngagementLetterSelectorComponent, FilterInputComponent, CrudComponent],
+    imports: [TitleComponent, CustomerSelectorComponent, EngagementLetterSelectorComponent, FilterInputComponent,
+        CrudComponent, MatDialogModule, MatButton, DocumentAnalysisComponent],
     templateUrl: './customer-documents.component.html',
     styles: [`
         :host ::ng-deep .mat-column-displaySummary {
@@ -32,8 +35,10 @@ import {CustomerDocumentCreationUpdatingDialogComponent} from '../dialogs/custom
     `]
 })
 export class CustomerDocumentsComponent {
+    readonly context = inject<Pick<CustomerDocument, 'customer' | 'engagement' | 'folder'>>(MAT_DIALOG_DATA, {optional: true});
     customer?: User;
     selectedEngagementLetter?: EngagementLetter;
+    folder = '';
     title = '';
     summary = '';
     documents: Observable<CustomerDocument[]> = of([]);
@@ -46,6 +51,7 @@ export class CustomerDocumentsComponent {
             fieldsTitle: ['engagement.owner.firstName', 'engagement.owner.familyName'],
             fields: ['displayProcedures']
         },
+        {key: 'displayFolder', label: 'Carpeta'},
         {key: 'title', label: 'Título'},
         {key: 'displaySummary', label: 'Resumen'}
     ];
@@ -55,15 +61,25 @@ export class CustomerDocumentsComponent {
         private readonly dialog: MatDialog,
         readonly auth: AuthService
     ) {
+        if (this.context) {
+            this.columns = this.columns.filter(column => column.key !== 'customer' && column.key !== 'displayFolder');
+            this.customer = this.context.customer;
+            this.folder = this.context.folder;
+            this.search();
+        }
     }
 
     select(customer?: User): void {
+        if (this.customer?.id !== customer?.id) {
+            this.folder = '';
+        }
         this.customer = customer;
         this.documents = of([]);
     }
 
     get canSearch(): boolean {
-        return !!(this.customer?.id || this.selectedEngagementLetter?.id || this.title?.trim() || this.summary?.trim());
+        return !!(this.customer?.id || this.selectedEngagementLetter?.id || this.folder?.trim()
+            || this.title?.trim() || this.summary?.trim());
     }
 
     search(): void {
@@ -71,26 +87,39 @@ export class CustomerDocumentsComponent {
             this.documents = of([]);
             return;
         }
-        this.documents = this.customerDocumentService.find(this.customer?.id, this.title, this.summary, this.selectedEngagementLetter?.id).pipe(
+        this.documents = this.customerDocumentService.find(this.customer?.id, this.title, this.summary,
+            this.selectedEngagementLetter?.id, this.folder, this.context ? true : undefined).pipe(
             map(documents => documents.map(document => ({
                 ...document,
+                displayFolder: document.folder ?? 'Raíz',
                 displayProcedures: document.engagement?.procedureTitles?.join(' · '),
                 displaySummary: document.summary.replace(/\*\*(.+?)\*\*/gs, '$1')
             })))
         );
     }
 
-    create(): void {
+    create(preview?: AnalyzedDocument): void {
+        const data = this.context ?? (preview ? {
+            customer: this.customer ?? this.selectedEngagementLetter?.owner,
+            letter: this.selectedEngagementLetter
+        } : {customer: this.customer});
         this.dialog.open(CustomerDocumentCreationUpdatingDialogComponent, {
-            width: '650px', disableClose: true, data: {customer: this.customer}
+            width: '650px', disableClose: true, data: {...data, preview}
         }).afterClosed().subscribe((saved?: CustomerDocument) => {
             if (!saved) {
+                return;
+            }
+            if (this.context) {
+                this.search();
                 return;
             }
             if (this.selectedEngagementLetter?.id !== saved.engagement?.id) {
                 this.selectedEngagementLetter = undefined;
             }
             this.select(saved.customer);
+            if (this.folder?.trim()) {
+                this.folder = saved.folder ?? '';
+            }
             this.search();
         });
     }
@@ -105,7 +134,9 @@ export class CustomerDocumentsComponent {
         });
     }
 
-    read({displaySummary, displayProcedures, ...document}: CustomerDocument & {displaySummary: string; displayProcedures?: string}): void {
+    read({displaySummary, displayProcedures, displayFolder, ...document}: CustomerDocument & {
+        displaySummary: string; displayProcedures?: string; displayFolder: string
+    }): void {
         this.detail = of({...document, summary: displaySummary});
     }
 

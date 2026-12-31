@@ -1,6 +1,7 @@
 import {Component} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatButtonToggle, MatButtonToggleGroup} from '@angular/material/button-toggle';
 import {Observable, of} from 'rxjs';
 
@@ -17,7 +18,10 @@ import {InvoiceService} from '../invoice.service';
 import {InvoiceFindCriteria} from '../models/invoice-find-criteria.model';
 import {Invoice} from '../models/invoice.model';
 import {INVOICES_COLUMNS} from './invoices-columns.config';
-import {finalize, map} from "rxjs/operators";
+import {filter, finalize, map, switchMap} from "rxjs/operators";
+import {AuthService} from "@core/auth/auth.service";
+import {CancelYesDialogComponent} from "@shared/ui/dialogs/cancel-yes-dialog.component";
+import {documentFormat} from '../../../customer-documents/document-format';
 import {FilterDateComponent} from "@shared/ui/inputs/filters/filter-date.component";
 import {FilterInputComponent} from "@shared/ui/inputs/filters/filter-input.component";
 import {TitleComponent} from "@shared/ui/title/title.component";
@@ -44,15 +48,19 @@ export class InvoicesComponent {
     invoice: Observable<Invoice>;
     criteria: InvoiceFindCriteria;
     columns = INVOICES_COLUMNS;
+    private selectedInvoice?: Invoice;
+    private uploading = false;
 
     constructor(
         private readonly dialog: MatDialog,
         private readonly invoiceService: InvoiceService,
+        readonly auth: AuthService,
+        private readonly snackBar: MatSnackBar,
         private readonly billingPeriodService: BillingPeriodService
     ) {
         this.criteria = {
             issued: null,
-            fromDate: this.billingPeriodService.currentQuarterStartDate()
+            fromDate: this.billingPeriodService.currentYearStartDate()
         };
     }
 
@@ -94,6 +102,53 @@ export class InvoicesComponent {
 
     delete(invoice: Invoice): void {
         this.invoiceService.delete(invoice.id).subscribe(() => this.search());
+    }
+
+    readonly fileAction = (invoice: Invoice) => {
+        if (!invoice.emissionDate || !this.auth.untilOperator()) return undefined;
+        if (invoice.fileReference) {
+            const format = documentFormat(invoice.fileReference);
+            const filename = invoice.fileReference.split('/').pop();
+            return {icon: format?.icon ?? 'attach_file', label: (format?.previewType ? 'Ver ' : 'Descargar ') + filename};
+        }
+        if (!this.uploading) {
+            return {icon: 'upload_file', label: 'Subir documento original'};
+        }
+        return undefined;
+    };
+
+    openFile(invoice: Invoice, input: HTMLInputElement): void {
+        if (!this.fileAction(invoice)) return;
+        if (invoice.fileReference) {
+            this.invoiceService.openContent(invoice).subscribe();
+            return;
+        }
+        this.selectedInvoice = invoice;
+        input.value = '';
+        input.click();
+    }
+
+    uploadOriginal(input: HTMLInputElement): void {
+        const file = input.files?.[0];
+        const invoice = this.selectedInvoice;
+        this.selectedInvoice = undefined;
+        if (!file || !invoice || invoice.fileReference || !this.fileAction(invoice)) return;
+        if (!/\.pdf$/i.test(file.name) || !file.size || file.size > 25 * 1024 * 1024) {
+            this.snackBar.open('Selecciona un PDF de hasta 25 MB.', 'Cerrar');
+            return;
+        }
+        this.uploading = true;
+        this.dialog.open(CancelYesDialogComponent, {
+            data: {
+                title: 'Subir documento original',
+                message: `¿Archivar «${file.name}» como original de la factura ${invoice.series}-${invoice.number}? ` +
+                    'Una vez archivado, no se podrá sustituir.'
+            }
+        }).afterClosed().pipe(
+            filter(confirmed => confirmed === true),
+            switchMap(() => this.invoiceService.uploadOriginal(invoice.id, file)),
+            finalize(() => this.uploading = false)
+        ).subscribe(() => this.search());
     }
 
     print(invoice: Invoice): void {

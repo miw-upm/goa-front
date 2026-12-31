@@ -1,4 +1,4 @@
-<h4 mat-dialog-title>Modelo 130 - {{ model130.year }} {{ model130.quarter }}</h4>
+<h4 mat-dialog-title>{{ quarter ? 'Modelo 130' : 'Modelo 100 · Resumen anual de actividad' }} · {{ summary.year }} {{ quarter }}</h4>
 
 <mat-dialog-content>
     <table class="full-width">
@@ -11,25 +11,29 @@
         <tbody>
         <tr>
             <td>Ingresos</td>
-            <td align="right">{{ amount(model130.netIncomeBreakdown.income) | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
+            <td align="right">{{ amount(summary.netIncomeBreakdown.income) | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
+        </tr>
+        <tr>
+            <td>De los cuales, sin facturación</td>
+            <td align="right">{{ summary.netIncomeBreakdown.nonInvoiceIncome | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
         </tr>
         <tr>
             <td>Gastos corrientes</td>
-            <td align="right">{{ amount(model130.netIncomeBreakdown.currentExpenses) | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
+            <td align="right">{{ amount(summary.netIncomeBreakdown.currentExpenses) | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
         </tr>
         <tr>
             <td>Amortizaci&oacute;n de inversiones</td>
-            <td align="right">{{ amount(model130.netIncomeBreakdown.investmentAmortization) | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
+            <td align="right">{{ amount(summary.netIncomeBreakdown.investmentAmortization) | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
         </tr>
         <tr>
-            <td>Retenciones</td>
-            <td align="right">{{ amount(model130.netIncomeBreakdown.withholdings) | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
+            <td>Retenciones soportadas en ingresos sin facturación</td>
+            <td align="right">{{ amount(summary.netIncomeBreakdown.withholdings) | currency:'EUR':'symbol':'1.2-2':'es' }}</td>
         </tr>
         </tbody>
         <tfoot>
         <tr>
             <th align="left">Rendimiento neto</th>
-            <th align="right">{{ netIncome | currency:'EUR':'symbol':'1.2-2':'es' }}</th>
+            <th align="right">{{ summary.netIncomeBreakdown.netIncome | currency:'EUR':'symbol':'1.2-2':'es' }}</th>
         </tr>
         </tfoot>
     </table>

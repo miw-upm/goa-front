@@ -4,28 +4,25 @@
     @if (saving || partial) {
         <div class="zone-card zone-card--column" role="status">
             @if (saving) {
-                Guardando gasto {{ completed + 1 }} de {{ lines.length }}…
+                Guardando…
+            } @else if (pendingId) {
+                Falta adjuntar el documento. Puedes reintentar la subida o adjuntarlo después desde Editar.
             } @else {
-                <strong>Se han guardado {{ completed + (pendingId ? 1 : 0) }} de {{ lines.length }} gastos.</strong>
-                @if (pendingId) {
-                    Falta adjuntar el documento al último gasto. Puedes reintentar la subida o adjuntarlo después desde Editar.
-                } @else {
-                    Puedes continuar con los gastos pendientes.
-                }
+                No se ha confirmado el guardado completo. Reintenta para continuar con los gastos pendientes.
             }
         </div>
     } @else {
         <div class="zone-card zone-card--column">
             <div class="zone-row">
-                @if (!analysis && !expense.documentPath) {
+                @if (!analysis && !expense.fileReference) {
                     <input type="file" #attachment hidden [accept]="acceptedDocuments" (change)="selectFile(attachment)">
                     <button mat-stroked-button (click)="attachment.click()">
                         <mat-icon>attach_file</mat-icon>{{ file ? 'Cambiar archivo' : 'Adjuntar documento' }}
                     </button>
                 }
-                @if (file || expense.documentPath) {
+                @if (file || expense.fileReference) {
                     <button mat-button (click)="preview()">
-                        <mat-icon>description</mat-icon>{{ file?.name || expense.documentPath.split('/').pop() }}
+                        <mat-icon>description</mat-icon>{{ file?.name || expense.fileReference.split('/').pop() }}
                     </button>
                 }
                 @if (file && !analysis) {
@@ -86,7 +83,7 @@
                 @if (lines.length > 1) {
                     <div class="zone-row">
                         <strong>Gasto {{ i + 1 }}</strong>
-                        <button mat-icon-button aria-label="Quitar gasto" (click)="lines.splice(i, 1)">
+                        <button mat-icon-button aria-label="Quitar gasto" (click)="lines.splice(i, 1); amountsChanged.next()">
                             <mat-icon>remove_circle_outline</mat-icon>
                         </button>
                     </div>
@@ -102,7 +99,7 @@
                 }
 
                 <app-form-field
-                    [(value)]="line.baseAmount"
+                    [(value)]="line.baseAmount" (valueChange)="amountsChanged.next()"
                     [min]="0.01"
                     [required]="true"
                     [step]="0.01"
@@ -111,7 +108,7 @@
                     type="number"/>
 
                 <app-form-field
-                    [(value)]="line.vatRate"
+                    [(value)]="line.vatRate" (valueChange)="amountsChanged.next()"
                     [min]="0"
                     [required]="true"
                     [step]="1"
@@ -121,13 +118,13 @@
 
             }
             @if (analysis) {
-                <button type="button" mat-button (click)="lines.push({})">Añadir tipo de IVA</button>
+                <button type="button" mat-button (click)="lines.push({}); amountsChanged.next()">Añadir tipo de IVA</button>
                 @if (duplicateVat) {
                     <span role="alert">Agrupa las bases del mismo tipo de IVA en un único gasto.</span>
                 }
             }
             <app-form-field
-                [(value)]="expense.withholdingTax"
+                [(value)]="expense.withholdingTax" (valueChange)="amountsChanged.next()"
                 [min]="0"
                 [step]="0.01"
                 errorMessage="No puede ser negativo"

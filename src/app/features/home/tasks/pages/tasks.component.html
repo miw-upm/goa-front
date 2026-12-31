@@ -20,6 +20,6 @@
 </div>
 <app-crud (create)="openForm()" (read)="read($event)" (run)="resolve($event.id)"
           (searchAll)="refresh()" (update)="openForm($event)" [columns]="columns" [createAction]="true"
-          [data]="tasks" [item]="detail"
+          [data]="tasks" [item]="detail" [fileAction]="fileAction" (openFile)="openDocuments($event)"
           [runAction]="!team && status === 'PENDING'"
           [title]="title" [updateAction]="true"/>

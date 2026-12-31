@@ -1,21 +1,41 @@
 <h4 mat-dialog-title>{{ title }}</h4>
 
 <mat-dialog-content>
-    @if (isCreate()) {
-        <app-customer-selector
-            title=""
-            [customer]="document.customer"
-            [confirmRemoval]="false"
-            (customerChange)="document.customer = $event; selectedEngagementLetter = undefined"/>
+    @if (fixedFolder || requireFolder) {
+        <p>
+            {{ document.customer.firstName }} {{ document.customer.familyName }}
+            @if (fixedFolder) {
+                · {{ document.folder }}
+            }
+        </p>
+        @if (document.engagement) {
+            <p>Hoja de encargo: {{ document.engagement.procedureTitles?.join(' · ') || document.engagement.id }}</p>
+        }
+    } @else {
+        @if (isCreate()) {
+            <app-customer-selector
+                title=""
+                [customer]="document.customer"
+                [confirmRemoval]="false"
+                (customerChange)="selectCustomer($event)"/>
+        }
+
+        <app-engagement-letter-selector
+            title="Hoja de encargo (opcional)"
+            [budgetOnly]="false"
+            [letter]="selectedEngagementLetter"
+            (letterChange)="selectEngagementLetter($event)"/>
     }
 
-    <app-engagement-letter-selector
-        title="Hoja de encargo (opcional)"
-        [budgetOnly]="false"
-        [letter]="selectedEngagementLetter"
-        (letterChange)="selectedEngagementLetter = $event; document.customer = document.customer || $event?.owner"/>
-
     <div class="zone-card zone-card--column">
+        @if (isCreate() && !fixedFolder) {
+            <app-customer-folder-selector [customerId]="document.customer?.id" [(value)]="document.folder"
+                                          [required]="requireFolder"
+                                          [hint]="requireFolder ? 'Se asociará esta carpeta a la tarea.' : 'Déjalo vacío para guardar en la raíz del cliente.'"/>
+        }
+        @if (requireFolder && !file && !document.title && !document.summary) {
+            <app-document-analysis (analyzed)="prefill($event)"/>
+        }
         <app-form-field [(value)]="document.title" [required]="true" label="Título"/>
         <app-form-textarea [(value)]="document.summary" [required]="true" [rows]="7" label="Resumen"/>
         @if (isCreate()) {

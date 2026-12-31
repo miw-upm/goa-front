@@ -1,0 +1,53 @@
+<h4 mat-dialog-title>{{ original ? 'Editar ingreso sin factura' : 'Nuevo ingreso sin factura' }}</h4>
+<mat-dialog-content>
+    @if (saving) {
+        <p role="status">Guardando…</p>
+    } @else {
+        @if (saved) {
+            <p role="alert">Ingreso {{ saved.series }}/{{ saved.number }} guardado. Falta adjuntar el justificante.</p>
+        } @else {
+            <div class="zone-card zone-card--column">
+                <div class="zone-row">
+                    <span class="zone-title">Pagador</span>
+                    <app-search title="Buscar pagador" [keys]="payers" [keyView]="['name', 'identity']"
+                                (renew)="payers = service.payers($event)" (selected)="select($event)"/>
+                    <button (click)="createPayer()" color="primary" mat-flat-button type="button">Nuevo</button>
+                </div>
+                @if (payer) {
+                    <div class="item-card">
+                        <span class="avatar avatar--primary">{{ payer.name.charAt(0) }}</span>
+                        <div class="person-info">
+                            <span class="person-name">{{ payer.name }}</span>
+                            <span class="person-detail">{{ payer.identity }}</span>
+                        </div>
+                        <button (click)="payer = undefined" aria-label="Quitar pagador" mat-icon-button type="button">
+                            <mat-icon>close</mat-icon>
+                        </button>
+                    </div>
+                }
+            </div>
+            <div class="zone-card zone-card--column">
+                <app-form-date label="Fecha del ingreso" [(value)]="date"/>
+                <app-form-field label="Concepto" [(value)]="description" [required]="true"/>
+                <div class="zone-row">
+                    <app-form-field label="Importe íntegro (€)" type="number" [(value)]="gross" (valueChange)="amountChanges.next()"
+                                    [min]="0.01" [step]="0.01" [required]="true"/>
+                    <app-form-field label="Retención soportada (€)" type="number" [(value)]="withholding" (valueChange)="amountChanges.next()"
+                                    [min]="0" [step]="0.01" [required]="true"/>
+                </div>
+                <strong aria-live="polite">Importe neto {{ netAmount == null ? '—' : (netAmount | currency:'EUR':'symbol':'1.2-2':'es') }}</strong>
+            </div>
+        }
+        @if (original?.fileReference) {
+            <button mat-stroked-button (click)="service.open(original)">Ver justificante</button>
+        } @else {
+            <app-form-file label="Justificante" [accept]="accepted" [(value)]="file"/>
+        }
+    }
+</mat-dialog-content>
+<mat-dialog-actions>
+    <button mat-dialog-close mat-raised-button [disabled]="saving">{{ saved ? 'Cerrar' : 'Cancelar' }}</button>
+    <button mat-raised-button color="primary" (click)="save()" [disabled]="saving || (saved ? !file : !valid)">
+        {{ saved ? 'Volver a adjuntar' : original ? 'Guardar' : 'Crear' }}
+    </button>
+</mat-dialog-actions>

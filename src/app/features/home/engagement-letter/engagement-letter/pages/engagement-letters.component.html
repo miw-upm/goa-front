@@ -19,7 +19,9 @@
                       title="Titulo del Procedimiento"></app-filter-input>
 </div>
 
+<input #original hidden type="file" accept=".pdf,application/pdf" (change)="uploadOriginal(original)">
 <app-crud (create)="create()" (delete)="delete($event)" (link)="link($event)" (print)="print($event)"
+          [fileAction]="fileAction" (openFile)="openFile($event, original)"
           (read)="read($event)" (searchAll)="search()"
           (update)="update($event)" [columns]="columns"
           [createAction]="createVisibility" [data]="engagementLetters"

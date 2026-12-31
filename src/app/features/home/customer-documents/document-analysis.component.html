@@ -1,0 +1,10 @@
+<input #pdf hidden type="file" accept=".pdf" (change)="analyze(pdf)">
+@if (showButton) {
+    <button mat-stroked-button type="button" (click)="pdf.click()" [disabled]="analyzing">
+        <mat-icon>document_scanner</mat-icon>
+        {{ analyzing ? 'Analizando…' : 'Crear desde PDF' }}
+    </button>
+}
+@if (analyzing) {
+    <mat-progress-bar mode="indeterminate" aria-label="Analizando documento"/>
+}

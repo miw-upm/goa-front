@@ -12,6 +12,7 @@ const AUTHORIZATION_PURPOSE_TEMPLATE_ROOT = `${environment.REST_ENGAGEMENT}/auth
 const EXPENSE_ROOT = `${environment.REST_BILLING}/expenses`;
 const INCOME_ROOT = `${environment.REST_BILLING}/incomes`;
 const INVOICE_ROOT = `${environment.REST_BILLING}/invoices`;
+const NON_INVOICE_ROOT = `${environment.REST_BILLING}/non-invoice-incomes`;
 const PAYMENT_ROOT = `${environment.REST_BILLING}/payments`;
 const TAX_AGENCY_ROOT = `${environment.REST_BILLING}/tax-agency`;
 const ADMINISTRATIVE_AUTHORIZATION_ROOT = `${environment.REST_ENGAGEMENT}/administrative-authorizations`;
@@ -24,6 +25,8 @@ const enc = encodeURIComponent;
 export const ENDPOINTS = {
     customerDocuments: {
         root: CUSTOMER_DOCUMENT_ROOT,
+        analyze: `${environment.REST_SUPPORT}/document-analyses`,
+        folders: `${CUSTOMER_DOCUMENT_ROOT}/folders`,
         byId: (id: string) => `${CUSTOMER_DOCUMENT_ROOT}/${enc(id)}`,
         content: (id: string) => `${CUSTOMER_DOCUMENT_ROOT}/${enc(id)}/content`,
     },
@@ -66,6 +69,7 @@ export const ENDPOINTS = {
 
     accessLink: {
         root: ACCESS_LINK_ROOT,
+        expired: `${ACCESS_LINK_ROOT}/expired`,
         byId: (id: string) => `${ACCESS_LINK_ROOT}/${enc(id)}`,
     },
 
@@ -75,6 +79,7 @@ export const ENDPOINTS = {
         pendingSigners: (id: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(id)}/pending-signers`,
         accessLinks: (id: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(id)}/access-links`,
         view: (id: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(id)}/view`,
+        content: (id: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(id)}/content`,
         readDocument: (scope: string, urlId: string, token: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(scope)}/${enc(urlId)}/${enc(token)}`,
         readStatus: (scope: string, urlId: string, token: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(scope)}/${enc(urlId)}/${enc(token)}/read-status`,
         signerDocument: (scope: string, urlId: string, token: string) => `${ENGAGEMENT_LETTER_ROOT}/${enc(scope)}/${enc(urlId)}/${enc(token)}`,
@@ -97,8 +102,10 @@ export const ENDPOINTS = {
 
     expenses: {
         analyze: `${environment.REST_SUPPORT}/expense-analyses`,
-        document: (id: string) => `${EXPENSE_ROOT}/${enc(id)}/document`,
+        content: (id: string) => `${EXPENSE_ROOT}/${enc(id)}/content`,
         root: EXPENSE_ROOT,
+        batch: `${EXPENSE_ROOT}/batch`,
+        total: `${EXPENSE_ROOT}/batch/total`,
         byId: (id: string) => `${EXPENSE_ROOT}/${enc(id)}`,
         categories: () => `${EXPENSE_ROOT}/categories`,
         suppliers: () => `${EXPENSE_ROOT}/suppliers`,
@@ -112,13 +119,23 @@ export const ENDPOINTS = {
     invoices: {
         root: INVOICE_ROOT,
         byId: (id: string) => `${INVOICE_ROOT}/${enc(id)}`,
+        content: (id: string) => `${INVOICE_ROOT}/${enc(id)}/content`,
         breakdown: (id: string) => `${INVOICE_ROOT}/${enc(id)}/breakdown`,
         emission: (id: string) => `${INVOICE_ROOT}/${enc(id)}/emission`,
         view: (id: string) => `${INVOICE_ROOT}/${enc(id)}/view`,
         fromPayments: () => `${INVOICE_ROOT}/from-payments`,
+        distribution: (id: string) => `${INVOICE_ROOT}/from-engagement/${enc(id)}/distribution`,
         fromEngagement: () => `${INVOICE_ROOT}/from-engagement`,
         rectification: () => `${INVOICE_ROOT}/rectification`,
         manualRectification: () => `${INVOICE_ROOT}/rectification/manual`,
+    },
+
+    nonInvoiceIncomes: {
+        root: NON_INVOICE_ROOT,
+        netAmount: `${NON_INVOICE_ROOT}/net-amount`,
+        byId: (id: string) => `${NON_INVOICE_ROOT}/${enc(id)}`,
+        content: (id: string) => `${NON_INVOICE_ROOT}/${enc(id)}/content`,
+        payers: `${NON_INVOICE_ROOT}/payers`,
     },
 
     payments: {
@@ -131,6 +148,7 @@ export const ENDPOINTS = {
         receivedBook: () => `${TAX_AGENCY_ROOT}/received-book`,
         receivedBookZeroVat: () => `${TAX_AGENCY_ROOT}/received-book-zero-vat`,
         model303: () => `${TAX_AGENCY_ROOT}/models/303`,
+        model100: () => `${TAX_AGENCY_ROOT}/models/100`,
         model130: () => `${TAX_AGENCY_ROOT}/models/130`,
     },
 

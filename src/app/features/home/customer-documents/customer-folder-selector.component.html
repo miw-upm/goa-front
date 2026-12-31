@@ -1,0 +1,20 @@
+<mat-form-field class="full-width">
+    <mat-label>{{ required ? 'Carpeta' : 'Carpeta (opcional)' }}</mat-label>
+    <input matInput [ngModel]="value" (ngModelChange)="change($event)" [matAutocomplete]="options"
+           #trigger="matAutocompleteTrigger" [required]="required" [disabled]="disabled"
+           placeholder="Elige una carpeta o escribe una nueva"/>
+    <button mat-icon-button matSuffix type="button" aria-label="Mostrar carpetas" [disabled]="disabled"
+            (mousedown)="$event.preventDefault()" (click)="filter = ''; trigger.openPanel()">
+        <mat-icon>arrow_drop_down</mat-icon>
+    </button>
+    <mat-autocomplete #options="matAutocomplete" (closed)="filter = ''">
+        @for (folder of folders | async; track folder) {
+            @if (folder.includes(filter)) {
+                <mat-option [value]="folder">{{ folder }}</mat-option>
+            }
+        } @empty {
+            <mat-option disabled>Sin carpetas. Escribe un nombre para crear una.</mat-option>
+        }
+    </mat-autocomplete>
+    <mat-hint>{{ hint }}</mat-hint>
+</mat-form-field>

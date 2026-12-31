@@ -1,5 +1,5 @@
 import {Component, Inject, Optional} from '@angular/core';
-import {AnalyzedInvoice, ExpenseAnalysis, ExpenseLine} from '../models/expense-analysis.model';
+import {AnalyzedInvoice, ExpenseAnalysis, ExpenseBatch, ExpenseLine} from '../models/expense-analysis.model';
 import {acceptedDocuments, documentFormat} from '../../../customer-documents/document-format';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {FormsModule} from '@angular/forms';
@@ -14,7 +14,8 @@ import {
     MatDialogTitle
 } from '@angular/material/dialog';
 import {MatIcon} from '@angular/material/icon';
-import {BehaviorSubject, firstValueFrom, of} from 'rxjs';
+import {BehaviorSubject, catchError, firstValueFrom, of, Subject, switchMap, timer} from 'rxjs';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 
 import {EngagementLetter} from '../../../engagement-letter/engagement-letter/models/engagement-letter.model';
 import {ExpenseService} from '../expense.service';
@@ -53,9 +54,10 @@ export class ExpenseCreationUpdatingDialogComponent {
     file?: File;
     lines: ExpenseLine[];
     saving = false;
-    completed = 0;
     pendingId?: string;
-    private batch?: Expense[];
+    private batch?: ExpenseBatch;
+    total = '…';
+    readonly amountsChanged = new Subject<void>();
     categories = new BehaviorSubject<string[]>([]);
     seriesOptions = of(this.createSeriesOptions());
     expense: Expense;
@@ -71,19 +73,14 @@ export class ExpenseCreationUpdatingDialogComponent {
     ) {
         const data = input && 'analysis' in input ? undefined : input as Expense;
         this.title = data?.id ? 'Editar gasto' : 'Crear gasto';
-        this.expense = data ? {
-            ...data,
-            supplier: {...data.supplier},
-            depreciationRate: data.depreciationRate ?? 100,
-            deductibleAmount: data.deductibleAmount ?? 100
-        } : {
+        this.expense = data ? {...data, supplier: {...data.supplier}} : {
             issueDate: undefined,
             baseAmount: undefined,
             vatRate: undefined,
             supplier: undefined,
             taxCategory: undefined,
-            depreciationRate: 100,
-            deductibleAmount: 100,
+            depreciationRate: undefined,
+            deductibleAmount: undefined,
             series: String(new Date().getFullYear()),
             number: undefined,
             description: '',
@@ -106,7 +103,24 @@ export class ExpenseCreationUpdatingDialogComponent {
                 ? analysis.expenses.map(({baseAmount, vatRate, taxCategory}) => ({baseAmount, vatRate, taxCategory}))
                 : [{}];
         }
-        this.expenseService.categories().subscribe(categories => {
+        if (this.analysis) {
+            this.amountsChanged.pipe(
+                switchMap(() => {
+                    this.total = '…';
+                    return timer(200).pipe(
+                        switchMap(() => this.expenseService.total(this.lines, Number(this.expense.withholdingTax ?? 0))),
+                        catchError(() => of(null))
+                    );
+                }),
+                takeUntilDestroyed()
+            ).subscribe(value => {
+                this.total = value == null ? '—' : Number(value).toLocaleString('es-ES', {style: 'currency', currency: 'EUR'});
+            });
+            this.amountsChanged.next();
+        }
+        this.expenseService.categories().subscribe(({categories, depreciationRate, deductibleAmount}) => {
+            this.expense.depreciationRate ??= depreciationRate;
+            this.expense.deductibleAmount ??= deductibleAmount;
             if (this.analysis) {
                 for (const line of this.lines) {
                     if (!categories.includes(line.taxCategory)) line.taxCategory = undefined;
@@ -175,31 +189,31 @@ export class ExpenseCreationUpdatingDialogComponent {
         setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
-    get total(): string {
-        const cents = this.lines.reduce((sum, line) => {
-            const base = Math.round(Number(line.baseAmount ?? 0) * 100);
-            return sum + base + Math.round(base * Number(line.vatRate ?? 0) / 100);
-        }, 0) - Math.round(Number(this.expense.withholdingTax ?? 0) * 100);
-        return (cents / 100).toLocaleString('es-ES', {style: 'currency', currency: 'EUR'});
-    }
-
     get partial(): boolean {
-        return !!this.pendingId || this.completed > 0;
+        return !!this.pendingId || !!this.batch;
     }
 
     async save(onlyDocument = false): Promise<void> {
         if (this.saving || (!this.partial && !onlyDocument && !this.canSubmit())) return;
         this.saving = this.dialogRef.disableClose = true;
         try {
-            if (onlyDocument) {
-                this.pendingId = this.expense.id;
-                this.batch = [this.expense];
-            } else if (!this.partial) {
-                this.batch = this.lines.map((line, index) => this.buildExpense(line, index));
-            }
-            while (this.completed < this.batch.length) {
-                const current = this.batch[this.completed];
+            if (this.analysis) {
+                this.batch ??= {
+                    requestId: crypto.randomUUID(),
+                    issueDate: this.expense.issueDate,
+                    supplier: this.expense.supplier,
+                    invoiceNumber: this.expense.invoiceNumber?.trim() || undefined,
+                    description: this.expense.description,
+                    engagementId: this.selectedEngagementLetter?.id,
+                    deductibleAmount: Number(this.expense.deductibleAmount),
+                    withholdingTax: Number(this.expense.withholdingTax ?? 0),
+                    lines: this.lines
+                };
+                await firstValueFrom(this.expenseService.createBatch(this.batch, this.file));
+            } else {
+                if (onlyDocument) this.pendingId = this.expense.id;
                 if (!this.pendingId) {
+                    const current = this.buildExpense(this.lines[0]);
                     if (current.id) {
                         await firstValueFrom(this.expenseService.update(current.id, current));
                         this.pendingId = current.id;
@@ -207,16 +221,13 @@ export class ExpenseCreationUpdatingDialogComponent {
                         this.pendingId = await firstValueFrom(this.expenseService.create(current));
                     }
                 }
-                if (this.file) {
-                    await firstValueFrom(this.expenseService.attach(this.pendingId, this.file));
-                }
-                this.completed++;
-                this.pendingId = undefined;
+                if (this.file) await firstValueFrom(this.expenseService.attach(this.pendingId, this.file));
             }
             this.snackBar.open(onlyDocument ? 'Documento adjuntado' : 'Datos guardados', 'Cerrar', {duration: 3000});
             this.dialogRef.close(this.selectedEngagementLetter?.id);
-        } catch {
-            // HttpViewBuilder reports errors. Keep the saved id to retry only the attachment.
+        } catch (error) {
+            // Los errores de validación HTTP son anteriores a cualquier escritura.
+            if (error?.error === 'MethodArgumentNotValidException') this.batch = undefined;
         } finally {
             this.saving = this.dialogRef.disableClose = false;
         }
@@ -240,8 +251,8 @@ export class ExpenseCreationUpdatingDialogComponent {
             && this.validNumber();
     }
 
-    private buildExpense(line: ExpenseLine, index: number): Expense {
-        const {documentPath, recordedAt, ...fields} = this.expense;
+    private buildExpense(line: ExpenseLine): Expense {
+        const {fileReference, recordedAt, ...fields} = this.expense;
         return {
             ...fields,
             taxCategory: line.taxCategory,
@@ -256,7 +267,7 @@ export class ExpenseCreationUpdatingDialogComponent {
             deductibleAmount: Number(this.expense.deductibleAmount),
             series: this.expense.series || undefined,
             number: this.expense.number ? Number(this.expense.number) : undefined,
-            withholdingTax: index === 0 ? Number(this.expense.withholdingTax ?? 0) : 0
+            withholdingTax: Number(this.expense.withholdingTax ?? 0)
         };
     }
 

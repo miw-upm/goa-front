@@ -27,11 +27,13 @@
 .toolbar-nav {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
+  overflow-x: auto;
   gap: 8px;
   flex: 1;
 
   .nav-btn {
+    flex-shrink: 0;
     --mdc-text-button-label-text-color: var(--mat-sys-on-surface);
     background: transparent;
     border-radius: 12px;

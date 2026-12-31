@@ -1,4 +1,4 @@
-<app-title (create)="create()" [createAction]="true" subtitle="Gestion" title="Ingresos"></app-title>
+<app-title (create)="create()" [createAction]="true" subtitle="Gestion" title="Ingresos de clientes"></app-title>
 
 <div class="filters-card">
     <mat-button-toggle-group (change)="search()" [(ngModel)]="criteria.invoiced">
@@ -14,6 +14,8 @@
 
 <app-crud
         (create)="create()" (delete)="delete($event)"
+        [fileAction]="proformaAction"
+        (openFile)="generateProforma($event)"
         (read)="read($event)"
         (searchAll)="search()"
         (update)="update($event)"
@@ -23,5 +25,5 @@
         [deleteAction]="deleteVisibility"
         [item]="payment"
         [secureDelete]="true"
-        [title]="'Pagos'">
+        [title]="'Ingresos de clientes'">
 </app-crud>

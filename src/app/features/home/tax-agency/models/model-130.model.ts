@@ -1,9 +1,12 @@
 import {Quarter} from './quarter.model';
 
-export interface Model130 {
+export interface Model100 {
     year: number;
-    quarter: Quarter;
     netIncomeBreakdown: NetIncomeBreakdown;
+}
+
+export interface Model130 extends Model100 {
+    quarter: Quarter;
 }
 
 export interface NetIncomeBreakdown {
@@ -11,5 +14,7 @@ export interface NetIncomeBreakdown {
     currentExpenses: number;
     investmentAmortization: number;
     withholdings: number;
+    nonInvoiceIncome: number;
+    netIncome: number;
 }
 

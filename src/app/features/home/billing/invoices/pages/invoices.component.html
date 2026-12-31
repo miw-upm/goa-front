@@ -13,9 +13,11 @@
     <app-filter-date (enter)="search()" [(date)]="criteria.fromDate" title="Desde"></app-filter-date>
 </div>
 
+<input #original hidden type="file" accept=".pdf,application/pdf" (change)="uploadOriginal(original)">
 <app-crud
         (create)="create()"
         (delete)="delete($event)"
+        (openFile)="openFile($event, original)"
         (print)="print($event)"
         (read)="read($event)"
         (run)="run($event)"
@@ -24,9 +26,10 @@
         [columns]="columns"
         [data]="invoices"
         [deleteAction]="true"
+        [fileAction]="fileAction"
         [item]="invoice"
         [printAction]="true"
-        [runAction]="true"
+        [runAction]="auth.untilManager()"
         [secureDelete]="true"
         [title]="'Facturas'">
 </app-crud>

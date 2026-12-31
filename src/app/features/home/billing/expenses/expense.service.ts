@@ -1,10 +1,9 @@
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
-import {map} from 'rxjs/operators';
 
 import {ExpenseFindCriteria} from './models/expense-find-criteria.model';
 import {Expense} from './models/expense.model';
-import {ExpenseAnalysis} from './models/expense-analysis.model';
+import {ExpenseAnalysis, ExpenseBatch, ExpenseLine} from './models/expense-analysis.model';
 import {documentFormat} from '../../customer-documents/document-format';
 import {SupplierInfo} from './models/supplier-info.model';
 import {HttpService} from "@shared/ui/api/http.service";
@@ -24,12 +23,12 @@ export class ExpenseService {
     }
 
     attach(id: string, file: File): Observable<void> {
-        return this.httpService.request().post<void>(ENDPOINTS.expenses.document(id), this.form(file));
+        return this.httpService.request().post<void>(ENDPOINTS.expenses.content(id), this.form(file));
     }
 
     openDocument(expense: Expense): Observable<void> {
-        const filename = expense.documentPath.split('/').pop();
-        return this.httpService.request().openFile(ENDPOINTS.expenses.document(expense.id), filename,
+        const filename = expense.fileReference.split('/').pop();
+        return this.httpService.request().openFile(ENDPOINTS.expenses.content(expense.id), filename,
             documentFormat(filename)?.previewType);
     }
 
@@ -62,10 +61,18 @@ export class ExpenseService {
             .get(ENDPOINTS.expenses.root);
     }
 
-    categories(): Observable<string[]> {
-        return this.httpService.request()
-            .get<{ categories: string[] }>(ENDPOINTS.expenses.categories())
-            .pipe(map(response => response.categories));
+    categories(): Observable<{categories: string[]; depreciationRate: number; deductibleAmount: number}> {
+        return this.httpService.request().get(ENDPOINTS.expenses.categories());
+    }
+
+    createBatch(batch: ExpenseBatch, file: File): Observable<void> {
+        const body = this.form(file);
+        body.set('batch', new Blob([JSON.stringify(batch)], {type: 'application/json'}));
+        return this.httpService.request().post<void>(ENDPOINTS.expenses.batch, body);
+    }
+
+    total(lines: ExpenseLine[], withholdingTax: number): Observable<number> {
+        return this.httpService.request().post<number>(ENDPOINTS.expenses.total, {lines, withholdingTax});
     }
 
     searchSuppliers(supplier: string): Observable<SupplierInfo[]> {

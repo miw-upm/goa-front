@@ -52,6 +52,18 @@
                 <mat-icon>download</mat-icon>
                 <span>Descargas</span>
             </button>
+            @if (isAdmin()) {
+                <button [matMenuTriggerFor]="administrationMenu" class="nav-btn" mat-button>
+                    <mat-icon>admin_panel_settings</mat-icon>
+                    <span>Administración</span>
+                </button>
+                <mat-menu #administrationMenu="matMenu">
+                    <button mat-menu-item (click)="deleteExpiredLinks()" [disabled]="cleaningLinks">
+                        <mat-icon>cleaning_services</mat-icon>
+                        <span>Limpieza de enlaces caducados</span>
+                    </button>
+                </mat-menu>
+            }
         </nav>
     }
 
@@ -142,7 +154,11 @@
     @if (isAuthorized()) {
         <button mat-menu-item routerLink="/home/payments">
             <mat-icon>trending_up</mat-icon>
-            <span>Ingresos</span>
+            <span>Ingresos de clientes</span>
+        </button>
+        <button mat-menu-item routerLink="/home/non-invoice-incomes">
+            <mat-icon>trending_up</mat-icon>
+            <span>Ingresos sin factura</span>
         </button>
         <button mat-menu-item routerLink="/home/invoices">
             <mat-icon>document_scanner</mat-icon>
@@ -174,11 +190,15 @@
         <span>Libro de facturas recibidas IVA 0</span>
     </button>
     <button (click)="openModel303()" mat-menu-item>
-        <mat-icon>fact_check</mat-icon>
+        <mat-icon>account_balance</mat-icon>
         <span>Modelo 303</span>
     </button>
+    <button (click)="openModel100()" mat-menu-item>
+        <mat-icon>account_balance</mat-icon>
+        <span>Modelo 100 · Resumen anual</span>
+    </button>
     <button (click)="openModel130()" mat-menu-item>
-        <mat-icon>calculate</mat-icon>
+        <mat-icon>account_balance</mat-icon>
         <span>Modelo 130</span>
     </button>
 </mat-menu>

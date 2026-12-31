@@ -1,3 +1,4 @@
+import {InvoiceCreationDialogComponent} from '../../invoices/dialogs/invoice-creation-dialog.component';
 import {Component} from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
 import {Observable, of} from 'rxjs';
@@ -37,6 +38,17 @@ export class PaymentsComponent {
     ) {
         this.deleteVisibility = auth.isAdmin();
         this.criteria = this.initialCriteria();
+    }
+
+    readonly proformaAction = (payment: Payment) =>
+        payment.proforma
+            ? {icon: 'receipt_long', label: 'Generar proforma'}
+            : null;
+
+    generateProforma(payment: Payment): void {
+        if (this.proformaAction(payment)) {
+            this.dialog.open(InvoiceCreationDialogComponent, {width: '720px', data: {...payment.proforma, paymentId: payment.id, user: payment.user}});
+        }
     }
 
     search(): void {
@@ -81,7 +93,7 @@ export class PaymentsComponent {
     private initialCriteria(): PaymentFindCriteria {
         return {
             invoiced: null,
-            fromDate: this.billingPeriodService.currentQuarterStartDate()
+            fromDate: this.billingPeriodService.currentYearStartDate()
         };
     }
 }

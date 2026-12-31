@@ -3,12 +3,13 @@ import {AsyncPipe, NgOptimizedImage} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
 import {RouterLink, RouterOutlet} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatToolbar} from '@angular/material/toolbar';
 import {MatIcon} from '@angular/material/icon';
 import {MatButton} from '@angular/material/button';
 import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
 import {MatTooltip} from '@angular/material/tooltip';
-import {catchError, filter, map, Observable, of, switchMap} from 'rxjs';
+import {catchError, filter, finalize, map, Observable, of, switchMap} from 'rxjs';
 
 import {ENDPOINTS} from "@core/api/endpoints";
 import {AuthService} from "@core/auth/auth.service";
@@ -16,6 +17,8 @@ import {Role} from '@core/auth/models/role.model';
 import {HttpRequestBuilder} from '@core/http/http-request-builder';
 import {FooterComponent} from '@core/layout/footer/footer.component';
 import {SharedUserService} from '@features/shared/services/shared-user.service';
+import {TypeToConfirmDialogComponent} from '@shared/ui/dialogs/type-to-confirm-dialog.component';
+import {AccessLinkService} from '../users/access-links/access-link.service';
 import {UserCreationUpdatingDialogComponent} from "../users/users/dialogs/user-creation-updating-dialog.component";
 import {ChatbotComponent} from "../chatbot/pages/chatbot.component";
 import {PhoneCallCreationDialogComponent} from '../phone-calls/dialogs/phone-call-creation-dialog.component';
@@ -27,7 +30,7 @@ import {
 import {Model130DialogComponent} from '../tax-agency/dialogs/model-130-dialog.component';
 import {Model303DialogComponent} from '../tax-agency/dialogs/model-303-dialog.component';
 import {TaxAgencyService} from '../tax-agency/tax-agency.service';
-import {Model130} from '../tax-agency/models/model-130.model';
+import {Model100, Model130} from '../tax-agency/models/model-130.model';
 import {Model303} from '../tax-agency/models/model-303.model';
 
 @Component({
@@ -53,6 +56,9 @@ import {Model303} from '../tax-agency/models/model-303.model';
     encapsulation: ViewEncapsulation.None,
 })
 export class HomeComponent {
+    private readonly accessLinkService = inject(AccessLinkService);
+    private readonly snackBar = inject(MatSnackBar);
+    cleaningLinks = false;
     readonly companyLogoUrl = ENDPOINTS.companyProfile.logo;
     readonly companyName$ = new HttpRequestBuilder(inject(HttpClient))
         .get<{ tradeName: string }>(ENDPOINTS.companyProfile.root)
@@ -75,6 +81,31 @@ export class HomeComponent {
 
     logout(): void {
         this.authService.logout();
+    }
+
+    isAdmin(): boolean {
+        return this.authService.isAdmin();
+    }
+
+    deleteExpiredLinks(): void {
+        if (!this.isAdmin() || this.cleaningLinks) {
+            return;
+        }
+        this.cleaningLinks = true;
+        this.dialog.open(TypeToConfirmDialogComponent, {
+            data: {
+                title: 'Limpieza de enlaces caducados',
+                message: 'Se eliminarán definitivamente los enlaces caducados de todos los clientes, ' +
+                    'tanto usados como sin usar. Se conservarán los enlaces vigentes y los consentimientos.',
+                expectedText: 'ELIMINAR'
+            }
+        }).afterClosed().pipe(
+            filter(confirmed => confirmed === true && this.isAdmin()),
+            switchMap(() => this.accessLinkService.deleteExpired()),
+            finalize(() => this.cleaningLinks = false)
+        ).subscribe(count => {
+            this.snackBar.open(`Enlaces caducados eliminados: ${count}`, 'Cerrar', {duration: 5000});
+        });
     }
 
     takeCall(): void {
@@ -119,10 +150,16 @@ export class HomeComponent {
             .subscribe(model303 => this.showModel303(model303));
     }
 
+    openModel100(): void {
+        this.requestTaxAgencyPeriod('Modelo 100 · Resumen anual', 'Consultar', 'summarize', {annual: true})
+            .pipe(switchMap(result => this.taxAgencyService.model100(result.year)))
+            .subscribe(summary => this.showIncomeSummary(summary));
+    }
+
     openModel130(): void {
         this.requestTaxAgencyPeriod('Modelo 130', 'Enviar', 'send', {showTo: true})
             .pipe(switchMap(result => this.taxAgencyService.model130(result.year, result.quarter, result.to!)))
-            .subscribe(model130 => this.showModel130(model130));
+            .subscribe(model130 => this.showIncomeSummary(model130));
     }
 
     isAuthenticated(): boolean {
@@ -165,7 +202,7 @@ export class HomeComponent {
         title: string,
         submitLabel = 'Descargar CSV',
         submitIcon = 'download',
-        options?: Pick<InvoiceIssuedBookDialogData, 'showRange' | 'showTo'>
+        options?: Pick<InvoiceIssuedBookDialogData, 'showRange' | 'showTo' | 'annual'>
     ): Observable<InvoiceIssuedBookDialogResult> {
         return this.dialog.open<InvoiceIssuedBookDialogComponent, InvoiceIssuedBookDialogData, InvoiceIssuedBookDialogResult>(
             InvoiceIssuedBookDialogComponent,
@@ -184,10 +221,10 @@ export class HomeComponent {
         });
     }
 
-    private showModel130(model130: Model130): void {
+    private showIncomeSummary(summary: Model100 | Model130): void {
         this.dialog.open(Model130DialogComponent, {
             width: '560px',
-            data: model130
+            data: summary
         });
     }
 

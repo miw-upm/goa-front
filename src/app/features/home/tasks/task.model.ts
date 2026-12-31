@@ -10,6 +10,7 @@ export interface TaskCreation {
     type: string;
     customerId?: string;
     engagementId?: string;
+    folder?: string | null;
     priority?: Priority;
     description: string;
     assigneeMobile?: string;
@@ -23,6 +24,7 @@ export interface Task {
     createdAt: string;
     customer?: CallUser;
     engagement?: CallEngagement;
+    folder?: string | null;
     priority: Priority;
     daysUntilReview?: number;
     description: string;
@@ -30,4 +32,10 @@ export interface Task {
     reviewDate: string;
     dueDate?: string;
     resolvedAt?: string;
+}
+
+export function suggestedFolder(type: string): string {
+    const name = type.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+    return name === 'engagement-letters' ? '' : name;
 }

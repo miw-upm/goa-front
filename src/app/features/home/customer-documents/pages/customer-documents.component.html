@@ -1,11 +1,25 @@
-<app-title (create)="create()" [createAction]="true" subtitle="CRM" title="Documentos de cliente"/>
-<div class="filters-card">
-    <app-customer-selector class="customer-filter" [filter]="true" [customer]="customer" (customerChange)="select($event)"/>
-    <app-engagement-letter-selector class="customer-filter" [(letter)]="selectedEngagementLetter" [budgetOnly]="false" [filter]="true"/>
-    <app-filter-input [(value)]="title" (enter)="search()" title="Título"/>
-    <app-filter-input [(value)]="summary" (enter)="search()" title="Resumen"/>
-</div>
+@if (context) {
+    <h4 mat-dialog-title>{{ customer.firstName }} {{ customer.familyName }} · {{ folder }}</h4>
+} @else {
+    <app-title (create)="create()" [createAction]="true" subtitle="CRM" title="Documentos de cliente"
+               [saveAction]="true" (save)="pdf.select()" [saveDisabled]="pdf.analyzing"
+               saveIcon="document_scanner" [saveLabel]="pdf.analyzing ? 'Analizando…' : 'Crear desde PDF'"/>
+    <div class="filters-card">
+        <app-customer-selector class="customer-filter" [filter]="true" [customer]="customer" (customerChange)="select($event)"/>
+        <app-engagement-letter-selector class="customer-filter" [(letter)]="selectedEngagementLetter" [budgetOnly]="false" [filter]="true"/>
+        <app-filter-input [(value)]="folder" (enter)="search()" title="Carpeta"/>
+        <app-filter-input [(value)]="title" (enter)="search()" title="Título"/>
+        <app-filter-input [(value)]="summary" (enter)="search()" title="Resumen"/>
+    </div>
+}
+<app-document-analysis #pdf [showButton]="!!context" (analyzed)="create($event)"/>
 <app-crud title="Documentos de cliente" [data]="documents" [item]="detail" [columns]="columns"
-          [searchAction]="canSearch" (update)="update($event)" [deleteAction]="auth.isAdmin()" [secureDelete]="true"
+          [searchAction]="canSearch" (update)="update($event)" [updateAction]="!context"
+          [deleteAction]="!context && auth.isAdmin()" [secureDelete]="true"
           [fileAction]="fileAction" (openFile)="openContent($event)"
           (searchAll)="search()" (create)="create()" (read)="read($event)" (delete)="delete($event)"/>
+@if (context) {
+    <mat-dialog-actions align="end">
+        <button mat-button mat-dialog-close>Cerrar</button>
+    </mat-dialog-actions>
+}

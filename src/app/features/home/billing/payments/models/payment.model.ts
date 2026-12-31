@@ -21,4 +21,5 @@ export interface Payment {
     amount: number | string;
     method: PaymentMethod;
     invoiced?: boolean;
+    proforma?: {concept: string; operationDate: string; totalAmount: number};
 }

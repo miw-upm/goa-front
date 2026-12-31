@@ -9,7 +9,7 @@ import {
 } from '@angular/material/dialog';
 import {MatButton} from '@angular/material/button';
 
-import {Model130} from '../models/model-130.model';
+import {Model100, Model130} from '../models/model-130.model';
 
 @Component({
     standalone: true,
@@ -24,14 +24,10 @@ import {Model130} from '../models/model-130.model';
     templateUrl: 'model-130-dialog.component.html'
 })
 export class Model130DialogComponent {
-    constructor(@Inject(MAT_DIALOG_DATA) public model130: Model130) {
-    }
+    readonly quarter: string;
 
-    get netIncome(): number {
-        const breakdown = this.model130.netIncomeBreakdown;
-        return this.amount(breakdown.income)
-            - this.amount(breakdown.currentExpenses)
-            - this.amount(breakdown.investmentAmortization);
+    constructor(@Inject(MAT_DIALOG_DATA) public summary: Model100 | Model130) {
+        this.quarter = 'quarter' in summary ? summary.quarter : '';
     }
 
     amount(value: number | string | undefined): number {

@@ -47,7 +47,7 @@ export class ExpensesComponent {
     ) {
         this.deleteVisibility = auth.isAdmin();
         this.criteria = {
-            fromDate: this.billingPeriodService.currentQuarterStartDate()
+            fromDate: this.billingPeriodService.currentYearStartDate()
         };
     }
 
@@ -85,10 +85,10 @@ export class ExpensesComponent {
     }
 
     readonly fileAction = (expense: Expense) => {
-        if (!expense.documentPath) return undefined;
-        const format = documentFormat(expense.documentPath);
+        if (!expense.fileReference) return undefined;
+        const format = documentFormat(expense.fileReference);
         return {icon: format?.icon ?? 'attach_file',
-            label: (format?.previewType ? 'Ver ' : 'Descargar ') + expense.documentPath.split('/').pop()};
+            label: (format?.previewType ? 'Ver ' : 'Descargar ') + expense.fileReference.split('/').pop()};
     };
 
     openDocument(expense: Expense): void {

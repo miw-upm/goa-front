@@ -1,6 +1,9 @@
 import {Component, inject} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {CustomerDocument} from '../../customer-documents/customer-document.model';
+import {CustomerDocumentCreationUpdatingDialogComponent} from '../../customer-documents/dialogs/customer-document-creation-updating-dialog.component';
 import {TaskCreationDialogComponent} from '../dialogs/task-creation-dialog.component';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatSelectModule} from '@angular/material/select';
@@ -12,7 +15,8 @@ import {CrudColumnConfig} from '@shared/ui/crud/crud-column.config';
 import {FilterInputComponent} from '@shared/ui/inputs/filters/filter-input.component';
 import {TitleComponent} from '@shared/ui/title/title.component';
 import {TaskService} from '../task.service';
-import {priorityLabels, Task, TaskStatus} from '../task.model';
+import {priorityLabels, suggestedFolder, Task, TaskStatus} from '../task.model';
+import {CustomerDocumentsComponent} from '../../customer-documents/pages/customer-documents.component';
 import {CallUser} from '../../phone-calls/phone-call.model';
 
 @Component({
@@ -52,6 +56,7 @@ export class TasksComponent {
     ];
     private readonly service = inject(TaskService);
     private readonly dialog = inject(MatDialog);
+    private readonly snackBar = inject(MatSnackBar);
 
     constructor() {
         if (this.team) {
@@ -79,6 +84,37 @@ export class TasksComponent {
         this.dialog.open(TaskCreationDialogComponent, {data: row, width: '680px', maxWidth: '96vw', disableClose: true})
             .afterClosed().subscribe(saved => {
             if (saved) this.refresh();
+        });
+    }
+
+    readonly fileAction = (task: Task) => {
+        if (!task.customer?.id) return undefined;
+        return task.folder
+            ? {icon: 'folder', label: 'Ver documentos de ' + task.folder}
+            : {icon: 'upload_file', label: 'Subir primer documento'};
+    };
+
+    openDocuments(task: Task): void {
+        const {customer, engagement, folder} = task;
+        if (!customer?.id) return;
+        if (folder) {
+            this.dialog.open(CustomerDocumentsComponent, {
+                data: {customer, engagement, folder}, width: '1000px', maxWidth: '96vw'
+            });
+            return;
+        }
+        this.dialog.open(CustomerDocumentCreationUpdatingDialogComponent, {
+            data: {customer, engagement, folder: suggestedFolder(task.type), requireFolder: true},
+            width: '650px', disableClose: true
+        }).afterClosed().subscribe((saved?: CustomerDocument) => {
+            if (!saved?.folder) return;
+            this.service.assignFolder(task, saved.folder).subscribe({
+                next: () => this.refresh(),
+                error: () => {
+                    this.refresh();
+                    this.snackBar.open('Documento guardado. Revisa la carpeta de la tarea en Editar: ' + saved.folder, 'Cerrar');
+                }
+            });
         });
     }
 

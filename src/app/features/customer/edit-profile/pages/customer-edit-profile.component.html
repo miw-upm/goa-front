@@ -6,7 +6,7 @@
         </div>
     </mat-card-title>
     <mat-card-content>
-        <mat-dialog-content>
+        <mat-dialog-content [attr.inert]="submitBtn.state() === 'loading' ? '' : null">
             <app-form-field
                 #mobile
                 [(value)]="user.mobile"
@@ -61,7 +61,7 @@
             #submitBtn
             (submitted)="update(submitBtn)"
             [disabled]="formInvalid(mobile.ngModel, postalCode.ngModel, identity.ngModel)
-                    || !legalPolicy || !dataProcessingConsentCreation.dataProcessingAccepted"
+                    || !legalPolicy || !dataProcessingConsentCreation.dataProcessingAccepted || !hasChanges"
         />
     </mat-dialog-actions>
 </mat-card>
