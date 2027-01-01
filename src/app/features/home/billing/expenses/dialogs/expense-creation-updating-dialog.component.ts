@@ -246,7 +246,8 @@ export class ExpenseCreationUpdatingDialogComponent {
             && !!this.expense.issueDate
             && !this.duplicateVat
             && this.lines.every(line => this.categories.value.includes(line.taxCategory) && this.isPositive(line.baseAmount)
-                && Number.isInteger(line.vatRate) && line.vatRate >= 0)
+                && String(line.vatRate ?? '').trim() !== ''
+                && Number.isInteger(Number(line.vatRate)) && Number(line.vatRate) >= 0)
             && this.isPositiveOrZero(this.expense.withholdingTax)
             && this.validNumber();
     }
