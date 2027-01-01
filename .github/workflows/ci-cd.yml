@@ -1,13 +1,19 @@
-name: CD. AWS Lightsail
+name: CI/CD goa-front
+
 on:
   push:
     branches:
+      - develop
       - staging
+      - main
 
 jobs:
-  cd:
-    name: Build & Push GitHub Package & Deploy on AWS Lightsail
+  ci-cd:
+    name: Build, SonarCloud & Deploy
     runs-on: ubuntu-22.04
+
+    env:
+      HOST: ${{ github.ref_name == 'main' && '34.246.233.225' || '34.250.130.61' }}
 
     steps:
       - name: ⬇️ Checkout repository
@@ -15,41 +21,46 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: ⚙️ Setup Node 20
+      - name: 🟢 Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.13.1
+          cache: npm
 
       - name: 📦 Install dependencies
         run: npm ci
 
-      - name: 🏷️ Get version from package.json
-        run: |
-          echo "REPOSITORY=${GITHUB_REPOSITORY,,}" >> $GITHUB_ENV
-          echo "VERSION=$(node -pe "require('./package.json').version")" >> $GITHUB_ENV
-          echo "PACKAGE_PATH=ghcr.io/${{ github.repository }}" >> $GITHUB_ENV
-
       - name: 🏗️ Build Angular app
         run: npm run build-prod
 
+      - name: 📊 Sonar Analysis
+        if: github.ref_name == 'develop'
+        uses: SonarSource/sonarcloud-github-action@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
       - name: ☁️ Upload build to AWS
+        if: github.ref_name == 'staging' || github.ref_name == 'main'
         uses: appleboy/scp-action@v0.1.4
         with:
-          host: 34.250.130.61
+          host: ${{ env.HOST }}
           username: ubuntu
-          port: 22 # SSH
+          port: 22
           key: ${{ secrets.AWS_LIGHTSAIL_SSH_KEY }}
           source: "dist/goa-front/**"
           target: "~/goa-front-temp"
 
       - name: 🚀 Deploy frontend on Nginx (AWS Lightsail)
+        if: github.ref_name == 'staging' || github.ref_name == 'main'
         uses: appleboy/ssh-action@v1.2.1
         with:
-          host: 34.250.130.61
+          host: ${{ env.HOST }}
           username: ubuntu
           port: 22
           key: ${{ secrets.AWS_LIGHTSAIL_SSH_KEY }}
           script: |
+            set -e
             sudo mkdir -p /var/www/goa-front
             sudo rm -rf /var/www/goa-front/*
             sudo cp -r ~/goa-front-temp/dist/goa-front/browser/* /var/www/goa-front/
